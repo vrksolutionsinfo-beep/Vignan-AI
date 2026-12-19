@@ -1,0 +1,16 @@
+{
+  "/doctor": "Crop Doctor",
+  "/doctor/result": "నిర్ధారణ ఫలితం",
+  "/market": "మార్కెట్ ధరలు",
+  "/market/item": "ధర వివరాలు",
+  "/market/alerts": "ధర హెచ్చరికలు",
+  "/calendar": "పంట క్యాలెండర్",
+  "/ledger": "పొలం ఖాతా",
+  "/schemes": "ప్రభుత్వ పథకాలు",
+  "/officer/outbreaks": "వ్యాధి వ్యాప్తి పటం",
+  "/officer/photos": "ఫోటో సమీక్షలు",
+  "/expert/knowledge-base": "వ్యాధి జ్ఞాన భాండారం",
+  "/admin/models": "Crop Doctor మోడల్స్",
+  "/admin/promotions": "ప్రచారాలు, మార్కెట్ డేటా",
+  "/delete-account": "మీ ఖాతా తొలగించండి"
+}

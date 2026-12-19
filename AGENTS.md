@@ -1,0 +1,1 @@
+Use the Vignan AI 2.0 brief and supplied PDF. Preserve bilingual text, light glass, fixed tokens, Phosphor icons and accessible touch targets. Never invent data or expose secrets. Verify permissions, ownership and freshness. Run pytest, lint, typecheck, Vitest and Playwright.

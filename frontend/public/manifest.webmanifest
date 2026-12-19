@@ -1,0 +1,25 @@
+{
+  "id": "/home",
+  "name": "Vignan AI",
+  "short_name": "Vignan AI",
+  "description": "AI for Agriculture, Water Security and Rural Prosperity",
+  "lang": "en-IN",
+  "start_url": "/home?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F8FBFF",
+  "theme_color": "#086b39",
+  "categories": ["agriculture", "weather", "productivity"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Crop Doctor", "url": "/doctor", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Market prices", "url": "/market", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Alerts", "url": "/alerts", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

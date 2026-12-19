@@ -1,0 +1,20 @@
+services:
+  api:
+    build: ./backend
+    env_file: ../.env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/data/platform.db}
+    volumes:
+      - platform:/app/data
+    ports:
+      - "127.0.0.1:8000:8000"
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_WINDY_API_KEY: ${NEXT_PUBLIC_WINDY_API_KEY:-}
+    depends_on: [api]
+    ports:
+      - "127.0.0.1:3000:3000"
+volumes:
+  platform:

@@ -1,0 +1,212 @@
+import { test, expect, Page } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+import { spawn } from "node:child_process";
+import titles from "../src/app/titles.json";
+
+test("farmer, officer and admin journeys", async ({ browser, request }) => {
+  test.setTimeout(600000);
+  const password = randomUUID();
+  const server = spawn(
+    process.env.TEST_PYTHON || "python",
+    ["../scripts/preview.py"],
+    {
+      env: { ...process.env, VIGNAN_TEST_PASS: password },
+      windowsHide: true,
+      stdio: "inherit",
+    },
+  );
+  try {
+    await expect
+      .poll(
+        async () => {
+          try {
+            return (await request.get("http://127.0.0.1:8012/health")).status();
+          } catch {
+            return 0;
+          }
+        },
+        { timeout: 30000 },
+      )
+      .toBe(200);
+    async function open() {
+      const page = await browser.newPage({
+        serviceWorkers: "block",
+        viewport: { width: 1440, height: 900 },
+      });
+      page.on("pageerror", (e) => console.log("Page error", e.name));
+      await page.route("**/api/**", async (route) => {
+        const r = route.request();
+        const url = new URL(r.url());
+        if(url.pathname.startsWith("/api/tiles/") || url.pathname === "/api/weather") {
+          await route.continue();
+          return;
+        }
+        url.port = "8012";
+        try {
+          const upstream = await route.fetch({ url: url.href, timeout: 60000 });
+          await route.fulfill({ response: upstream });
+        } catch {
+          await route.abort("failed").catch(()=>{});
+        }
+      });
+      return page;
+    }
+    const farmer = await open(),
+      staff = await open(),
+      admin = await open();
+    const visit = async (p: Page, route: string) => {
+      await p.goto("http://127.0.0.1:3000" + route, {
+        waitUntil: "domcontentloaded",
+      });
+      await p.waitForSelector("section", { timeout: 18000 });
+      await p.evaluate(() => document.fonts.ready);
+    };
+    const fill = async (p: Page, fields: Record<string, string>) => {
+      for (const [k, v] of Object.entries(fields))
+        await p
+          .locator('[name="' + k + '"]')
+          .first()
+          .fill(v);
+    };
+    async function sign(p: Page, name: string) {
+      await visit(p, "/sign-in");
+      await fill(p, { email: name + "@example.com", password });
+      await p.locator("form button").first().click();
+      await p.waitForURL(name === "admin" ? "**/admin" : "**/officer");
+    }
+    await visit(farmer, "/sign-up");
+    await fill(farmer, {
+      name: "Test farmer",
+      email: "farmer@example.com",
+      password,
+    });
+    await farmer.locator("form button").first().click();
+    await farmer.waitForURL("**/onboarding");
+    await fill(farmer, {
+      district: "Krishna",
+      mandal: "Vijayawada Rural",
+      village: "Test village",
+      crop: "Rice",
+      stage: "mid",
+      soil: "Clay",
+      water: "Canal",
+      sowing: "2026-10-10",
+    });
+    await farmer.getByLabel("lat", { exact: true }).fill("16.506");
+    await farmer.getByLabel("lon", { exact: true }).fill("80.648");
+    await farmer.locator("form button").click();
+    await farmer.waitForURL("**/home");
+    await expect(farmer.getByText(/Open-Meteo/).first()).toBeVisible({
+      timeout: 40000,
+    });
+    await sign(staff, "disaster_officer");
+    await sign(admin, "admin");
+    await visit(staff, "/officer/compose");
+    await staff
+      .locator("select[name=mandals]")
+      .selectOption("Vijayawada Rural");
+    await fill(staff, {
+      until: "2099-02-02T12:00",
+      en: "Test advisory",
+      te: "పరీక్ష",
+      action: "Test only",
+      actionTe: "పరీక్ష మాత్రమే",
+    });
+    await staff.locator("form button").click();
+    await staff.waitForURL("**/officer/approvals");
+    await expect(
+      staff.getByText("Test advisory", { exact: true }),
+    ).toBeVisible();
+    const routes = Object.keys(titles);
+    for (const [i, url] of routes.entries()) {
+      const p =
+        url === "/admin" ? admin : url.startsWith("/officer") ? staff : farmer;
+      if (url === "/home") {
+        await staff.getByRole("button", { name: "Approve and send" }).click();
+        await expect(staff.getByText("Approved and sent")).toBeVisible();
+      }
+      if (url === "/officer/approvals") {
+        await visit(staff, "/officer/compose");
+        await staff
+          .locator("select[name=mandals]")
+          .selectOption("Vijayawada Rural");
+        await fill(staff, {
+          until: "2099-02-02T12:00",
+          en: "Second test",
+          te: "పరీక్ష",
+          action: "Test only",
+          actionTe: "పరీక్ష మాత్రమే",
+        });
+        await staff.locator("form button").click();
+        await staff.waitForURL("**/officer/approvals");
+      }
+      await visit(p, url);
+      await p
+        .locator(".skeleton")
+        .first()
+        .waitFor({ state: "hidden", timeout: 30000 })
+        .catch(() => {});
+      if (["/sign-in", "/sign-up", "/settings"].includes(url))
+        await p
+          .locator('iframe[src*="accounts.google.com/gsi/button"]')
+          .first()
+          .waitFor({ timeout: 6500 })
+          .catch(() => {});
+      await p.waitForTimeout(450);
+      for (const width of [1440, 390, 360]) {
+        await p.setViewportSize({ width, height: 900 });
+        await p.waitForTimeout(200);
+        expect
+          .soft(
+            await p.evaluate(() => document.documentElement.scrollWidth),
+            url + " at " + width,
+          )
+          .toBeLessThanOrEqual(width);
+        if (width !== 360)
+          await p.screenshot({
+            path:
+              "../docs/screens/" +
+              String(i + 1).padStart(2, "0") +
+              "-" +
+              width +
+              ".png",
+            fullPage: true,
+            animations: "disabled",
+          });
+      }
+      if (url === "/alerts") {
+        await p.context().setOffline(true);
+        await p.getByLabel("Feedback").first().selectOption("useful");
+        await expect(p.getByText("Queued offline")).toBeVisible();
+        const sent = p.waitForResponse(r => r.url().includes("/api/feedback/") && r.request().method() === "POST");
+        await p.context().setOffline(false);
+        const response = await sent;
+        expect(response.status()).toBe(200);
+        expect(response.request().postDataJSON().rating).toBe("useful");
+        await p.getByRole("button", { name: "Acknowledge alert" }).click();
+        await expect(p.getByText(/Acknowledged/).first()).toBeVisible();
+      }
+      if (url === "/officer")
+        await expect(p.getByText("100%").last()).toBeVisible();
+      if (url === "/admin")
+        await expect(p.locator("select").first()).toBeVisible();
+      if (url === "/officer/approvals") {
+        await p.getByRole("button", { name: "Reject draft" }).click();
+        await expect(p.getByText("Rejected", { exact: true })).toBeVisible();
+      }
+      await p.getByRole("button", { name: "తెలుగు", exact: true }).click();
+      await expect(p.locator("html")).toHaveAttribute("lang", "te");
+      expect
+        .soft(
+          await p.evaluate(() => document.documentElement.scrollWidth),
+          url + " Telugu",
+        )
+        .toBeLessThanOrEqual(360);
+      await p.getByRole("button", { name: "EN", exact: true }).click();
+      await p.setViewportSize({ width: 1440, height: 900 });
+      console.log(url);
+    }
+  } finally {
+    server.kill();
+  }
+});
