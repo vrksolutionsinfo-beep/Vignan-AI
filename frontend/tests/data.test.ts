@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { need, active, Farm, Entry } from "../src/app/lib";
+import { netLitres, need, active, Farm, Entry } from "../src/app/lib";
 it("handles missing rainfall and unsupported crops", () => {
   const day = { date: "2026-01-01", rain: 2, et: 5 };
   const rice = { crop: "Rice", stage: "mid" } as Farm;
@@ -20,4 +20,12 @@ it("uses crop-specific coefficients in English and Telugu only at the confirmed 
   expect(need(day, { ...farm, stage: "sowing" })).toBeNull();
   expect(need({ ...day, et: NaN }, farm)).toBeNull();
   expect(need({ ...day, rain: -1 }, farm)).toBeNull();
+});
+
+it("converts net depth to litres for a valid field area", () => {
+  expect(netLitres(4, 0.5)).toBe(20000);
+  expect(netLitres(0, 2)).toBe(0);
+  expect(netLitres(1, 0)).toBeNull();
+  expect(netLitres(-1, 2)).toBeNull();
+  expect(netLitres(NaN, 2)).toBeNull();
 });

@@ -1,0 +1,37 @@
+{
+  "Chilli": {
+    "file": "chilli0",
+    "row": 430,
+    "actual": "cercospora",
+    "image": "Chilli-cercospora.jpg",
+    "name": "Cercospora leaf spot"
+  },
+  "Cotton": {
+    "file": "cotton0",
+    "row": 1213,
+    "actual": "bacterial_blight",
+    "image": "Cotton-bacterial_blight.jpg",
+    "name": "Bacterial blight"
+  },
+  "Maize": {
+    "file": "pv0",
+    "row": 1416,
+    "actual": "common_rust",
+    "image": "Maize-common_rust.jpg",
+    "name": "Common rust"
+  },
+  "Tomato": {
+    "file": "pv0",
+    "row": 7649,
+    "actual": "early_blight",
+    "image": "Tomato-early_blight.jpg",
+    "name": "Early blight"
+  },
+  "Groundnut": {
+    "file": "nuts1",
+    "row": 848,
+    "actual": "early_leaf_spot",
+    "image": "Groundnut-early_leaf_spot.jpg",
+    "name": "Early leaf spot"
+  }
+}

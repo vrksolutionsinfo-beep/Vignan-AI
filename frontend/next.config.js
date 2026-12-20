@@ -1,6 +1,7 @@
 const path = require("node:path");
 const { loadEnvConfig } = require("@next/env");
-loadEnvConfig(path.resolve(__dirname, "../.."));
+loadEnvConfig(path.resolve(__dirname, ".."));
+
 module.exports = {
   poweredByHeader: false,
   devIndicators: false,

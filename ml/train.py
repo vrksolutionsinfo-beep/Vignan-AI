@@ -1,6 +1,7 @@
 """Fine-tune MobileNetV3-Large and export ONNX. Needs: pip install torch torchvision onnx pillow."""
 import argparse, json
 from pathlib import Path
+from prepare_dataset import crop_split
 
 
 def main():
@@ -18,7 +19,12 @@ def main():
     ap.add_argument("--size", type=int, default=224)
     a = ap.parse_args()
     split = json.load(open(Path(a.data) / "split.json"))
-    classes = sorted({r["label"] for part in split.values() for r in part} | {"other"})
+    split = crop_split(split, a.crop)
+    classes = sorted({r["label"] for r in split["train"]})
+    if len(classes) < 2 or not {"healthy", "other"}.issubset(classes):
+        raise ValueError("Provide labelled healthy and other examples in training")
+    if any(r["label"] not in classes for part in ("val","test") for r in split[part]):
+        raise ValueError("Validation or test label absent from training")
     idx = {c: i for i, c in enumerate(classes)}
     norm = T.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
     train_tf = T.Compose([T.RandomResizedCrop(a.size, scale=(0.5, 1)), T.RandomHorizontalFlip(), T.RandomRotation(25), T.ColorJitter(0.3, 0.3, 0.3), T.GaussianBlur(3), T.ToTensor(), norm])

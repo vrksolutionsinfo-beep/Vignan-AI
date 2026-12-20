@@ -1,0 +1,44 @@
+{
+  "chilli0": {
+    "url": "https://huggingface.co/datasets/Project-AgML/COLD_chili_leaf_disease_classification/resolve/621010d7c9e745e6d1541cc7c02245fa3061d339/raw/train-00000-of-00001.parquet",
+    "size": 13484878,
+    "sha256": "b2bdda09b363c300e32d083f09eb2ce1c0161c450c13cf0e3604681960add4c8",
+    "license": "cc-by-4.0"
+  },
+  "cotton0": {
+    "url": "https://huggingface.co/datasets/Project-AgML/cotton_leaf_disease_classification/resolve/c7cfd132790ef021dd697a5e68f08798db761a8a/raw/train-00000-of-00001.parquet",
+    "size": 61250807,
+    "sha256": "fc7d6fa6c49c535006c172c1685d233bee3d4365ce9e9995d34bd0c9b8efb68b",
+    "license": "cc-by-nc-4.0"
+  },
+  "nuts0": {
+    "url": "https://huggingface.co/datasets/Project-AgML/groundnut_leaf_disease_classification_2/resolve/bc2dda7f693d784900d73bba4a1bf8c4cad868fd/data/train-00000-of-00002.parquet",
+    "size": 409567974,
+    "sha256": "8f2b7e61ad9e7f444180ffa6e13a7e6a36ec578ac5560719b79d81ff7967d6ec",
+    "license": "cc-by-4.0"
+  },
+  "nuts1": {
+    "url": "https://huggingface.co/datasets/Project-AgML/groundnut_leaf_disease_classification_2/resolve/bc2dda7f693d784900d73bba4a1bf8c4cad868fd/data/train-00001-of-00002.parquet",
+    "size": 400266046,
+    "sha256": "f51e422c62bfd0bbffa561c72df979ef9938e28e47881af8262a68d4f03e4bed",
+    "license": "cc-by-4.0"
+  },
+  "trainpv0": {
+    "url": "https://huggingface.co/datasets/BrandonFors/Plant-Diseases-PlantVillage-Dataset/resolve/96bdc27bd804297b76f373cba1c935e52076e107/data/train-00000-of-00002.parquet",
+    "size": 320625654,
+    "sha256": "502eebdae6b946855fb957f71ebb1714abd1dc5468f22457185323fafd19acc2",
+    "license": "cc0-1.0"
+  },
+  "trainpv1": {
+    "url": "https://huggingface.co/datasets/BrandonFors/Plant-Diseases-PlantVillage-Dataset/resolve/96bdc27bd804297b76f373cba1c935e52076e107/data/train-00001-of-00002.parquet",
+    "size": 361639059,
+    "sha256": "acba43432e43d20d5e9ea7d0d924a6d6a142c9122f32881d1ad1b6e00720f7c6",
+    "license": "cc0-1.0"
+  },
+  "pv0": {
+    "url": "https://huggingface.co/datasets/BrandonFors/Plant-Diseases-PlantVillage-Dataset/resolve/96bdc27bd804297b76f373cba1c935e52076e107/data/test-00000-of-00001.parquet",
+    "size": 169812718,
+    "sha256": "8d7ac40386ff4692870eebf09f513a19abac8ba762b20d0449ab6f9da9dc7a55",
+    "license": "cc0-1.0"
+  }
+}

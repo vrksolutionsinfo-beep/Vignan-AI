@@ -197,3 +197,64 @@ def test_push_setup(tmp_path, monkeypatch):
     with pytest.raises(ValueError):
         configure(root, "operator@example.com")
     assert dotenv_values(root / ".env") == values
+
+
+def test_google_oauth_flow(sessions, monkeypatch):
+    import auth
+
+    monkeypatch.setattr(auth, "google_id", "test-client-id")
+    monkeypatch.setattr(auth, "google_secret", "test-client-secret")
+    monkeypatch.setattr(
+        auth, "google_redirect", "http://127.0.0.1:3000/api/google/callback"
+    )
+    c = TestClient(app, headers={"X-Vignan": "1"})
+
+    ch = c.post("/api/challenge")
+    assert ch.status_code == 200
+    assert ch.json()["client_id"] == "test-client-id"
+    assert ch.json()["oauth"] is True
+
+    login = c.get("/api/google/login?next=/weather", follow_redirects=False)
+    assert login.status_code == 302
+    loc = login.headers["location"]
+    assert "https://accounts.google.com/o/oauth2/auth" in loc
+    assert "client_id=test-client-id" in loc
+    from urllib.parse import parse_qs, urlparse
+
+    qs = parse_qs(urlparse(loc).query)
+    state = qs["state"][0]
+    nonce = qs["nonce"][0]
+
+    class TokenResp:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"id_token": "fake-id-token"}
+
+    monkeypatch.setattr(auth.requests, "post", lambda *a, **kw: TokenResp())
+    monkeypatch.setattr(
+        auth,
+        "_verify_google_id_token",
+        lambda token, cid, n: (
+            {"sub": "google-sub-1", "name": "Google Farmer", "nonce": n},
+            "googlefarmer@example.com",
+        ),
+    )
+
+    cb = c.get(
+        f"/api/google/callback?code=authcode&state={state}",
+        follow_redirects=False,
+    )
+    assert cb.status_code == 302
+    assert cb.headers["location"] == "/onboarding?next=/weather"
+    me = c.get("/api/me")
+    assert me.status_code == 200
+    assert me.json()["email"] == "googlefarmer@example.com"
+    assert c.post("/api/logout").status_code == 200
+
+    # GIS popup /api/google endpoint also signs in existing Google-linked user
+    ch2 = c.post("/api/challenge")
+    g_res = c.post("/api/google", json={"credential": "fake-id-token"})
+    assert g_res.status_code == 200
+    assert g_res.json()["email"] == "googlefarmer@example.com"

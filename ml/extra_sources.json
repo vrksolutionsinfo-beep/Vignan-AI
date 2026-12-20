@@ -1,0 +1,38 @@
+{
+  "pepper0": {
+    "url": "https://huggingface.co/datasets/Project-AgML/chili_pepper_virus_classification/resolve/a9a3b0636a73dbd3c78dae5056c5c40724104eba/data/train-00000-of-00004.parquet",
+    "size": 22926935,
+    "sha256": "d1d1ee9c53c9eb7feb23f046766b27ed9e3ba1408bbd6cb8a4117189a4bd7cd9",
+    "license": "cc-by-4.0"
+  },
+  "pepper1": {
+    "url": "https://huggingface.co/datasets/Project-AgML/chili_pepper_virus_classification/resolve/a9a3b0636a73dbd3c78dae5056c5c40724104eba/data/train-00001-of-00004.parquet",
+    "size": 22763535,
+    "sha256": "8c54e5749053810c733d643a99d5b6765206897a1b3c2a2b24ef12f923e9df9e",
+    "license": "cc-by-4.0"
+  },
+  "pepper2": {
+    "url": "https://huggingface.co/datasets/Project-AgML/chili_pepper_virus_classification/resolve/a9a3b0636a73dbd3c78dae5056c5c40724104eba/data/train-00002-of-00004.parquet",
+    "size": 21718408,
+    "sha256": "31c1c8d9aa9b2732cf4b51831cbe95334f495917e9bb8805dec4b148d0aabb03",
+    "license": "cc-by-4.0"
+  },
+  "pepper3": {
+    "url": "https://huggingface.co/datasets/Project-AgML/chili_pepper_virus_classification/resolve/a9a3b0636a73dbd3c78dae5056c5c40724104eba/data/train-00003-of-00004.parquet",
+    "size": 22261968,
+    "sha256": "ff6d0ebc3d5393e5e20799d14f2bcdb0def55ee2fd3a19cfe9b98cdd0875915a",
+    "license": "cc-by-4.0"
+  },
+  "sasmal0": {
+    "url": "https://huggingface.co/datasets/Project-AgML/groundnut_leaf_disease_classification/resolve/bd72e3309fa2cc8d422e4fcb23dd64651031f231/data/train-00000-of-00002.parquet",
+    "size": 258412326,
+    "sha256": "cac31a566d899ce4be4f34f80102f1760f90902a3f96a156856a51accf66486f",
+    "license": "cc-by-4.0"
+  },
+  "sasmal1": {
+    "url": "https://huggingface.co/datasets/Project-AgML/groundnut_leaf_disease_classification/resolve/bd72e3309fa2cc8d422e4fcb23dd64651031f231/data/train-00001-of-00002.parquet",
+    "size": 262610452,
+    "sha256": "d17742919e59c97b7ebf7019b733bc026b778186762e28f1730269a63e98c7cf",
+    "license": "cc-by-4.0"
+  }
+}

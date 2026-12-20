@@ -21,6 +21,9 @@ from core import (
 )
 from service import Input, Receipt, show, rows, groups
 import sources
+import rice
+import field_crops
+from starlette.concurrency import run_in_threadpool
 from fastapi import (
     APIRouter,
     Depends,
@@ -80,6 +83,7 @@ UPLOADS = (
     else root / (env("ARTIFACT_DIR") or "data/artifacts").lstrip("./")
 ) / "uploads"
 MODELS = Path(env("MODEL_DIR") or root / "data" / "models")
+PILOT = root / "backend" / "rice_pilot"
 MAX_BYTES = int(number("UPLOAD_MAX_MB", 8) * 1024 * 1024)
 MIN_CONF = number("DISEASE_MIN_CONFIDENCE", 0.6)
 MIN_MARGIN = 0.15
@@ -371,7 +375,9 @@ def parse_records(records, source="Agmarknet via data.gov.in"):
             modal = float(r["modal_price"])
             low = float(r.get("min_price") or modal)
             high = float(r.get("max_price") or modal)
-        except (KeyError, ValueError):
+        except (KeyError, TypeError, ValueError):
+            continue
+        if not all(math.isfinite(n) for n in (low, modal, high)) or not 0 < low <= modal <= high:
             continue
         if modal <= 0 or not r.get("market") or not r.get("commodity"):
             continue
@@ -394,6 +400,8 @@ def parse_records(records, source="Agmarknet via data.gov.in"):
 
 
 def store(db, items):
+    if items and items[0]["source"] != "Sample data":
+        db.query(Price).filter_by(source="Sample data").delete()
     seen = {}
     added = 0
     for p in items:
@@ -411,6 +419,7 @@ def store(db, items):
                 p["max_price"],
                 p["modal_price"],
             )
+            row.source = p["source"]
             row.fetched = stamp()
         else:
             db.add(Price(**p))
@@ -461,6 +470,7 @@ def latest_day(db, commodity=None):
 
 def meta(db):
     return {
+        "sample": db.query(Price.id).filter_by(source="Sample data").first() is not None,
         "configured": bool(env("DATA_GOV_IN_API_KEY"))
         or db.query(Price.id).first() is not None,
         "updated": db.query(func.max(Price.fetched)).scalar(),
@@ -590,7 +600,7 @@ def check_price_alerts():
         for a in rows(db, "pricealert").filter_by(state="on").all():
             d = a.data
             day = latest_day(db, d["commodity"])
-            if not day or d.get("last") == day:
+            if not day or d.get("last") == day or day < (date.today()-timedelta(days=3)).isoformat():
                 continue
             q = db.query(func.avg(Price.modal_price)).filter_by(
                 commodity=d["commodity"], day=day
@@ -643,8 +653,50 @@ def msp_set(data: Msp, user=Depends(admin), db=Depends(database)):
     return {"done": True}
 
 
+@router.post("/market/import")
+def market_import(sheet: UploadFile = File(...), user=Depends(admin), db=Depends(database)):
+    """Validate the whole Agmarknet export before changing any prices."""
+    payload = sheet.file.read(2_000_001)
+    if len(payload) > 2_000_000:
+        raise HTTPException(413, "CSV must be under 2 MB")
+    try:
+        reader = csv.DictReader(StringIO(payload.decode("utf-8-sig")), strict=True)
+        required = {"state", "district", "market", "commodity", "arrival_date",
+                    "min_price", "max_price", "modal_price"}
+        names = [s.strip().lower().replace(" ", "_") for s in reader.fieldnames or []]
+        if not required.issubset(names) or len(names) != len(set(names)):
+            raise HTTPException(422, "Use the original Agmarknet CSV columns")
+        reader.fieldnames = names
+        prices, keys = [], set()
+        today = datetime.now(timezone(timedelta(hours=5,minutes=30))).date().isoformat()
+        for line, row in enumerate(reader, 2):
+            if line > 2001 or None in row or any(v is None for v in row.values()):
+                raise HTTPException(422, "Use up to 2000 complete rows")
+            row = {k:v.strip() for k,v in row.items()}
+            parsed = parse_records([row], source="Admin CSV")
+            if (not parsed or any(not row[k] for k in required)
+                    or parsed[0]["day"] > today or any(len(v)>200 for v in row.values())):
+                raise HTTPException(422, f"Invalid price or date on row {line}")
+            price = parsed[0]
+            key = tuple(price[k] for k in ("day","market","commodity","variety"))
+            if key in keys:
+                raise HTTPException(422, f"Duplicate market and variety on row {line}")
+            keys.add(key)
+            prices.append(price)
+    except (UnicodeError, csv.Error):
+        raise HTTPException(422, "Use a UTF-8 CSV file")
+    if not prices:
+        raise HTTPException(422, "No prices in this CSV")
+    audit(db, user, f"Imported {len(prices)} market rows from CSV")
+    added = store(db, prices)
+    check_price_alerts()
+    return {"rows":len(prices), "added":added}
+
+
 @router.post("/market/sync")
 def market_sync(user=Depends(admin)):
+    if not env("DATA_GOV_IN_API_KEY"):
+        raise HTTPException(503, "Set DATA_GOV_IN_API_KEY or import a verified CSV")
     return {"added": ingest()}
 
 
@@ -653,6 +705,8 @@ def market_sample(user=Depends(admin), db=Depends(database)):
     """Development only: labelled sample prices so screens can be tried without a feed."""
     if prod:
         raise HTTPException(403, "Access denied")
+    if db.query(Price.id).filter(Price.source != "Sample data").first():
+        raise HTTPException(409, "Cannot mix sample and real prices")
     today = date.today()
     items = []
     for n, base in (
@@ -924,6 +978,8 @@ def clean(data: bytes):
         img = Image.open(BytesIO(data))
         if img.format not in ("JPEG", "PNG", "WEBP"):
             raise HTTPException(415, "Use a JPEG or PNG photo")
+        if img.width * img.height > 32000000:
+            raise HTTPException(413, "Use a smaller image, up to 32 megapixels")
         img = ImageOps.exif_transpose(img).convert("RGB")
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
         raise HTTPException(415, "Use a JPEG or PNG photo")
@@ -993,10 +1049,31 @@ def view(db, c, user=None):
         **{k: v for k, v in d.items() if k not in ("kbid",)},
     )
     if c.state == "result" and d.get("label"):
-        out["guidance"] = guidance(db, d["crop"], d["label"])
+        out["guidance"] = (
+            rice.advice(d["label"], field_crops.CARDS[d["crop"]]) if d.get("pilot")
+            else guidance(db, d["crop"], d["label"])
+        )
     if c.state == "answered" and d.get("officer", {}).get("label"):
         out["guidance"] = guidance(db, d["crop"], d["officer"]["label"])
     return out
+
+
+def pilot_ready(crop="Rice"):
+    flag = "RICE_PILOT" if crop == "Rice" else "FIELD_CROP_PILOT"
+    return (not prod and crop in field_crops.CARDS and env(flag, "1") == "1"
+            and rice.available(PILOT, crop))
+
+
+@router.get("/doctor/coverage")
+def coverage(user=Depends(current), db=Depends(database)):
+    models = rows(db,"model").all()
+    reserved = {field_crops.canonical(m.data["crop"]) for m in models}
+    pilots = [crop for crop in field_crops.CARDS if pilot_ready(crop) and crop not in reserved]
+    return {
+        "rice_pilot": "Rice" in pilots,
+        "pilots": pilots,
+        "active": [m.data["crop"] for m in models if m.state=="active"],
+    }
 
 
 @router.post("/doctor/checks")
@@ -1010,6 +1087,9 @@ async def check_make(
 ):
     if not 1 <= len(images) <= 3:
         raise HTTPException(422, "Add 1 to 3 photos")
+    crop = crop.strip()
+    if not crop:
+        raise HTTPException(422, "Enter a crop")
     pics = []
     for f in images:
         img = clean(await f.read(MAX_BYTES + 1))
@@ -1031,30 +1111,56 @@ async def check_make(
         top3=[],
         label=None,
         reason=None,
-        weather=humidity_line(user),
+        weather=None,  # Fetch optional weather only when recording damage evidence.
         mandal=(user.farm or {}).get("mandal"),
         district=(user.farm or {}).get("district"),
         stage=(user.farm or {}).get("stage"),
     )
+    crop = data["crop"] = field_crops.canonical(crop)
     model = active_model(db, crop)
-    state = "review"
+    if not model:
+        model = next((m for m in rows(db, "model").filter_by(state="active")
+                      if field_crops.canonical(m.data["crop"]).casefold() == crop.casefold()), None)
+        if model:
+            crop = data["crop"] = model.data["crop"]
+    state = "unsure"
     if model:
-        probs = infer(model, pics)
-        state, top = decide(probs, model.data["classes"])
-        data.update(
-            top3=top,
-            model=model.data["version"],
-            label=top[0]["label"] if state == "result" else None,
-            reason="low_confidence" if state == "unsure" else None,
-        )
+        try:
+            probs = await run_in_threadpool(infer, model, pics)
+            if len(probs) != len(model.data["classes"]) or not all(
+                0 <= v <= 1 for v in probs
+            ):
+                raise ValueError("Invalid model output")
+            state, top = decide(probs, model.data["classes"])
+        except Exception:
+            import logging
+            logging.getLogger(__name__).warning("Inference failed for model %s", model.id)
+            data["reason"] = "model_unavailable"
+        else:
+            data.update(
+                top3=top,
+                model=model.data["version"],
+                label=top[0]["label"] if state == "result" else None,
+                reason="low_confidence" if state == "unsure" else None,
+            )
     else:
-        registered = (
-            db.query(Item)
-            .filter_by(kind="model")
-            .filter(Item.data["crop"].as_string() == crop)
-            .first()
-        )
+        registered = any(field_crops.canonical(m.data["crop"]).casefold() == crop.casefold()
+                         for m in rows(db, "model"))
         data["reason"] = "not_ready" if registered else "no_model"
+        if pilot_ready(crop) and not registered:
+            cards = field_crops.CARDS[crop]
+            suffix = "-dino-mobile-pilot-2" if rice.refined(PILOT,crop) else "-mobilenet-pilot-1"
+            data.update(pilot=True, model=crop.lower()+suffix, reason="low_confidence")
+            try:
+                probs = await run_in_threadpool(rice.predict, PILOT, pics, crop, cards)
+                if probs is not None:
+                    state, top = decide(probs, list(cards))
+                    if state == "result":
+                        data.update(top3=top[:1], label=top[0]["label"], reason=None)
+            except Exception:
+                import logging
+                logging.getLogger(__name__).warning("Pilot inference unavailable for %s", crop)
+                data["reason"] = "model_unavailable"
     c = Item(kind="check", owner=user.id, state=state, data=data)
     db.add(c)
     db.commit()
@@ -1069,12 +1175,19 @@ def check_list(user=Depends(current), db=Depends(database)):
     ]
 
 
+def can_read_check(c, user):
+    return c.owner == user.id or (
+        user.role in ("agriculture_officer", "admin")
+        and (c.state == "answered" or bool(c.data.get("asked")))
+    )
+
+
 def mine(db, cid, user):
     c = db.get(Item, cid)
     if (
         not c
         or c.kind != "check"
-        or (c.owner != user.id and user.role not in ("agriculture_officer", "admin"))
+        or not can_read_check(c, user)
     ):
         raise HTTPException(404, "Not found")
     return c
@@ -1095,9 +1208,7 @@ def image(name: str, user=Depends(current), db=Depends(database)):
         .filter(Item.data["photos"].as_string().like(f'%"{name}"%'))
         .first()
     )
-    if not c or (
-        c.owner != user.id and user.role not in ("agriculture_officer", "admin")
-    ):
+    if not c or name not in c.data["photos"] or not can_read_check(c, user):
         raise HTTPException(404, "Not found")
     return FileResponse(
         UPLOADS / name,
@@ -1130,8 +1241,9 @@ def check_help(cid: int, user=Depends(current), db=Depends(database)):
     c = mine(db, cid, user)
     if c.owner != user.id:
         raise HTTPException(403, "Access denied")
-    if c.state in ("result", "unsure"):
-        c.state = "unsure"
+    if c.state == "answered":
+        raise HTTPException(409, "Already answered")
+    c.state = "review"
     c.data = {**c.data, "asked": stamp()}
     db.commit()
     return {"done": True}
@@ -1170,7 +1282,7 @@ def queue(user=Depends(writer), db=Depends(database)):
             if k not in ("guidance", "notes") or k == "notes"
         }
         for c in rows(db, "check")
-        .filter(Item.state.in_(["review", "unsure"]))
+        .filter(Item.state == "review", Item.data["asked"].as_string().isnot(None))
         .limit(100)
     ]
 
@@ -1186,7 +1298,7 @@ class Answer(Input):
 @router.post("/expert/checks/{cid}/answer")
 def check_answer(cid: int, data: Answer, user=Depends(writer), db=Depends(database)):
     c = db.get(Item, cid)
-    if not c or c.kind != "check" or c.state not in ("review", "unsure"):
+    if not c or c.kind != "check" or c.state != "review" or not c.data.get("asked"):
         raise HTTPException(404, "Already answered")
     c.data = {
         **c.data,
@@ -1230,7 +1342,7 @@ def outbreaks(user=Depends(staff), db=Depends(database)):
             d.get("officer", {}).get("label")
             if c.state == "answered"
             else d.get("label")
-            if c.state == "result"
+            if c.state == "result" and not d.get("pilot")
             else None
         )
         if not label or label in ("healthy", "other", "unclear"):
@@ -1337,7 +1449,7 @@ def model_list(user=Depends(admin), db=Depends(database)):
         models=[dict(**show(m), reasons=gate(m.data)) for m in rows(db, "model")],
         labelled=sum(labels.values()),
         per_label=labels,
-        queue=rows(db, "check").filter(Item.state.in_(["review", "unsure"])).count(),
+        queue=rows(db, "check").filter(Item.state == "review", Item.data["asked"].as_string().isnot(None)).count(),
         gate=dict(accuracy=GATE, recall=GATE_RECALL, ece=GATE_ECE, images=GATE_COUNT),
     )
 
@@ -1448,17 +1560,16 @@ def template_list(user=Depends(writer), db=Depends(database)):
 
 
 def rain_soon(user):
+    import math
     if not user.farm:
-        return 0
+        return None
     try:
-        return round(
-            sum(
-                (d["rain"] or 0)
-                for d in sources.summary(user.farm["lat"], user.farm["lon"])["days"][:2]
-            ),
-            1,
-        )
-    except HTTPException:
+        days = sources.summary(user.farm["lat"], user.farm["lon"])["days"][:2]
+        rain = [d["rain"] for d in days]
+        if len(rain) != 2 or any(r is None or not math.isfinite(r) or r < 0 for r in rain):
+            return None
+        return round(sum(rain), 1)
+    except (HTTPException, KeyError, ValueError, TypeError):
         return None
 
 
@@ -1506,7 +1617,7 @@ def calendar(user=Depends(current), db=Depends(database)):
         key=lambda t: t["due"],
     )
     f = user.farm
-    day = (date.today() - date.fromisoformat(f["sowing"])).days if f else None
+    day = (datetime.now(timezone(timedelta(hours=5, minutes=30))).date() - date.fromisoformat(f["sowing"])).days if f else None
     return dict(
         tasks=tasks,
         day=day,
@@ -1515,6 +1626,33 @@ def calendar(user=Depends(current), db=Depends(database)):
         rain_soon=rain_soon(user),
         has_plan=any(t.get("plan") for t in tasks),
     )
+
+
+@router.post("/calendar/field-checks")
+def field_checks(user=Depends(current), db=Depends(database)):
+    if not user.farm:
+        raise HTTPException(409, "Set up a farm first")
+    today = datetime.now(timezone(timedelta(hours=5, minutes=30))).date()
+    crop = user.farm["crop"]
+    steps = [
+        (0, "Inspect leaves and photograph visible damage", "ఆకులను పరిశీలించి నష్టం కనిపిస్తే ఫోటో తీయండి"),
+        (2, "Check soil moisture and record rainfall", "నేల తేమ చూసి వర్షపాతం నమోదు చేయండి"),
+        (7, "Compare leaf photos and record changes", "ఆకు ఫోటోలు పోల్చి మార్పులు నమోదు చేయండి"),
+    ]
+    count = rows(db, "task").filter_by(owner=user.id).count()
+    added = 0
+    for offset, en, te in steps:
+        key = digest(f"field-checks:{user.id}:{crop}:{today}:{offset}")
+        if db.query(Item).filter_by(unique_key=key).first():
+            continue
+        if count + added >= 300:
+            raise HTTPException(409, "Too many tasks")
+        db.add(Item(kind="task", owner=user.id, state="open", unique_key=key, data=dict(
+            title=f"{crop} · {en}", te=f"{crop} · {te}", sensitive=False, plan=False,
+            due=(today+timedelta(days=offset)).isoformat())))
+        added += 1
+    db.commit()
+    return {"added":added}
 
 
 @router.post("/calendar")

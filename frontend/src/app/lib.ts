@@ -103,6 +103,7 @@ export async function api<T>(
   data?: unknown,
 ): Promise<T> {
   const response = await fetch("/api/" + url, {
+    signal: AbortSignal.timeout(url === "me" ? 12000 : 60000),
     method,
     cache: "no-store",
     headers: { "X-Vignan": "1", "Content-Type": "application/json" },
@@ -200,4 +201,10 @@ export function need(day: Day, farm: Farm) {
 }
 export function active(a: Entry) {
   return Date.parse(a.until) > Date.now();
+}
+
+export function netLitres(mm: number, hectares: number) {
+  const volume = mm * hectares * 10000;
+  if (mm < 0 || hectares <= 0 || !Number.isFinite(volume) || volume > Number.MAX_SAFE_INTEGER) return null;
+  return Math.round(volume);
 }

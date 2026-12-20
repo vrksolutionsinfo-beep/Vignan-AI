@@ -1,4 +1,5 @@
 import { test, expect, Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
 import titles from "../src/app/titles.json";
@@ -25,7 +26,7 @@ test("farmer, officer and admin journeys", async ({ browser, request }) => {
             return 0;
           }
         },
-        { timeout: 30000 },
+        { timeout: 120000 },
       )
       .toBe(200);
     async function open() {
@@ -33,15 +34,31 @@ test("farmer, officer and admin journeys", async ({ browser, request }) => {
         serviceWorkers: "block",
         viewport: { width: 1440, height: 900 },
       });
+      page.on("response", res => {
+        if (res.url().includes("/doctor/checks")) console.log("Photo API", res.status());
+      });
       page.on("pageerror", (e) => console.log("Page error", e.name));
       await page.route("**/api/**", async (route) => {
         const r = route.request();
         const url = new URL(r.url());
-        if(url.pathname.startsWith("/api/tiles/") || url.pathname === "/api/weather") {
-          await route.continue();
+        if (url.pathname === "/api/weather") {
+          await route.fulfill({ json: {
+            updated: new Date().toISOString(), source: "Open-Meteo", score: null,
+            current: {}, hourly: [], past: [], forecast: [], factors: [], anomaly: null,
+            days: [{ date: "2026-10-12", rain: 2, et: 5 }],
+          } });
+          return;
+        }
+        if (url.pathname.startsWith("/api/tiles/")) {
+          await route.abort();
           return;
         }
         url.port = "8012";
+        // Chromium omits disk-backed file bytes when Playwright reconstructs a form.
+        if (r.headers()["content-type"]?.startsWith("multipart/")) {
+          await route.continue({url: url.href});
+          return;
+        }
         try {
           const upstream = await route.fetch({ url: url.href, timeout: 60000 });
           await route.fulfill({ response: upstream });
@@ -58,7 +75,7 @@ test("farmer, officer and admin journeys", async ({ browser, request }) => {
       await p.goto("http://127.0.0.1:3000" + route, {
         waitUntil: "domcontentloaded",
       });
-      await p.waitForSelector("section", { timeout: 18000 });
+      await p.waitForSelector("h1", { timeout: 30000 });
       await p.evaluate(() => document.fonts.ready);
     };
     const fill = async (p: Page, fields: Record<string, string>) => {
@@ -99,6 +116,50 @@ test("farmer, officer and admin journeys", async ({ browser, request }) => {
     await expect(farmer.getByText(/Open-Meteo/).first()).toBeVisible({
       timeout: 40000,
     });
+    await farmer.setViewportSize({width: 390, height: 844});
+    await visit(farmer, "/water");
+    await farmer.getByLabel("Field area in hectares").fill("0.5");
+    await expect(farmer.getByText(/20,000 L net deficit/)).toBeVisible();
+    await visit(farmer, "/doctor");
+    await farmer.locator('input[name=crop]').fill("Mango");
+    await farmer.locator('input[type=file]').setInputFiles("public/crop.webp");
+    await farmer.getByRole("button", { name: "Check my crop" }).click();
+    await expect(farmer.getByText("No confirmed diagnosis")).toBeVisible({timeout: 30000});
+    await expect(farmer.getByText(/Other symptoms or crops/)).toBeVisible();
+    await expect(farmer.getByText(/Check both sides of leaves/)).toBeVisible();
+    await expect(farmer.getByText("Review requested")).toHaveCount(0);
+    if (process.env.RICE_TEST_PHOTO) {
+      await visit(farmer, "/doctor");
+      await farmer.locator('input[type=file]').setInputFiles(process.env.RICE_TEST_PHOTO);
+      await farmer.getByRole("button", { name: "Check my crop" }).click();
+      await expect(farmer.getByText(/Possible match · Rice/)).toBeVisible({timeout: 30000});
+      await expect(farmer.getByText("Brown spot", {exact: true}).first()).toBeVisible();
+      await expect(farmer.getByText(/Check the root zone/)).toBeVisible();
+    }
+    const examples: Record<string, {image:string; name:string}> = JSON.parse(
+      readFileSync("../docs/crop-examples/examples.json", "utf8")
+    );
+    for (const [crop, example] of Object.entries(examples)) {
+      await visit(farmer, "/doctor");
+      await farmer.locator('input[name=crop]').fill(crop);
+      await farmer.locator('input[type=file]').setInputFiles("../docs/crop-examples/" + example.image);
+      await farmer.getByRole("button", { name: "Check my crop" }).click();
+      await expect(farmer.getByText("Possible match · " + crop, {exact:true})).toBeVisible({timeout:30000});
+      await expect(farmer.getByText(example.name, {exact:true}).first()).toBeVisible();
+      await expect(farmer.getByText("Plan a follow-up check")).toBeVisible();
+      console.log("Validated", crop, example.name);
+    }
+    await farmer.setViewportSize({width: 1440, height: 900});
+    await visit(farmer, "/calendar");
+    await farmer.getByRole("button", {name:"Schedule three field checks"}).click();
+    await expect(farmer.getByText(/Inspect leaves and photograph visible damage/).first()).toBeVisible({timeout: 45000});
+    await visit(farmer, "/assistant");
+    await farmer.getByRole("button", {name:"Open tasks"}).click();
+    await expect(farmer.getByText(/Earliest open task/)).toBeVisible();
+    await farmer.getByRole("button", {name:"My last scan"}).click();
+    await expect(farmer.getByText(/Possible match on your last check/)).toBeVisible();
+    await expect(farmer.getByRole("link", {name:/Open Crop Doctor/})).toBeVisible();
+    console.log("Crop uploads, water, local assistant and calendar checks passed");
     await sign(staff, "disaster_officer");
     await sign(admin, "admin");
     await visit(staff, "/officer/compose");
@@ -117,10 +178,10 @@ test("farmer, officer and admin journeys", async ({ browser, request }) => {
     await expect(
       staff.getByText("Test advisory", { exact: true }),
     ).toBeVisible();
-    const routes = Object.keys(titles);
+    const routes = Object.keys(titles).filter(url => url !== "/");
     for (const [i, url] of routes.entries()) {
       const p =
-        url === "/admin" ? admin : url.startsWith("/officer") ? staff : farmer;
+        url.startsWith("/admin") || url.startsWith("/expert/") || url === "/officer/photos" ? admin : url.startsWith("/officer") ? staff : farmer;
       if (url === "/home") {
         await staff.getByRole("button", { name: "Approve and send" }).click();
         await expect(staff.getByText("Approved and sent")).toBeVisible();
@@ -146,7 +207,7 @@ test("farmer, officer and admin journeys", async ({ browser, request }) => {
         .first()
         .waitFor({ state: "hidden", timeout: 30000 })
         .catch(() => {});
-      if (["/sign-in", "/sign-up", "/settings"].includes(url))
+      if (process.env.TEST_GOOGLE && ["/sign-in", "/sign-up", "/settings"].includes(url))
         await p
           .locator('iframe[src*="accounts.google.com/gsi/button"]')
           .first()

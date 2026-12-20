@@ -25,7 +25,7 @@ import {
   useData,
 } from "./ui";
 import { Hero, Explore, TopPrice } from "./growth";
-import { active, api, feedback, User, Weather, Entry, Farm, coefficient, need } from "./lib";
+import { active, api, feedback, User, Weather, Entry, Farm, coefficient, need, netLitres } from "./lib";
 
 export function Rate({ user, id }: { user: User; id: number }) {
   const t = useText(),
@@ -219,7 +219,7 @@ export function FarmPage({
     v == null ? empty : v + " " + u;
   const source = w && (
     <small>
-      Open-Meteo {w.score != null ? "· GloFAS" : ""} ·{" "}
+      {w.days.length ? "Open-Meteo" : w.source} {w.score != null ? "· GloFAS" : ""} ·{" "}
       {t("Last updated", "చివరి నవీకరణ")} {new Date(w.updated).toLocaleString()}
     </small>
   );
@@ -228,6 +228,7 @@ export function FarmPage({
   const suggestion = advice.data?.[0];
   const kc = coefficient(f)?.toFixed(2);
   const irrigation = w?.days.map((d) => ({ ...d, rain: need(d, f) })) || [];
+  const [area, setArea] = useState("");
   const next = (
     <>
       {suggestion ? (
@@ -240,7 +241,7 @@ export function FarmPage({
         advice.state || (
           <Link prefetch={false} href="/crops" className="row">
             <Plant size={20} />
-            {t("Request crop advice", "పంట సలహా కోరండి")}
+            {t("Plan my crop", "పంట ప్రణాళిక")}
           </Link>
         )
       )}
@@ -371,6 +372,18 @@ export function FarmPage({
             (irrigation.some((d) => d.rain != null) ? (
               <>
                 <Bars days={irrigation} te={te} />
+                <label className="field">
+                  <span>{t("Field area in hectares", "పొలం విస్తీర్ణం హెక్టార్లలో")}</span>
+                  <input type="number" inputMode="decimal" min="0" step="any" value={area} onChange={e => setArea(e.target.value)} />
+                </label>
+                {area && <div aria-live="polite">
+                  {netLitres(1, Number(area)) === null ? t("Enter a positive area", "సున్నా కంటే ఎక్కువ విస్తీర్ణం ఇవ్వండి") :
+                    irrigation.map(day => {
+                      const litres = day.rain == null ? null : netLitres(day.rain, Number(area));
+                      return <p key={day.date}>{day.date} · {litres == null ? empty : litres.toLocaleString("en-IN") + t(" L net deficit", " లీటర్ల నీటి లోటు")}</p>;
+                    })}
+                  <small>{t("Estimated deficit before delivery losses. This is not a pump schedule.", "నీటి సరఫరా నష్టాలకు ముందు అంచనా లోటు. ఇది పంపు షెడ్యూల్ కాదు.")}</small>
+                </div>}
                 <small>
                   {t(
                     `${f.crop} · Mid-season estimate. ET₀ × ${kc} minus forecast rain, assuming all rain is usable. Soil storage, runoff and field losses are excluded. Check field moisture before irrigating.`,
@@ -390,16 +403,13 @@ export function FarmPage({
           {source}
         </Card>
         <Card title={t("Water status", "నీటి స్థితి")}>
-          <Row
-            icon={<Waves size={20} />}
-            title={t("Reservoir level", "జలాశయ స్థాయి")}
-            detail={empty}
-          />
-          <Row
-            icon={<Drop size={20} />}
-            title={t("Groundwater depth", "భూగర్భ జల లోతు")}
-            detail={empty}
-          />
+          <small>{t("Andhra Pradesh monitoring stations. Check the station and reading date before using these observations.", "ఆంధ్రప్రదేశ్ కొలత కేంద్రాలు. కేంద్రం పేరు, తేదీ చూసి వివరాలు వాడండి.")}</small>
+          <a className="row" href="https://desweather.ap.gov.in/Realtime/ReservoirData.jsp">
+            <Waves size={20} />{t("AP reservoir levels", "జలాశయాల నీటి స్థాయులు")}
+          </a>
+          <a className="row" href="https://apwrims.ap.gov.in/mis/groundwater">
+            <Drop size={20} />{t("AP groundwater dashboard", "భూగర్భ జల వివరాలు")}
+          </a>
         </Card>
         <Card title={t("Advice", "సలహా")}>
           {w?.days.map((day) => (
@@ -410,7 +420,7 @@ export function FarmPage({
           ))}
           {source}
           <Link prefetch={false} href="/crops" className="plain">
-            {t("Request review", "సమీక్ష కోరండి")}
+            {t("Plan my crop", "పంట ప్రణాళిక")}
           </Link>
         </Card>
       </Cards>
@@ -418,6 +428,7 @@ export function FarmPage({
   return (
     <Cards>
       <Card title={t("Risk map", "ప్రమాద పటం")}>
+        <a className="row" href="https://mausam.imd.gov.in/responsive/districtWiseWarning.php">{t("Official IMD district warnings", "జిల్లా వాతావరణ హెచ్చరికలు")}</a>
         <Field point={f} place={t("Estimate", "అంచనా") + " · " + risk} farm />
       </Card>
       <Card title={t("Why this estimate", "అంచనా కారణాలు")}>
@@ -507,12 +518,18 @@ export function Crops({ user }: { user: User }) {
           </>
         ) : (
           t(
-            "Request an officer review for your field.",
-            "మీ పొలం కోసం అధికారి సమీక్ష కోరండి.",
+            "Compare the expected rainfall with your water supply. Check field moisture and record your next inspection in the calendar.",
+            "అంచనా వర్షాన్ని మీ నీటి వనరుతో పోల్చండి. నేల తేమ పరిశీలించి తదుపరి తనిఖీని క్యాలెండర్‌లో నమోదు చేయండి.",
           )
         )}
       </Card>
-      <Card title={t("Officer review", "అధికారి సమీక్ష")}>
+      <Card title={t("Field plan", "పొలం ప్రణాళిక")}>
+        <p>{user.farm?.crop} · {user.farm?.stage} · {user.farm?.soil} · {user.farm?.water}</p>
+        <Link className="row" href="/water">{t("Check irrigation demand", "నీటి అవసరం చూడండి")}</Link>
+        <Link className="row" href="/doctor">{t("Compare crop symptoms", "పంట లక్షణాలు పోల్చండి")}</Link>
+        <Link className="row" href="/calendar">{t("Schedule field work", "పొలం పనులు నమోదు చేయండి")}</Link>
+      </Card>
+      <Card title={t("Optional officer review", "ఐచ్ఛిక అధికారి సమీక్ష")}>
         <button
           disabled={a.busy}
           onClick={() =>
@@ -524,7 +541,7 @@ export function Crops({ user }: { user: User }) {
             )
           }
         >
-          {t("Request review", "సమీక్ష కోరండి")}
+          {t("Plan my crop", "పంట ప్రణాళిక")}
         </button>
         {a.notice}
       </Card>
@@ -536,6 +553,20 @@ export function Assistant() {
     [answer, set] = useState(""),
     t = useText(),
     a = useAction();
+  const [destination, go] = useState("");
+  function send(text: string) {
+    if (!text.trim() || a.busy) return;
+    ask(text);
+    set("");
+    go("");
+    void a.run(async () => {
+      const result = await api<{text: string; href?: string}>("ask", "POST", {
+        text, lang: t("en", "te"),
+      });
+      set(result.text);
+      if (["/calendar", "/water", "/doctor", "/market"].includes(result.href || "")) go(result.href || "");
+    });
+  }
   return (
     <Cards>
       <Card title={t("You", "మీరు")}>
@@ -547,39 +578,36 @@ export function Assistant() {
         ) : (
           answer ||
           t(
-            "Answers use forecasts and approved advice.",
-            "జవాబులకు వాతావరణ అంచనాలు, ఆమోదించిన సలహాలు ఉపయోగిస్తాం.",
+            "Ask about a crop symptom, your last photo check, field tasks or the rain forecast.",
+            "పంట లక్షణాలు, చివరి ఫోటో పరీక్ష, పొలం పనులు లేదా వర్ష సూచన గురించి అడగండి.",
           )
         )}
+        {destination && <Link className="row" href={destination}>
+          {destination === "/doctor" ? t("Open Crop Doctor", "పంట వైద్యుడు తెరవండి") :
+            destination === "/calendar" ? t("Open calendar", "క్యాలెండర్ తెరవండి") :
+            destination === "/water" ? t("Check water needs", "నీటి అవసరం చూడండి") : t("Compare prices", "ధరలు పోల్చండి")} →
+        </Link>}
         {a.notice}
       </Card>
       <Card title={t("Message", "సందేశం")}>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const text = String(new FormData(e.currentTarget).get("text"));
-            ask(text);
-            set("");
-            void a.run(async () =>
-              set(
-                (
-                  await api<{ text: string }>("ask", "POST", {
-                    text,
-                    lang: t("en", "te"),
-                  })
-                ).text,
-              ),
-            );
-          }}
-        >
+        <div style={{display:"flex", flexWrap:"wrap", gap:8}}>
+          {[t("Rain forecast", "వర్ష సూచన"), t("My last scan", "చివరి పరీక్ష"),
+            t("Open tasks", "పనులు"), t("Water needs", "నీటి అవసరం")].map(prompt =>
+            <button type="button" className="secondary" key={prompt} disabled={a.busy}
+              onClick={() => send(prompt)}>{prompt}</button>)}
+        </div>
+        <form onSubmit={e => {
+          e.preventDefault();
+          send(String(new FormData(e.currentTarget).get("text") || ""));
+        }}>
           <Input
             name="text"
             label={t("Type in Telugu or English", "తెలుగు లేదా ఇంగ్లీషులో రాయండి")}
           />
           <small>
             {t(
-              "Questions may be processed by IBM watsonx.",
-              "ప్రశ్నలను IBM watsonx ప్రాసెస్ చేయవచ్చు.",
+              "Photo matches are experimental. Cloud answers require optional IBM setup.",
+              "ఫోటో పోలికలు ప్రయోగాత్మకం. క్లౌడ్ జవాబులకు ఐచ్ఛిక IBM అమరిక అవసరం.",
             )}
           </small>
           <button disabled={a.busy}>{t("Send", "పంపండి")}</button>
@@ -605,7 +633,8 @@ export function Cyclone() {
     p = storm?.points[step ?? storm.points.length - 1];
   return (
     <Cards>
-      <Card title={t("Track and forecast path", "తుఫాను మార్గం")}>
+      <Card title={t("Recorded cyclone tracks", "నమోదైన తుఫాను మార్గాలు")}>
+        <a className="row" href="https://mausam.imd.gov.in/responsive/districtWiseWarning.php">{t("Official IMD district warnings", "జిల్లా వాతావరణ హెచ్చరికలు")}</a>
         <select
           aria-label="Archive"
           value={String(history)}

@@ -13,6 +13,7 @@ from test_app import sessions, account, farm  # noqa: F401,F811
 @pytest.fixture
 def env(sessions, monkeypatch, tmp_path):
     monkeypatch.setattr(growth, "Session", sessions)
+    monkeypatch.setenv("RICE_PILOT", "0")
     monkeypatch.setattr(growth, "UPLOADS", tmp_path / "uploads")
     monkeypatch.setattr(growth, "MODELS", tmp_path / "models")
     (tmp_path / "models").mkdir()
@@ -152,11 +153,11 @@ def test_photo_quality_and_types(env):
     assert r.status_code == 415
 
 
-def test_review_mode_without_model_then_officer_answer(env):
+def test_private_without_model_then_optional_officer_answer(env):
     f = farmer(env)
     r = check(f).json()
     assert (
-        r["state"] == "review" and r["reason"] == "no_model" and not r.get("guidance")
+        r["state"] == "unsure" and r["reason"] == "no_model" and not r.get("guidance")
     )
     assert not any(c.get("guidance") for c in f.get("/api/doctor/checks").json())
     stranger = farmer(env, "bob")
@@ -164,6 +165,12 @@ def test_review_mode_without_model_then_officer_answer(env):
     assert stranger.get(f"/api/doctor/images/{r['photos'][0]}").status_code == 404
     assert f.get(f"/api/doctor/images/{r['photos'][0]}").status_code == 200
     o = account(env, "doc", "agriculture_officer")
+    assert o.get("/api/expert/queue").json() == []
+    assert o.get(f"/api/doctor/checks/{r['id']}").status_code == 404
+    assert o.get(f"/api/doctor/images/{r['photos'][0]}").status_code == 404
+    assert o.post(f"/api/expert/checks/{r['id']}/answer", json=dict(label="x", severity="Low")).status_code == 404
+    assert f.post(f"/api/doctor/checks/{r['id']}/officer").status_code == 200
+    assert o.get(f"/api/doctor/images/{r['photos'][0]}").status_code == 200
     q = o.get("/api/expert/queue").json()
     assert len(q) == 1
     assert f.get("/api/expert/queue").status_code == 403
@@ -184,6 +191,7 @@ def test_review_mode_without_model_then_officer_answer(env):
 def test_no_training_label_without_consent(env):
     f = farmer(env)
     r = check(f, consent="false").json()
+    assert f.post(f"/api/doctor/checks/{r['id']}/officer").status_code == 200
     o = account(env, "doc", "agriculture_officer")
     o.post(
         f"/api/expert/checks/{r['id']}/answer",
@@ -357,6 +365,7 @@ def test_outbreak_needs_three_farmers(env):
     for i in range(3):
         f = farmer(env, f"f{i}")
         r = check(f).json()
+        assert f.post(f"/api/doctor/checks/{r['id']}/officer").status_code == 200
         o.post(
             f"/api/expert/checks/{r['id']}/answer",
             json=dict(label="leaf_blast", severity="Low"),
@@ -424,3 +433,97 @@ def test_last_admin_cannot_delete(env):
         ).status_code
         == 409
     )
+
+def test_model_failure_stays_private(env, monkeypatch):
+    from types import SimpleNamespace
+    monkeypatch.setattr(growth, "active_model", lambda *_: SimpleNamespace(id=91, data={"file": "missing.onnx"}))
+    r = check(farmer(env)).json()
+    assert r["state"] == "unsure" and r["reason"] == "model_unavailable"
+    assert not r["label"] and not r.get("asked")
+
+
+def test_rice_pilot_real_upload(env, monkeypatch):
+    from pathlib import Path
+    monkeypatch.setenv("RICE_PILOT", "1")
+    monkeypatch.setattr(growth, "prod", False)
+    f = farmer(env)
+    assert f.get("/api/doctor/coverage").json()["rice_pilot"]
+    def upload(*names):
+        return f.post("/api/doctor/checks", data={"crop":"వరి"}, files=[
+            ("images",("leaf.jpg",(Path(__file__).parent/"rice_pilot"/(name+".jpg")).read_bytes(),"image/jpeg"))
+            for name in names
+        ]).json()
+    r = upload("brown_spot")
+    assert r["state"]=="result" and r["pilot"] and r["label"]=="brown_spot"
+    assert r["guidance"]["cultural_en"] and r["guidance"]["cultural_te"]
+    assert not r["guidance"]["chemical"]
+    assert f.get(f"/api/doctor/checks/{r['id']}").json()["guidance"]==r["guidance"]
+    o=account(env,"reviewer","agriculture_officer")
+    assert not o.get("/api/expert/queue").json()
+    assert o.get(f"/api/doctor/images/{r['photos'][0]}").status_code==404
+    mixed=upload("brown_spot","bacterial_leaf_blight")
+    assert mixed["state"]=="unsure" and not mixed["label"]
+    monkeypatch.setattr(growth, "prod", True)
+    assert not f.get("/api/doctor/coverage").json()["rice_pilot"]
+    assert upload("brown_spot")["reason"]=="no_model"
+
+
+def test_market_csv_requires_admin_and_validates_all_rows(env, monkeypatch):
+    monkeypatch.setenv("DATA_GOV_IN_API_KEY", "")
+    f = farmer(env)
+    a = account(env, "importer", "admin")
+    header = "State,District,Market,Commodity,Variety,Arrival_Date,Min_Price,Max_Price,Modal_Price\n"
+    row = "Andhra Pradesh,Guntur,Guntur,Chilli,Dry,01/02/2024,100,300,200\n"
+    def send(client, body):
+        return client.post("/api/market/import", files={"sheet":("p.csv",header+body,"text/csv")})
+    assert send(f,row).status_code==403
+    assert send(a,row+row.replace("200","NaN")).status_code==422
+    assert send(a,row+row).status_code==422
+    assert f.get("/api/market/commodities").json()["items"]==[]
+    assert send(a,row).json()=={"added":1,"rows":1}
+    assert send(a,row).json()=={"added":0,"rows":1}
+    assert f.get("/api/market/commodities").json()["items"][0]["modal"]==200
+    assert a.post("/api/market/sample").status_code==409
+    assert a.post("/api/market/sync").status_code==503
+
+
+def test_field_crop_examples_and_telugu_aliases(env, monkeypatch):
+    import json
+    from pathlib import Path
+    monkeypatch.setenv("FIELD_CROP_PILOT","1")
+    monkeypatch.setattr(growth,"prod",False)
+    f=farmer(env)
+    samples=Path(__file__).resolve().parents[1]/"docs"/"crop-examples"
+    examples=json.loads((samples/"examples.json").read_text())
+    aliases={"Chilli":"మిరప", "Cotton":"పత్తి", "Groundnut":"వేరుశెనగ",
+             "Tomato":"టమాటా", "Maize":"మొక్కజొన్న"}
+    assert set(f.get("/api/doctor/coverage").json()["pilots"]) == set(aliases)
+    for crop, alias in aliases.items():
+        example=examples[crop]
+        res=f.post("/api/doctor/checks",data={"crop":alias},
+            files={"images":("photo.jpg",(samples/example["image"]).read_bytes(),"image/jpeg")})
+        assert res.status_code==200
+        r=res.json()
+        assert r["crop"]==crop and r["pilot"] and r["label"]==example["actual"]
+        assert r["guidance"]["cultural_te"] and r["guidance"]["cultural_en"]
+        assert not r.get("asked") and not r["guidance"]["chemical"]
+        assert f.get(f"/api/doctor/checks/{r['id']}").json()["label"]==r["label"]
+    assert account(env,"reviewer","agriculture_officer").get("/api/expert/queue").json()==[]
+    assert check(f,crop="Mango").json()["reason"]=="no_model"
+    monkeypatch.setattr(growth,"prod",True)
+    assert not f.get("/api/doctor/coverage").json()["pilots"]
+    assert check(f,crop="Maize").json()["reason"]=="no_model"
+
+
+def test_pilot_guidance_coverage():
+    import field_crops, rice
+    for cards in field_crops.CARDS.values():
+        for label in cards:
+            guide = rice.advice(label, cards)
+            for lang in ("en", "te"):
+                assert guide["name_" + lang] and guide["symptoms_" + lang]
+                assert all(guide["cultural_" + lang])
+            assert not guide["chemical"]
+    groundnut = rice.advice("healthy", field_crops.CARDS["Groundnut"])
+    assert "early leaf spot" in groundnut["symptoms_en"]
+    assert "nutrient stress" in groundnut["symptoms_en"]

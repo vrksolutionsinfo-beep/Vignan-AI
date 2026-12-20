@@ -3,6 +3,8 @@ import {test, expect} from "@playwright/test";
 test("public pages, bilingual banners and protected services", async ({page}) => {
   test.setTimeout(540000);
   page.setDefaultTimeout(60000);
+  await page.route("**/api/me", route => route.fulfill({status: 401, json: {detail: "Sign in"}}));
+  await page.route("**/api/google/**", route => route.abort());
   const origin = "http://127.0.0.1:3000";
   const requests:string[] = [];
   page.on("request", r => { if (r.url().includes("/api/weather")) requests.push(r.url()); });

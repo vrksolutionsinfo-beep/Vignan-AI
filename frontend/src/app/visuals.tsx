@@ -149,7 +149,7 @@ export function Field({
             {info && (
               <small>
                 {layer === "fires"
-                  ? "NASA FIRMS · " + info.points?.length + " detections"
+                  ? "NASA FIRMS NOAA-20 · " + info.points?.length + " nearby detections / సమీప గుర్తింపులు · 24 h · latest regional observation / ప్రాంతీయ సమయం"
                   : "Copernicus · " +
                     info.scenes?.join(", ") +
                     " · Flood extent unavailable"}{" "}

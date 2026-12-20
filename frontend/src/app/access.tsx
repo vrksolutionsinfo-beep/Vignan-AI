@@ -43,6 +43,13 @@ async function login(path: string, body: object) {
 }
 export function GoogleButton() {
   const [ready, set] = useState(false),
+    [challenge, setChallenge] = useState<{
+      nonce: string;
+      client_id: string;
+      oauth?: boolean;
+    } | null>(null),
+    [loadError, setLoadError] = useState(""),
+    [oauthError, setOauthError] = useState(""),
     node = useRef<HTMLDivElement>(null),
     t = useText(),
     te = useContext(Language),
@@ -52,49 +59,80 @@ export function GoogleButton() {
     callback.current = run;
   }, [run]);
   useEffect(() => {
-    const id = window.google?.accounts.id,
-      div = node.current;
-    if (!ready || !div || !id) return;
+    if (window.google?.accounts.id) queueMicrotask(() => set(true));
+    const params = new URLSearchParams(location.search);
+    const err = params.get("oauth_error");
+    if (err) queueMicrotask(() => setOauthError(err));
+  }, []);
+  useEffect(() => {
     let active = true;
-    void callback.current(async () => {
-      const result = await api<{ nonce: string; client_id: string }>(
-        "challenge",
-        "POST",
-      );
-      if (!active) return;
-      id.initialize({
-        ...result,
-        callback: ({ credential }) =>
-          void callback.current(() => login("google", { credential })),
+    api<{ nonce: string; client_id: string; oauth?: boolean }>(
+      "challenge",
+      "POST",
+    )
+      .then((res) => {
+        if (active) {
+          setLoadError("");
+          setChallenge(res);
+        }
+      })
+      .catch((e: unknown) => {
+        if (active) {
+          setLoadError(
+            e instanceof Error ? e.message : "Google unavailable",
+          );
+        }
       });
-      id.renderButton(div, {
-        theme: "filled_blue",
-        size: "large",
-        width: Math.min(398, div.clientWidth),
-        locale: te ? "te" : "en",
-        text: "continue_with",
-      });
-    });
     return () => {
       active = false;
+    };
+  }, []);
+  useEffect(() => {
+    const div = node.current;
+    const id = window.google?.accounts.id;
+    if (!div || !ready || !id || !challenge) return;
+    id.initialize({
+      client_id: challenge.client_id,
+      nonce: challenge.nonce,
+      callback: ({ credential }) =>
+        void callback.current(() => login("google", { credential })),
+    });
+    id.renderButton(div, {
+      theme: "filled_blue",
+      size: "large",
+      width: Math.max(200, Math.min(398, div.clientWidth || 320)),
+      locale: te ? "te" : "en",
+      text: "continue_with",
+    });
+    return () => {
       div.replaceChildren();
     };
-  }, [ready, te]);
+  }, [challenge, ready, te]);
+  const next = typeof location !== "undefined" ? requestedService(location.search) : "";
+  const oauthUrl = challenge?.oauth
+    ? "/api/google/login" + (next ? "?next=" + encodeURIComponent(next) : "")
+    : "";
   return (
     <>
       <Script
         src="https://accounts.google.com/gsi/client"
         onReady={() => set(true)}
+        onLoad={() => set(true)}
         onError={() =>
-          void run(async () => {
-            throw Error("Google unavailable");
-          })
+          setLoadError(t("Google unavailable", "Google అందుబాటులో లేదు"))
         }
       />
       <div
         ref={node}
         aria-label={t("Continue with Google", "Googleతో కొనసాగండి")}
       />
+      {oauthUrl && (
+        <a className="plain" href={oauthUrl}>
+          {t("Continue with Google OAuth", "Google OAuth ద్వారా కొనసాగండి")}
+        </a>
+      )}
+      {oauthError && <small role="alert">{oauthError}</small>}
+      {loadError && !oauthUrl && <p role="status">{loadError}</p>}
       {notice}
     </>
   );

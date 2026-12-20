@@ -272,9 +272,9 @@ export function Explore() {
 export function TopPrice({ user }: { user: User }) {
   const t = useText(),
     crop = user.farm?.crop || "",
-    { data } = useData<{ items: { name: string; te: string | null; modal: number }[] }>(crop ? "market/commodities?q=" + encodeURIComponent(crop.split(" ")[0]) : "");
+    { data } = useData<{ sample?: boolean; items: { name: string; te: string | null; modal: number }[] }>(crop ? "market/commodities?q=" + encodeURIComponent(crop.split(" ")[0]) : "");
   const top = data?.items[0];
-  if (!top) return null;
+  if (!top || data?.sample) return null;
   return (
     <Link prefetch={false} className="row" href={"/market/item?c=" + encodeURIComponent(top.name)}>
       <Storefront size={20} />
@@ -309,6 +309,9 @@ export function Notices() {
 // ----------------------------------------------------------------- crop doctor
 type Possibility = { label: string; prob: number };
 type Guidance = {
+  pilot?: boolean;
+  publisher?: string;
+  url?: string;
   id: number;
   name_en: string;
   name_te: string | null;
@@ -334,7 +337,9 @@ type Guidance = {
   reviewed: string;
 };
 type Check = {
+  pilot?: boolean;
   id: number;
+  asked?: string;
   state: "result" | "unsure" | "review" | "answered";
   at: string;
   crop: string;
@@ -350,18 +355,53 @@ type Check = {
   feedback?: { correct: boolean };
 };
 const pretty = (s: string) => s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+function FieldGuide({ crop }: { crop?: string }) {
+  const t = useText();
+  const name = crop?.trim().toLowerCase();
+  const rice = !name || ["rice", "paddy", "వరి"].includes(name);
+  const tomato = !name || ["tomato", "టమాటా", "టమోటా"].includes(name);
+  return (
+    <Card title={t("Check symptoms in the field", "పొలంలో లక్షణాలు పరిశీలించండి")}>
+      <p>{t("Compare several plants. These clues come from your observations and cannot confirm a diagnosis.", "కొన్ని మొక్కలను పోల్చండి. మీరు గమనించిన లక్షణాలతో మాత్రమే వ్యాధిని నిర్ధారించలేము.")}</p>
+      {rice && <details>
+        <summary>{t("Rice · Pointed spots with grey centres", "వరి · బూడిద రంగు మధ్యభాగం, కోణాల చివరలు ఉన్న మచ్చలు")}</summary>
+        <p>{t("Possible leaf blast. Look for spots that widen in the middle and join into larger patches. Avoid extra nitrogen. Mark affected plants and check nearby leaves tomorrow.", "అగ్గి తెగులు కావచ్చు. మధ్యలో వెడల్పుగా ఉండి కలిసిపోయే మచ్చలను చూడండి. అధిక నత్రజని వేయవద్దు. మొక్కలను గుర్తించి రేపు పక్క ఆకులు చూడండి.")}</p>
+        <a href="https://www.agritech.tnau.ac.in/expert_system/paddy/nurserymgmt.html">TNAU · {t("Rice blast", "అగ్గి తెగులు")}</a>
+      </details>}
+      {tomato && <details>
+        <summary>{t("Tomato · Brown rings on older lower leaves", "టమాటా · పాత కింది ఆకులపై గోధుమ వలయాలు")}</summary>
+        <p>{t("Possible early blight. Look for rings inside each spot. Water at the base to keep leaves dry. If only a few lower leaves are affected, remove those when dry.", "ముందస్తు ఆకుమాడు తెగులు కావచ్చు. మచ్చలో వలయాలు చూడండి. ఆకులు తడవకుండా మొదలు వద్ద నీరు పోయండి. కొన్ని కింది ఆకులకే ఉంటే అవి పొడిగా ఉన్నప్పుడు తొలగించండి.")}</p>
+        <a href="https://extension.colostate.edu/resource/tomato-early-blight/">CSU Extension · {t("Early blight", "ఆకుమాడు తెగులు")}</a>
+      </details>}
+      <details open={!rice && !tomato}>
+        <summary>{t("Other symptoms or crops", "ఇతర లక్షణాలు లేదా పంటలు")}</summary>
+        <p>{t("Check both sides of leaves for insects. Compare soil moisture near healthy and affected plants. Note whether damage follows irrigation lines or spreads between plants. Photograph the same patch again tomorrow.", "ఆకు రెండు వైపులా పురుగులు చూడండి. ఆరోగ్యంగా ఉన్న మొక్కల దగ్గర, దెబ్బతిన్న మొక్కల దగ్గర నేల తేమ పోల్చండి. నష్టం నీటి వరుస వెంబడి ఉందా, మొక్కల మధ్య వ్యాపిస్తోందా గమనించండి. రేపు అదే చోట మళ్లీ ఫోటో తీయండి.")}</p>
+      </details>
+      <small>{t("Avoid spraying based on these clues alone. If damage spreads quickly, seek local diagnostic help promptly.", "ఈ లక్షణాలతో మాత్రమే మందులు పిచికారీ చేయవద్దు. నష్టం వేగంగా వ్యాపిస్తే వెంటనే స్థానిక నిపుణుల సహాయం పొందండి.")}</small>
+    </Card>
+  );
+}
+
 export function Doctor({ user }: { user: User }) {
   const t = useText(),
     router = useRouter(),
     a = useAction(),
     [files, setFiles] = useState<File[]>([]),
     [error, setError] = useState(""),
+    coverage = useData<{ pilots: string[]; active: string[] }>("doctor/coverage"),
     history = useData<Check[]>("doctor/checks", "doctor-history");
+  const cropNames: Record<string, string> = { Rice:"వరి", Tomato:"టమాటా", Chilli:"మిరప", Cotton:"పత్తి", Groundnut:"వేరుశెనగ", Maize:"మొక్కజొన్న" };
+  const options = [...new Set([...(coverage.data?.pilots || []), ...(coverage.data?.active || [])])];
   const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files]);
   useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
   return (
     <Cards>
       <Card title={t("Scan your crop", "మీ పంటను పరిశీలించండి")}>
+        {!!coverage.data?.pilots?.length && (
+          <p>{t("Experimental photo checks", "ప్రయోగాత్మక ఫోటో పరీక్షలు")} · {coverage.data.pilots.map(c => t(c, cropNames[c] || c)).join(", ")}</p>
+        )}
+        {!!coverage.data?.active.length && <p>{t("Active crop models", "అందుబాటులో ఉన్న పంట మోడళ్లు")} · {coverage.data.active.join(", ")}</p>}
+        {coverage.data && !options.length && <p>{t("Image analysis unavailable. Check symptoms below without uploading.", "ఫోటో విశ్లేషణ అందుబాటులో లేదు. అప్‌లోడ్ చేయకుండా కింద లక్షణాలు చూడండి.")}</p>}
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -384,10 +424,13 @@ export function Doctor({ user }: { user: User }) {
               className="sr"
               type="file"
               accept="image/jpeg,image/png,image/webp"
-              capture="environment"
               multiple
               aria-label={t("Choose photos", "ఫోటోలు ఎంచుకోండి")}
-              onChange={(e) => setFiles(Array.from(e.target.files || []).slice(0, 3))}
+              onChange={(e) => {
+                const chosen = Array.from(e.target.files || []);
+                setFiles(chosen.length > 3 ? [] : chosen);
+                setError(chosen.length > 3 ? t("Choose up to three photos", "మూడు ఫోటోల వరకు ఎంచుకోండి") : "");
+              }}
             />
           </label>
           {previews.length > 0 && (
@@ -398,7 +441,12 @@ export function Doctor({ user }: { user: User }) {
               ))}
             </div>
           )}
-          <Input label={t("Crop", "పంట")} name="crop" value={user.farm?.crop} />
+          <label className="field">
+            <span>{t("Crop", "పంట")}</span>
+            <input name="crop" required maxLength={40} list="crop-options" defaultValue={user.farm?.crop} />
+            <datalist id="crop-options">{options.map(c => <option key={c} value={c}>{t(c, cropNames[c] || c)}</option>)}</datalist>
+            <small>{t("Choose the crop in the photo. Use one leaf, even for multiple angles.", "ఫోటోలోని పంట ఎంచుకోండి. అన్ని ఫోటోల్లో ఒకే ఆకు ఉండాలి.")}</small>
+          </label>
           <Input label={t("Notes (optional)", "గమనికలు (ఐచ్ఛికం)")} name="notes" optional />
           <label className="check">
             <input type="checkbox" name="consent" value="true" />
@@ -410,10 +458,11 @@ export function Doctor({ user }: { user: User }) {
           {a.notice}
         </form>
       </Card>
+      <FieldGuide />
       <Card title={t("Tips for a clear result", "స్పష్టమైన ఫలితానికి సూచనలు")}>
         <p>{t("Use daylight. Avoid shadows.", "పగటి వెలుతురులో తీయండి. నీడ వద్దు.")}</p>
         <p>{t("Fill the frame with the leaf.", "ఫోటోలో ఆకు నిండుగా ఉండాలి.")}</p>
-        <p>{t("Take a second photo of the whole plant.", "మొక్క మొత్తం రెండో ఫోటో తీయండి.")}</p>
+        <p>{t("For a second photo, use another angle of the same leaf.", "అదే ఆకును మరో కోణంలో తీయండి.")}</p>
       </Card>
       <Card title={t("Recent checks", "ఇటీవలి పరిశీలనలు")}>
         {history.state ||
@@ -436,8 +485,8 @@ export function Doctor({ user }: { user: User }) {
 }
 function statusText(c: Check, t: (en: string, te: string) => string) {
   if (c.state === "answered") return pretty(c.officer?.label || "") + " · " + t("officer", "అధికారి");
-  if (c.state === "result") return pretty(c.label || "");
-  if (c.state === "unsure") return t("Not sure", "ఖచ్చితంగా తెలియదు");
+  if (c.state === "result") return (c.pilot ? t("Possible match · ", "అవకాశం · ") : "") + pretty(c.label || "");
+  if (!c.asked) return t("Check symptoms", "లక్షణాలు చూడండి");
   return t("Waiting for officer", "అధికారి కోసం వేచి ఉంది");
 }
 function List({ items }: { items: string[] }) {
@@ -482,11 +531,12 @@ export function Result() {
         </small>
       </Card>
       {(c.state === "result" || c.state === "answered") && label ? (
-        <Card title={t("Most likely", "ఎక్కువ అవకాశం")}>
+        <Card title={c.pilot ? t("Possible match", "సాధ్యమైన ఫలితం") + " · " + c.crop : t("Most likely", "ఎక్కువ అవకాశం")}>
+          {c.pilot && <p>{t("Experimental photo comparison. Check the signs below before acting. The model can miss disease or confuse different crops.", "ప్రయోగాత్మక ఫోటో పోలిక. చర్య తీసుకునే ముందు కింది లక్షణాలు చూడండి. తెగులు కనిపించకపోవచ్చు లేదా పంటలను తప్పుగా గుర్తించవచ్చు.")}</p>}
           <div className="stats">
             <Stat title={t("Problem", "సమస్య")} value={g ? (te && g.name_te) || g.name_en : pretty(label)} />
             {c.state === "result" ? (
-              <Stat title={t("Confidence", "నమ్మకం")} value={Math.round((c.top3[0]?.prob || 0) * 100) + "%"} />
+              <Stat title={c.pilot ? t("Match score", "పోలిక స్కోరు") : t("Confidence", "నమ్మకం")} value={Math.round((c.top3[0]?.prob || 0) * 100) + "%"} />
             ) : (
               <Stat title={t("Severity", "తీవ్రత")} value={c.officer?.severity} />
             )}
@@ -505,14 +555,10 @@ export function Result() {
           )}
         </Card>
       ) : (
-        <Card title={c.state === "unsure" ? t("Not sure", "ఖచ్చితంగా తెలియదు") : t("An officer will review", "అధికారి పరిశీలిస్తారు")}>
-          <p>
-            {c.state === "unsure"
-              ? t("The photo is unclear or does not match a known problem well enough. Retake it in daylight, or ask an officer.", "ఫోటో స్పష్టంగా లేదు లేదా తెలిసిన సమస్యకు సరిపోలలేదు. వెలుతురులో మళ్లీ తీయండి లేదా అధికారిని అడగండి.")
-              : c.reason === "not_ready"
-                ? t("Crop Doctor is still learning this crop. Your photo has gone to an agriculture officer.", "ఈ పంటను Crop Doctor ఇంకా నేర్చుకుంటోంది. మీ ఫోటో వ్యవసాయ అధికారికి వెళ్లింది.")
-                : t("Your photo has gone to an agriculture officer. You will get a notification with the reply.", "మీ ఫోటో వ్యవసాయ అధికారికి వెళ్లింది. సమాధానం వచ్చినప్పుడు తెలియజేస్తాము.")}
-          </p>
+        <Card title={t("No confirmed diagnosis", "వ్యాధి నిర్ధారణ కాలేదు")}>
+          <p>{c.reason === "low_confidence" || c.feedback?.correct === false
+            ? t("No reliable match. Use one close-up of a single affected leaf in daylight, with a plain background.", "నమ్మదగిన ఫలితం లేదు. పగటి వెలుతురులో ఒకే ఆకును దగ్గరగా సాదా నేపథ్యంతో తీయండి.")
+            : t("Image diagnosis is unavailable for this crop. Use the symptom guide below.", "ఈ పంటకు ఫోటో ద్వారా నిర్ధారణ అందుబాటులో లేదు. కింద లక్షణాలు చూడండి.")}</p>
           <Link prefetch={false} className="primary" href="/doctor">
             {t("Take another photo", "మరో ఫోటో తీయండి")}
           </Link>
@@ -534,7 +580,7 @@ export function Result() {
             {g.spread && <p>{t("How it spreads", "ఎలా వ్యాపిస్తుంది")}: {g.spread}</p>}
             {g.damage && <p>{t("If untreated", "చికిత్స చేయకపోతే")}: {g.damage}</p>}
             {g.lookalikes && <p>{t("Do not confuse with", "వీటితో కలపకండి")}: {g.lookalikes}</p>}
-            {!te || g.te_reviewed ? null : <small>{t("", "తెలుగు అనువాదం ఇంకా సమీక్షించలేదు. ఇంగ్లీష్ చూపిస్తున్నాము.")}</small>}
+            {!te || g.te_reviewed || g.pilot ? null : <small>{t("", "తెలుగు అనువాదం ఇంకా సమీక్షించలేదు. ఇంగ్లీష్ చూపిస్తున్నాము.")}</small>}
             <button className="secondary" onClick={speak}>
               <SpeakerHigh size={20} /> {t("Read aloud", "చదివి వినిపించు")}
             </button>
@@ -568,6 +614,11 @@ export function Result() {
                 </p>
               </>
             )}
+            {g.pilot && <>
+              <p>{t("Do not choose a spray or dose from this result. If symptoms spread rapidly, seek a local diagnostic test.", "ఈ ఫలితంతో మందు లేదా మోతాదు నిర్ణయించవద్దు. లక్షణాలు వేగంగా వ్యాపిస్తే స్థానికంగా పరీక్ష చేయించండి.")}</p>
+              {g.url && <a href={g.url}>{t("Field reference", "మూలం")} · {g.publisher}</a>}
+              <Link className="row" href="/calendar">{t("Plan a follow-up check", "మళ్లీ పరిశీలించేందుకు ప్రణాళిక")}</Link>
+            </>}
             {g.expert_when && <p>{t("Call an expert if", "నిపుణుడిని సంప్రదించండి")}: {g.expert_when}</p>}
           </Card>
           {pick(g.prevention_en, g.prevention_te).length > 0 && (
@@ -580,13 +631,9 @@ export function Result() {
           )}
         </>
       ) : (
-        (c.state === "result" || c.state === "answered") && (
-          <Card title={t("Guidance", "మార్గదర్శకం")}>
-            <p>{t("No expert-approved guidance for this problem yet. Ask an agriculture officer before treating.", "ఈ సమస్యకు నిపుణులు ఆమోదించిన మార్గదర్శకం ఇంకా లేదు. చికిత్సకు ముందు వ్యవసాయ అధికారిని అడగండి.")}</p>
-          </Card>
-        )
+        <FieldGuide crop={c.crop} />
       )}
-      {c.state !== "answered" && c.state !== "review" && (
+      {c.state === "result" && (
         <Card title={t("Was this correct?", "ఇది సరైనదేనా?")}>
           <div className="actions">
             <button className="secondary" disabled={a.busy} onClick={() => void a.run(async () => { await api("doctor/checks/" + c.id + "/feedback", "POST", { correct: true }); retry(); }, t("Thank you", "ధన్యవాదాలు"))}>
@@ -600,9 +647,12 @@ export function Result() {
         </Card>
       )}
       <Card title={t("Need help?", "సహాయం కావాలా?")}>
-        <button disabled={a.busy} onClick={() => void a.run(async () => { await api("doctor/checks/" + c.id + "/officer", "POST"); }, t("Sent to an agriculture officer", "వ్యవసాయ అధికారికి పంపాము"))}>
+        {c.state !== "answered" && (c.asked ? <p>{t("Review requested", "సమీక్ష కోరారు")}</p> : <>
+        <small>{t("Optional review shares your photos, notes, farm area and any recorded location with review staff.", "ఐచ్ఛిక సమీక్ష కోసం ఫోటోలు, గమనికలు, ప్రాంతం, నమోదు చేసిన స్థానం సిబ్బందికి కనిపిస్తాయి.")}</small>
+        <button disabled={a.busy} onClick={() => void a.run(async () => { await api("doctor/checks/" + c.id + "/officer", "POST"); retry(); }, t("Sent to an agriculture officer", "వ్యవసాయ అధికారికి పంపాము"))}>
           <FirstAidKit size={20} /> {t("Ask an agriculture officer", "వ్యవసాయ అధికారిని అడగండి")}
         </button>
+        </>)}
         <button
           className="secondary"
           disabled={a.busy}
@@ -639,7 +689,7 @@ export function Result() {
 
 // ----------------------------------------------------------------- market
 type Commodity = { name: string; te: string | null; day: string; markets: number; modal: number };
-type Meta = { configured: boolean; updated: string | null; day: string | null; note: string };
+type Meta = { sample?: boolean; configured: boolean; updated: string | null; day: string | null; note: string };
 type PriceRow = { market: string; district: string; variety: string; min: number; max: number; modal: number; nearby: boolean };
 export function useUnit() {
   const prefs = useData<{ pinned: string[]; unit: "kg" | "quintal" }>("prefs", "prefs"),
@@ -654,7 +704,7 @@ function Freshness({ m }: { m?: Meta }) {
   if (!m) return null;
   return (
     <small>
-      {t("Wholesale mandi price", "టోకు మండి ధర")} · {m.day ? t("Latest data", "తాజా సమాచారం") + " " + m.day : ""} · {t("Your selling price can differ.", "మీ అమ్మకం ధర వేరుగా ఉండవచ్చు.")}
+      {m.sample ? t("Sample prices only", "నమూనా ధరలు మాత్రమే") : t("Wholesale mandi price", "టోకు మండి ధర")} · {m.day ? t("Latest data", "తాజా సమాచారం") + " " + m.day : ""} · {t("Your selling price can differ.", "మీ అమ్మకం ధర వేరుగా ఉండవచ్చు.")}
     </small>
   );
 }
@@ -662,6 +712,7 @@ function NotConnected() {
   const t = useText();
   return (
     <Card title={t("Price feed not connected", "ధరల ఫీడ్ అనుసంధానం కాలేదు")}>
+      <a className="row" href="https://www.enam.gov.in/web/dashboard/live_price">{t("Check prices on e-NAM", "ఈ-నామ్‌లో ధరలు చూడండి")}</a>
       <p>{t("No prices have been loaded yet. The administrator needs to add the data.gov.in key. Prices appear after the next daily update.", "ఇంకా ధరలు లోడ్ కాలేదు. నిర్వాహకుడు data.gov.in కీ జోడించాలి. తదుపరి రోజువారీ నవీకరణ తర్వాత ధరలు కనిపిస్తాయి.")}</p>
     </Card>
   );

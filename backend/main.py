@@ -232,13 +232,21 @@ def token(period):
 def ask(q: Question, user=Depends(current), db=Depends(database)):
     te = q.lang == "te"
     fallback = (
-        "సమాచారం సరిపోలేదు. వ్యవసాయ అధికారిని అడగండి."
+        "నిర్ధారిత సమాధానం లేదు. లక్షణాలకు పంట వైద్యుడు, నీటి అంచనాకు నీటి నిర్వహణ చూడండి. మందుల మోతాదు ఊహించవద్దు."
         if te
-        else "I don’t have enough information. Ask your agriculture officer."
+        else "No verified answer. Check symptoms in Crop Doctor or rainfall and ET₀ in Water management. Never guess a chemical dose."
     )
     if not user.farm:
         return {"text": fallback}
-    if re.search("pesticide|dose|chemical|మందు|మోతాదు", q.text, re.I):
+    if re.search("pesticide|dose|chemical|fungicide|spray|insecticide|మందు|మోతాదు|పిచికారీ", q.text, re.I):
+        return {"text": fallback}
+    import local_help
+    local = local_help.answer(q.text, q.lang, user, db)
+    if local:
+        return local
+    cloud = env("ENABLE_WATSONX", "0") == "1"
+    weather = re.search("rain|weather|forecast|వర్ష|వాతావరణ", q.text, re.I)
+    if not weather and not cloud:
         return {"text": fallback}
     passages = [
         r[q.lang] + " · " + r["source"] + " · " + r["at"] for r in advice(user, db)[:10]
@@ -263,7 +271,7 @@ def ask(q: Question, user=Depends(current), db=Depends(database)):
                 passages.append(text)
     except HTTPException:
         pass
-    if passages and env("WATSONX_API_KEY") and env("WATSONX_URL"):
+    if cloud and passages and env("WATSONX_API_KEY") and env("WATSONX_URL"):
         try:
             output = sources.fetch(
                 "watsonx",

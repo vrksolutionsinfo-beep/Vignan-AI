@@ -296,32 +296,53 @@ def imagery(lat, lon, period):
     return {"updated": stamp(), "scenes": [r["ContentDate"]["Start"] for r in rows]}
 
 
+FIRMS_SOUTH_ASIA = (
+    "https://firms.modaps.eosdis.nasa.gov/data/active_fire/"
+    "noaa-20-viirs-c2/csv/J1_VIIRS_C2_South_Asia_24h.csv"
+)
+
+
+@lru_cache(2)
+def regional_fire_csv(period):
+    return fetch("NASA FIRMS", FIRMS_SOUTH_ASIA, mode="csv")
+
+
+def nearby_detections(data, lat, lon, now):
+    import math
+    reader = csv.DictReader(io.StringIO(data.lstrip("\ufeff")))
+    required = {"latitude", "longitude", "acq_date", "acq_time"}
+    if not required.issubset(reader.fieldnames or []):
+        raise HTTPException(503, "Invalid fire feed")
+    newest, points = None, []
+    try:
+        for row in reader:
+            x, y = float(row["latitude"]), float(row["longitude"])
+            if not (math.isfinite(x) and math.isfinite(y) and -90 <= x <= 90 and -180 <= y <= 180):
+                raise ValueError
+            when = datetime.strptime(row["acq_date"]+" "+row["acq_time"].zfill(4),
+                                     "%Y-%m-%d %H%M").replace(tzinfo=timezone.utc)
+            if not timedelta(0) <= now-when <= timedelta(hours=24):
+                continue
+            newest = max(newest or when, when)
+            if abs(x-lat)<=.25 and abs(y-lon)<=.25:
+                points.append(dict(lat=x,lon=y,time=when.strftime("%Y-%m-%d %H:%M UTC")))
+    except (ValueError, TypeError, AttributeError, csv.Error):
+        raise HTTPException(503, "Invalid fire data")
+    if not newest:
+        raise HTTPException(503, "Fire feed freshness unknown")
+    return dict(updated=newest.isoformat(), points=points, source="NASA FIRMS NOAA-20")
+
+
 @lru_cache(128)
 def detections(lat, lon, period):
-    key = env("NASA_FIRMS_MAP_KEY")
-    if not key:
-        raise HTTPException(503, "Fire feed unavailable")
-    data = fetch(
-        "NASA FIRMS",
-        f"https://firms.modaps.eosdis.nasa.gov/api/area/csv/{key}/VIIRS_SNPP_NRT/{lon - 0.25},{lat - 0.25},{lon + 0.25},{lat + 0.25}/1",
-        mode="csv",
-    )
-    reader = csv.DictReader(io.StringIO(data))
-    if not {"latitude", "longitude", "acq_date", "acq_time"}.issubset(
-        reader.fieldnames or []
-    ):
-        raise HTTPException(503, "Fire feed unavailable")
-    return dict(
-        updated=stamp(),
-        points=[
-            dict(
-                lat=float(r["latitude"]),
-                lon=float(r["longitude"]),
-                time=r["acq_date"] + " " + r["acq_time"] + " UTC",
-            )
-            for r in reader
-        ],
-    )
+    # The public download covers South Asia. Keep the search within the India service area.
+    if not (7 <= lat <= 36 and 68 <= lon <= 97):
+        raise HTTPException(503, "Outside regional fire feed")
+    try:
+        return nearby_detections(regional_fire_csv(period),lat,lon,datetime.now(timezone.utc))
+    except HTTPException:
+        mark("NASA FIRMS","Unavailable or stale")
+        raise
 
 
 @router.get("/layer/{name}")

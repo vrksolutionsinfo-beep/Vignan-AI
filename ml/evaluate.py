@@ -1,6 +1,7 @@
 """Measure a model on the held-out test split. Prints exactly what the admin form needs."""
 import argparse, json, math
 from pathlib import Path
+from prepare_dataset import crop_split
 
 
 def ece(conf, correct, bins=10):
@@ -24,7 +25,9 @@ def main():
     a = ap.parse_args()
     meta = json.load(open(a.model + ".json"))
     classes, size = meta["classes"], meta["size"]
-    test = json.load(open(Path(a.data) / "split.json"))["test"]
+    if not 0 < a.temperature <= 10:
+        ap.error("temperature must be in (0, 10]")
+    test = crop_split(json.load(open(Path(a.data) / "split.json")), meta["crop"])["test"]
     s = ort.InferenceSession(a.model, providers=["CPUExecutionProvider"])
     mean, std = np.array([0.485, 0.456, 0.406], "float32"), np.array([0.229, 0.224, 0.225], "float32")
     conf, correct, per, seen = [], [], {c: [0, 0] for c in classes}, {c: 0 for c in classes}

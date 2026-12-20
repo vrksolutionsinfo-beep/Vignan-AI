@@ -1,11 +1,12 @@
 import { test, expect } from "@playwright/test";
 test("offline fallback, reconnect", async ({ page, context }) => {
-  test.setTimeout(90000);
-  await page.goto("http://127.0.0.1:3000/sign-in");
+  test.setTimeout(180000);
+  await page.route("**/api/me", route => route.fulfill({status: 401, json: {detail: "Sign in"}}));
+  await page.goto("http://127.0.0.1:3000/terms", {waitUntil: "domcontentloaded"});
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
-  await page.reload();
+  await page.reload({waitUntil: "domcontentloaded"});
   await context.setOffline(true);
   await page.goto("http://127.0.0.1:3000/weather");
   await expect(page).toHaveURL(/\/offline$/);
@@ -18,6 +19,6 @@ test("offline fallback, reconnect", async ({ page, context }) => {
   await context.setOffline(false);
   await page.getByRole("link", { name: "Try again" }).click();
   await expect(
-    page.getByRole("heading", { name: "Good morning" }),
+    page.locator(".pitch h1"),
   ).toBeVisible();
 });

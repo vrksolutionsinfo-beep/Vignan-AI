@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useContext, useEffect, useState } from "react";
 import { CalendarCheck, Wallet, Bank, Bug, Trash, Info, CheckCircle, Camera, Leaf, Warning, Download } from "@phosphor-icons/react";
 import { Card, Cards, Input, Row, Stat, Language, useAction, useData, useText } from "./ui";
-import { api, clear, User } from "./lib";
+import { api, clear, upload, User } from "./lib";
 import { Field } from "./visuals";
 
 const money = (v: number) => "Rs " + Math.round(v).toLocaleString("en-IN");
@@ -21,7 +21,7 @@ export function Calendar() {
     te = useContext(Language),
     cal = useData<Cal>("calendar", "calendar"),
     a = useAction(),
-    today = new Date().toISOString().slice(0, 10),
+    today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Kolkata" }),
     tasks = cal.data?.tasks || [],
     open = tasks.filter((x) => x.state === "open"),
     done = tasks.filter((x) => x.state === "done");
@@ -36,7 +36,16 @@ export function Calendar() {
             <Stat title={t("Open tasks", "పెండింగ్ పనులు")} value={open.length} />
           </div>
         )}
-        {!cal.data?.has_plan && cal.data && <small>{t("No season plan for this crop yet. Your agriculture officer can add one. You can add your own tasks below.", "ఈ పంటకు సీజన్ ప్రణాళిక ఇంకా లేదు. వ్యవసాయ అధికారి జోడించవచ్చు. మీ పనులను క్రింద జోడించవచ్చు.")}</small>}
+        {cal.data?.crop && !cal.data.has_plan && <small>{t("No seasonal template for this crop. Start with a field check.", "ఈ పంటకు సీజన్ ప్రణాళిక లేదు. పొలం తనిఖీతో ప్రారంభించండి.")}</small>}
+        {cal.data?.crop && <>
+          <p>{t("Inspect leaves today, review soil moisture in two days and compare photos in a week.", "ఈరోజు ఆకులు, రెండు రోజుల్లో నేల తేమ చూసి, వారం తర్వాత ఫోటోలు పోల్చండి.")}</p>
+          <button className="secondary" disabled={a.busy} onClick={() => void a.run(async () => {
+            await api("calendar/field-checks", "POST", {});
+            cal.retry();
+          }, t("Field checks scheduled", "తనిఖీలు నమోదు చేశాము"))}>
+            {t("Schedule three field checks", "మూడు తనిఖీలు నమోదు చేయండి")}
+          </button>
+        </>}
       </Card>
       <Card title={t("Tasks", "పనులు")}>
         {open.length ? (
@@ -48,6 +57,7 @@ export function Calendar() {
                 <small className={x.due < today ? "Warning" : ""}>
                   {x.due < today ? t("Overdue · ", "గడువు దాటింది · ") : ""}
                   {x.due}
+                  {x.sensitive && rain == null ? t(" · Forecast unavailable", " · వాతావరణ సూచన అందుబాటులో లేదు") : ""}
                   {x.sensitive && rain != null && rain >= 10 ? " · " + t("Rain expected: " + rain + " mm. Consider waiting.", "వర్షం: " + rain + " మి.మీ. వేచి ఉండటం మంచిది.") : ""}
                 </small>
               </div>
@@ -521,7 +531,7 @@ export function Models() {
             </div>
           ))
         ) : (
-          <p className="muted">{t("No models registered. Crop Doctor sends photos to officers until a model passes the release gate.", "మోడల్స్ నమోదు కాలేదు. మోడల్ విడుదల ప్రమాణం దాటే వరకు Crop Doctor ఫోటోలను అధికారులకు పంపుతుంది.")}</p>
+          <p className="muted">{t("No production models registered. Check Crop Doctor for pilot availability.", "మోడల్స్ నమోదు కాలేదు. రైతులు లక్షణాలు చూసి అవసరమైతే సమీక్ష కోరవచ్చు.")}</p>
         )}
         {a.notice}
       </Card>
@@ -605,6 +615,21 @@ export function Promotions() {
       </Card>
       <Card title={t("Market data", "మార్కెట్ డేటా")}>
         {note && <p role="status">{note}</p>}
+        <form onSubmit={event => {
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
+          setNote("");
+          void a.run(async () => {
+            const r = await upload<{rows:number}>("market/import", form);
+            setNote(t("Imported price rows", "ధరల వరుసలు జోడించాం") + " · " + r.rows);
+          });
+        }}>
+          <label className="field"><span>{t("Verified Agmarknet CSV · ₹ per quintal", "ధృవీకరించిన అగ్‌మార్క్‌నెట్ CSV · క్వింటాల్‌కు ₹")}</span>
+            <input type="file" name="sheet" accept=".csv,text/csv" required />
+          </label>
+          <small>{t("Use original column names and DD/MM/YYYY dates. Up to 2,000 rows.", "అసలు కాలమ్ పేర్లు, DD/MM/YYYY తేదీలు వాడండి. గరిష్ఠంగా 2,000 వరుసలు.")}</small>
+          <button disabled={a.busy}>{t("Import prices", "ధరలు జోడించండి")}</button>
+        </form>
         <button disabled={a.busy} onClick={() => void a.run(async () => { const r = await api<{ added: number }>("market/sync", "POST"); setNote("Added " + r.added + " rows"); })}>{t("Fetch prices now", "ఇప్పుడు ధరలు తెచ్చుకోండి")}</button>
         {dev && <button className="secondary" disabled={a.busy} onClick={() => void a.run(async () => { await api("market/sample", "POST"); })}>{t("Load sample prices (development only)", "నమూనా ధరలు లోడ్ చేయండి (అభివృద్ధికి మాత్రమే)")}</button>}
         <form
