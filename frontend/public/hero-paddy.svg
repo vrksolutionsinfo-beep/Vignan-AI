@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="800" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#073412"/>
+      <stop offset="35%" stop-color="#1E6B24"/>
+      <stop offset="68%" stop-color="#E59E22"/>
+      <stop offset="100%" stop-color="#FFD966"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="0.78" cy="0.32" r="0.35">
+      <stop offset="0%" stop-color="#FFFCE0"/>
+      <stop offset="28%" stop-color="#FFE066" stop-opacity="0.9"/>
+      <stop offset="65%" stop-color="#F59E0B" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="field" x1="280" y1="165" x2="800" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#12501B"/>
+      <stop offset="45%" stop-color="#489A22"/>
+      <stop offset="85%" stop-color="#8FD42A"/>
+      <stop offset="100%" stop-color="#569B1E"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="360" fill="url(#sky)"/>
+  <rect width="800" height="360" fill="url(#sunGlow)"/>
+
+  <!-- Distant hills -->
+  <path d="M240 165 Q360 120 470 150 T680 132 T810 152 L810 200 L240 200 Z" fill="#2A5828" fill-opacity="0.55"/>
+  <path d="M320 175 Q450 142 580 162 T810 148 L810 200 L320 200 Z" fill="#1E471E" fill-opacity="0.7"/>
+
+  <!-- Sun disc -->
+  <circle cx="622" cy="116" r="24" fill="#FFFBE6" fill-opacity="0.96"/>
+
+  <!-- Palm silhouettes -->
+  <g fill="#163817" fill-opacity="0.88">
+    <path d="M695 162 L698 112 L702 162 Z"/>
+    <path d="M698 112 Q678 104 666 116 Q682 114 698 116 Q715 114 730 118 Q718 104 698 112 Z"/>
+    <path d="M698 112 Q685 95 674 102 Q688 104 698 112 Q709 102 722 100 Q712 94 698 112 Z"/>
+
+    <path d="M748 166 L752 106 L756 166 Z"/>
+    <path d="M752 106 Q728 96 714 110 Q734 108 752 110 Q772 108 790 114 Q776 96 752 106 Z"/>
+    <path d="M752 106 Q736 86 724 94 Q740 97 752 106 Q766 95 782 93 Q770 86 752 106 Z"/>
+
+    <path d="M555 168 L557 132 L560 168 Z"/>
+    <path d="M557 132 Q542 126 534 134 Q546 133 557 134 Q569 133 580 136 Q571 126 557 132 Z"/>
+  </g>
+
+  <!-- Paddy field -->
+  <path d="M0 168 Q340 160 800 172 L800 360 L0 360 Z" fill="url(#field)"/>
+  <path d="M220 210 Q520 195 800 212" stroke="#BCEE5A" stroke-opacity="0.35" stroke-width="2"/>
+  <path d="M180 245 Q510 228 800 248" stroke="#D9F97E" stroke-opacity="0.3" stroke-width="2"/>
+  <path d="M150 285 Q490 265 800 292" stroke="#D9F97E" stroke-opacity="0.25" stroke-width="2.5"/>
+
+  <!-- Foreground golden-green rice stalks -->
+  <g stroke="#2F6C18" stroke-width="2.5" stroke-linecap="round">
+    <path d="M560 360 Q552 290 520 250"/>
+    <path d="M605 360 Q595 275 552 225"/>
+    <path d="M655 360 Q648 270 612 215"/>
+    <path d="M705 360 Q704 285 680 220"/>
+    <path d="M750 360 Q754 292 738 235"/>
+  </g>
+  <g fill="#D7F442">
+    <ellipse cx="520" cy="250" rx="7" ry="3" transform="rotate(-28 520 250)"/>
+    <ellipse cx="508" cy="258" rx="7" ry="3" transform="rotate(-15 508 258)"/>
+    <ellipse cx="497" cy="268" rx="7" ry="3" transform="rotate(-5 497 268)"/>
+    <ellipse cx="552" cy="225" rx="8" ry="3.4" transform="rotate(-32 552 225)"/>
+    <ellipse cx="538" cy="233" rx="8" ry="3.4" transform="rotate(-20 538 233)"/>
+    <ellipse cx="525" cy="244" rx="8" ry="3.4" transform="rotate(-8 525 244)"/>
+    <ellipse cx="612" cy="215" rx="8" ry="3.4" transform="rotate(-28 612 215)"/>
+    <ellipse cx="598" cy="224" rx="8" ry="3.4" transform="rotate(-16 598 224)"/>
+    <ellipse cx="586" cy="236" rx="8" ry="3.4" transform="rotate(-4 586 236)"/>
+    <ellipse cx="680" cy="220" rx="7.5" ry="3.2" transform="rotate(-25 680 220)"/>
+    <ellipse cx="668" cy="230" rx="7.5" ry="3.2" transform="rotate(-12 668 230)"/>
+    <ellipse cx="738" cy="235" rx="7.5" ry="3.2" transform="rotate(-22 738 235)"/>
+    <ellipse cx="726" cy="245" rx="7.5" ry="3.2" transform="rotate(-10 726 245)"/>
+  </g>
+</svg>

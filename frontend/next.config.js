@@ -18,6 +18,10 @@ if (fs.existsSync(rootEnv)) {
 
 module.exports = {
   poweredByHeader: false,
+  outputFileTracingRoot: path.resolve(__dirname, ".."),
+  outputFileTracingIncludes: {
+    "/api/**": ["../backend/rice_pilot/*.onnx", "../backend/rice_pilot/*.npz", "./supabase-ca.crt"],
+  },
   devIndicators: false,
   allowedDevOrigins: ["127.0.0.1", "localhost", "192.168.55.104"],
   serverExternalPackages: [

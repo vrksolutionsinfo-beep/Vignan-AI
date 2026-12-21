@@ -226,6 +226,7 @@ export function Field({
             }
           : "https://tiles.openfreemap.org/styles/liberty";
         const m = new Map({
+          cooperativeGestures: true,
           attributionControl: { compact: true },
           container: el.current,
           center: [lon, lat],
@@ -734,6 +735,7 @@ export function WeatherMapStudio({
         const style = "https://tiles.openfreemap.org/styles/liberty";
         const cur = latestPointRef.current;
         const m = new Map({
+          cooperativeGestures: true,
           attributionControl: { compact: true },
           container: el.current,
           center: [cur.lon, cur.lat],

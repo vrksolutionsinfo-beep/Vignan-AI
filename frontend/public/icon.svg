@@ -1,40 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <defs>
-    <linearGradient id="crest" x1="8" y1="6" x2="120" y2="122" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#051D42"/>
-      <stop offset="48%" stop-color="#075289"/>
-      <stop offset="100%" stop-color="#008CB9"/>
-    </linearGradient>
-    <radialGradient id="aura" cx="0.76" cy="0.2" r="0.68">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.45"/>
-      <stop offset="55%" stop-color="#00D2FF" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#051D42" stop-opacity="0"/>
+    <radialGradient id="dropGrad" cx="0.38" cy="0.28" r="0.72">
+      <stop offset="0%" stop-color="#A6F738"/>
+      <stop offset="42%" stop-color="#35B828"/>
+      <stop offset="82%" stop-color="#0C6B20"/>
+      <stop offset="100%" stop-color="#054212"/>
     </radialGradient>
-    <linearGradient id="sheen" x1="16" y1="8" x2="96" y2="62" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+    <radialGradient id="bottomGlow" cx="0.5" cy="0.92" r="0.45">
+      <stop offset="0%" stop-color="#C8FF5A" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#35B828" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gloss" x1="34" y1="22" x2="62" y2="72" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.78"/>
       <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="sproutL" x1="24" y1="36" x2="64" y2="104" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#EEFCFF"/>
-      <stop offset="100%" stop-color="#45F0FF"/>
-    </linearGradient>
-    <linearGradient id="sproutR" x1="104" y1="36" x2="64" y2="104" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F0F9FF"/>
-      <stop offset="100%" stop-color="#7DD3FC"/>
     </linearGradient>
   </defs>
 
-  <rect x="4" y="4" width="120" height="120" rx="34" fill="url(#crest)"/>
-  <rect x="4" y="4" width="120" height="120" rx="34" fill="url(#aura)"/>
-  <path d="M38 4h52c18.8 0 34 15.2 34 34v12C94 64 54 68 4 54V38C4 19.2 19.2 4 38 4Z" fill="url(#sheen)"/>
-  <rect x="5" y="5" width="118" height="118" rx="33" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/>
-
-  <!-- Sprouting twin leaves forming a V -->
-  <path d="M62 102C34 93 20 67 24 37c24 2 39 19 40 44 0 8-1 15-2 21Z" fill="url(#sproutL)"/>
-  <path d="M66 102c28-9 42-35 38-65-24 2-39 19-40 44 0 8 1 15 2 21Z" fill="url(#sproutR)"/>
-
-  <!-- Natural leaf veins -->
-  <path d="M64 102V56" stroke="#051D42" stroke-opacity="0.4" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M58 88L40 68" stroke="#075289" stroke-opacity="0.55" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M70 88L88 68" stroke="#008CB9" stroke-opacity="0.55" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Water Droplet Silhouette -->
+  <path
+    d="M64 8C64 8 22 56 22 82C22 105.196 40.804 124 64 124C87.196 124 106 105.196 106 82C106 56 64 8 64 8Z"
+    fill="url(#dropGrad)"
+  />
+  <path
+    d="M64 8C64 8 22 56 22 82C22 105.196 40.804 124 64 124C87.196 124 106 105.196 106 82C106 56 64 8 64 8Z"
+    fill="url(#bottomGlow)"
+  />
+  <!-- Glossy Highlight -->
+  <path
+    d="M57 22C46 37 31 59 31 79C31 85 32.5 90 35 94C33.5 88 33.5 81 36 73C40 59 49 42 58 27C59.2 25 58.2 21 57 22Z"
+    fill="url(#gloss)"
+  />
+  <!-- Crisp White Twin-Leaf Sprout -->
+  <path
+    d="M61.8 123.6C61.8 110 61.5 97 59.8 87.5C57.5 81 51 74 42.5 72.5C39.5 72 37.2 72.5 37.2 72.5C37.2 72.5 37.8 82.5 44.5 88.5C50 93.4 56 94 59.2 93.2C60.2 98.5 60.5 110 60.5 123.4L61.8 123.6Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M64 123.8C64.2 107.5 64.8 91 67 80C70 67 81.5 55.5 94.5 52.5C94.5 52.5 95.5 68 87.2 78.5C80.5 87 71.2 89.2 67.6 88.2C66.6 95.5 66.2 109 66.2 123.8H64Z"
+    fill="#FFFFFF"
+  />
 </svg>

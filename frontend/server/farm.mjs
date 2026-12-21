@@ -1,3 +1,4 @@
+import {agent} from "./agent.mjs";
 import { z } from "zod";
 import { parse } from "csv-parse/sync";
 import { readFile } from "node:fs/promises";
@@ -170,6 +171,12 @@ async function ask(context) {
     const r = (await list("check", user.id))[0],
       d = r?.data,
       card = d?.pilot && r.state === "result" && pilots[d.crop]?.cards[d.label];
+    if (!r) return reply("No saved checks yet. Upload a leaf photo to start.", "ఇంకా పరీక్షలు లేవు. ఆకు ఫోటో పంపండి.", "/doctor");
+    if (r.state==="unsure" || d.feedback?.correct===false) return reply(
+      d.crop+" · No confirmed diagnosis. Check the affected leaves and try a clearer photo.",
+      d.crop+" · వ్యాధి నిర్ధారణ కాలేదు. స్పష్టమైన ఫోటోతో మళ్లీ ప్రయత్నించండి.", "/doctor");
+    if (r.state==="answered" && d.officer) return {text:[d.crop,d.officer.label,(tel && d.officer.note_te)||d.officer.note_en,r.at].filter(Boolean).join(" · "),href:"/doctor"};
+    if (!card && r.state==="result" && d.label) return {text:[tel?"సాధ్యమైన పోలిక":"Possible match",d.crop,d.label,r.at].join(" · "),href:"/doctor"};
     return card
       ? {
           text: [
@@ -226,9 +233,11 @@ async function ask(context) {
   }
   if (/irrigat|watering|water need|నీట|నీరు/.test(q)) {
     const w = await weather(f).catch(() => null);
-    const day = w?.days?.find(d => d.date === today());
-    const prefix = [f.crop, f.stage, f.water, f.soil,
-      Number.isFinite(day?.rain) && (tel ? "నేటి వర్ష సూచన " : "Rain forecast today ") + day.rain + " mm",
+    const target = /tomorrow|రేపు/.test(q) ? datePlus(today(),1) : today();
+    const day = w?.days?.find(d => d.date === target);
+    const prefix = [f.crop, f.stage, f.water, f.soil, target,
+      !Number.isFinite(day?.rain) && (tel ? "వర్ష సూచన అందుబాటులో లేదు" : "Forecast unavailable"),
+      Number.isFinite(day?.rain) && (tel ? "వర్ష సూచన " : "Rain forecast ") + day.rain + " mm",
       Number.isFinite(day?.et) && "ET₀ " + day.et + " mm"].filter(Boolean).join(" · ");
     return reply(
       prefix + " · Check soil moisture before irrigating. Enter field size in Water for a volume estimate.",
@@ -245,7 +254,10 @@ async function ask(context) {
       "/doctor",
     );
   const crop = matches[0] || canonical(user.farm.crop);
-  for (const [k, d] of Object.entries(pilots[crop]?.cards || {}))
+  // Prefer the most specific matching name, e.g. narrow brown spot over brown spot.
+  const specificity = ([key,card]) => Math.max(0,...[key.replaceAll("_"," "),card.name_en,card.name_te]
+    .filter(n=>n && q.includes(n.toLowerCase())).map(n=>n.length));
+  for (const [k, d] of Object.entries(pilots[crop]?.cards || {}).sort((a,b)=>specificity(b)-specificity(a)))
     if (
       k !== "healthy" &&
       [k.replaceAll("_", " "), d.name_en.toLowerCase(), d.name_te].some(
@@ -271,8 +283,8 @@ async function ask(context) {
   if (/rain|weather|forecast|వర్ష|వాతావరణ/.test(q)) {
     const w = await weather(user.farm).catch(() => null),
       rain = w?.days
-        .slice(0, 2)
-        .filter((d) => d.rain != null)
+        .filter(d=>d.date>=today() && d.date<=datePlus(today(),1) && (!/tomorrow|రేపు/.test(q)||d.date===datePlus(today(),1)))
+        .filter((d) => Number.isFinite(d.rain))
         .map((d) => d.date + " " + d.rain + " mm")
         .join(" · ");
     if (rain)
@@ -280,9 +292,10 @@ async function ask(context) {
         text:
           (tel ? "వర్ష సూచన " : "Rain forecast ") +
           rain +
-          " · Open-Meteo · " +
-          w.updated,
+          " · " + w.source + " · " + w.updated,
+          href:"/weather",
       };
+    return reply("No fresh rain forecast for this date. Refresh Weather.", "ఈ తేదీకి తాజా వర్ష సూచన లేదు.", "/weather");
   }
 
   return fallback;
@@ -377,7 +390,7 @@ export async function farm(c) {
   const { op, user, params, b, list, query, one, add, audit, weather } = c;
   if (op === "GET calendar" || op === "POST calendar/field-checks")
     return calendar(c);
-  if (op === "POST ask") return ask(c);
+  if (op === "POST ask") return agent(c,ask);
   if (op === "GET ledger/export")
     return csv(
       [

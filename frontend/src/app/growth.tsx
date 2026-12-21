@@ -67,15 +67,12 @@ function Series({ labels, values, title }: { labels: string[]; values: number[];
         yAxis: { type: "value", show: false, scale: true },
         series: [
           {
-            type: "bar",
-            barWidth: "60%",
-            data: values.map((value, i) => ({
-              value,
-              itemStyle: {
-                borderRadius: 5,
-                color: css.getPropertyValue(i % 2 ? "--green" : "--blue"),
-              },
-            })),
+            type: "line",
+            symbolSize: 7,
+            lineStyle: {color:"#397926",width:3},
+            itemStyle: {color:"#397926"},
+            areaStyle: {color:"#b6de67",opacity:0.35},
+            data: values,
           },
         ],
       });
@@ -187,7 +184,7 @@ export function Hero({ user }: { user: User }) {
             {slides.map((p, i) => (
               <article className="slide" data-theme={p.theme} style={{ "--banner": "url(/" + (p.url.startsWith("/doctor") ? "hero-community" : p.theme === "blue" ? "hero-flood" : "hero-intelligence") + ".webp)" } as React.CSSProperties} key={p.id} aria-label={i + 1 + " / " + slides.length}>
                 <div className="slidetext">
-                  <span className="tag">{p.sponsor ? t("Ad", "ప్రకటన") + " · " + p.sponsor : "Vignan AI"}</span>
+                  <span className="tag">{p.sponsor ? t("Ad", "ప్రకటన") + " · " + p.sponsor : "Jalaraksha AI"}</span>
                   <h2>{te ? p.title_te : p.title_en}</h2>
                   <p>{te ? p.body_te : p.body_en}</p>
                   {p.url.startsWith("https://") ? (
@@ -406,13 +403,14 @@ export function Doctor({ user }: { user: User }) {
         {options.length > 0 && (
           <div className="doctor-model-badge">
             <strong>{options.length} {t("supported crops", "పంటలు")}</strong>
-            <small>{t("DINOv2 + MobileNetV2", "DINOv2 + MobileNetV2")}</small>
+            <small>{t("Available for screening", "పరీక్షకు అందుబాటులో ఉన్నాయి")}</small>
           </div>
         )}
       </div>
 
       <Cards>
         <Card title={t("Scan your crop", "మీ పంటను పరిశీలించండి")}>
+          {coverage.state}
           {coverage.data && !options.length && (
             <p>{t("Image analysis unavailable. Check symptoms below without uploading.", "ఫోటో విశ్లేషణ అందుబాటులో లేదు. అప్‌లోడ్ చేయకుండా కింద లక్షణాలు చూడండి.")}</p>
           )}
@@ -421,6 +419,7 @@ export function Doctor({ user }: { user: User }) {
             onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
+              if (files.some(file=>file.size>8388608)) return setError(t("Each photo must be 8 MB or smaller.", "ఒక్కో ఫోటో 8 MB లోపు ఉండాలి."));
               f.delete("images");
               files.forEach((x) => f.append("images", x));
               if (!files.length) return setError(t("Add at least one photo", "కనీసం ఒక ఫోటో జోడించండి"));
@@ -516,7 +515,7 @@ export function Doctor({ user }: { user: User }) {
             <Input label={t("Notes (optional)", "గమనికలు (ఐచ్ఛికం)")} name="notes" optional />
             <label className="check">
               <input type="checkbox" name="consent" value="true" />
-              <span>{t("Allow photo use to improve Vignan AI", "Vignan AI మెరుగుదలకు ఫోటో వాడకానికి అనుమతి")}</span>
+              <span>{t("Allow photo use to improve Jalaraksha AI", "Jalaraksha AI మెరుగుదలకు ఫోటో వాడకానికి అనుమతి")}</span>
             </label>
             <small>{t("Photos are deleted when you delete your account. If you do not allow use, they are never used for training.", "మీరు ఖాతా తొలగిస్తే ఫోటోలు తొలగుతాయి. అనుమతి ఇవ్వకపోతే శిక్షణకు వాడరు.")}</small>
             <button className="doctor-submit" disabled={a.busy}>
@@ -527,7 +526,7 @@ export function Doctor({ user }: { user: User }) {
             {a.notice}
           </form>
         </Card>
-        <FieldGuide />
+        <FieldGuide crop={cropPick} />
         <Card title={t("Tips for a clear result", "స్పష్టమైన ఫలితానికి సూచనలు")}>
           <div className="doctor-tips">
             <div className="doctor-tip">
@@ -610,6 +609,7 @@ export function Result() {
         <small>
           {c.crop} · {t("Checked", "పరిశీలించింది")} {new Date(c.at).toLocaleString()}
         </small>
+        {c.model && <small className="jr-model">{t("Model", "మోడల్")} · {c.model}</small>}
       </Card>
       {(c.state === "result" || c.state === "answered") && label ? (
         <Card title={c.pilot ? t("Possible match", "సాధ్యమైన ఫలితం") + " · " + c.crop : t("Most likely", "ఎక్కువ అవకాశం")}>
@@ -637,7 +637,9 @@ export function Result() {
         </Card>
       ) : (
         <Card title={t("No confirmed diagnosis", "వ్యాధి నిర్ధారణ కాలేదు")}>
-          <p>{c.reason === "low_confidence" || c.feedback?.correct === false
+          <p className="jr-uncertain">{c.reason === "model_unavailable" || c.reason === "not_ready"
+            ? t("The model could not run. Try again when screening is available.", "మోడల్ పని చేయలేదు. పరీక్ష అందుబాటులో ఉన్నప్పుడు మళ్లీ ప్రయత్నించండి.")
+            : c.reason === "low_confidence" || c.feedback?.correct === false
             ? t("No reliable match. Use one close-up of a single affected leaf in daylight, with a plain background.", "నమ్మదగిన ఫలితం లేదు. పగటి వెలుతురులో ఒకే ఆకును దగ్గరగా సాదా నేపథ్యంతో తీయండి.")
             : t("Image diagnosis is unavailable for this crop. Use the symptom guide below.", "ఈ పంటకు ఫోటో ద్వారా నిర్ధారణ అందుబాటులో లేదు. కింద లక్షణాలు చూడండి.")}</p>
           <Link prefetch={false} className="primary" href="/doctor">
@@ -940,7 +942,7 @@ export function Market({ user }: { user: User }) {
               <Storefront size={14} weight="fill" aria-hidden="true" />
               {list.data?.sample
                 ? t("Sample prices only", "నమూనా ధరలు మాత్రమే")
-                : t("Live Agmarknet Mandis", "లైవ్ Agmarknet మండీలు")}
+                : t("Agmarknet Mandis", "అగ్‌మార్క్‌నెట్ మండీలు")}
             </span>
             <h2>{t("Wholesale Mandi Prices", "టోకు మండి ధరలు")}</h2>
           </div>

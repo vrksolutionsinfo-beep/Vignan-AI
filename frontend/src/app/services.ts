@@ -6,7 +6,7 @@ export const services = [
   ["/crops", Plant, "Crop advice", "పంట సలహాలు", "Get suggestions for your crop and its growth stage.", "మీ పంట దశకు తగిన సూచనలు పొందండి."],
   ["/water", Drop, "Water management", "నీటి నిర్వహణ", "Plan irrigation around rainfall and crop needs.", "వర్షం, పంట అవసరాలను బట్టి నీరు పెట్టండి."],
   ["/market", Storefront, "Market prices", "మార్కెట్ ధరలు", "Compare prices and set alerts for your crops.", "ధరలను పోల్చి మీ పంటలకు సూచనలు పెట్టండి."],
-  ["/assistant", ChatCircleDots, "Ask Vignan AI", "Vignan AIని అడగండి", "Ask a farming question in English or Telugu.", "తెలుగు లేదా ఇంగ్లీషులో వ్యవసాయ ప్రశ్న అడగండి."],
+  ["/assistant", ChatCircleDots, "Ask Jalaraksha AI", "Jalaraksha AIని అడగండి", "Ask a farming question in English or Telugu.", "తెలుగు లేదా ఇంగ్లీషులో వ్యవసాయ ప్రశ్న అడగండి."],
   ["/calendar", CalendarCheck, "Crop calendar", "పంట క్యాలెండర్", "Track field tasks and set reminders.", "పొలం పనులకు రిమైండర్లు పెట్టండి."],
   ["/flood-risk", Waves, "Flood risk", "వరద ప్రమాదం", "Review the flood risk estimate for your field.", "మీ పొలం వరద ప్రమాద అంచనా చూడండి."],
   ["/cyclone", Wind, "Cyclone tracker", "తుఫాను పటం", "Follow storm paths and review past cyclones.", "తుఫానులు ప్రయాణించే మార్గం చూడండి."],

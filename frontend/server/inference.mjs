@@ -1,7 +1,7 @@
 import sharp from "sharp";
 import * as ort from "onnxruntime-node";
 import { unzipSync } from "fflate";
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { statSync, existsSync, readFileSync, realpathSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import catalog from "./catalog.json" with { type: "json" };
 import { requireThat, fail } from "./db.mjs";
@@ -12,6 +12,17 @@ const folder =
   (existsSync("../backend/rice_pilot")
     ? "../backend/rice_pilot"
     : resolve("backend/rice_pilot"));
+// Use the same assets for the coverage endpoint and the classifier.
+export function ready(crop, model) {
+  try {
+    if (model) return statSync(modelPath(model.file)).size > 0;
+    const p = pilots[crop];
+    if (!Object.hasOwn(pilots, crop)) return false;
+    const files = [p.file, "rice-features.onnx"];
+    if (p.mix) files.push("dino-small.onnx");
+    return files.every(file => statSync(join(folder,file)).size > 0);
+  } catch { return false; }
+}
 const sessions = new Map(),
   heads = new Map();
 export function modelPath(file) {
@@ -27,7 +38,7 @@ export function canonical(name) {
   return (
     Object.keys(pilots).find(
       (n) => n.toLowerCase() === key || pilots[n].aliases.includes(key),
-    ) || name
+    ) || name.trim()
   );
 }
 export async function clean(file) {
@@ -98,7 +109,11 @@ async function run(path, tensor) {
         executionProviders: ["cpu"],
       }),
     );
-  const session = await sessions.get(path);
+  const pending = sessions.get(path);
+  const session = await pending.catch(error => {
+    if (sessions.get(path) === pending) sessions.delete(path);
+    throw error;
+  });
   return (await session.run({ [session.inputNames[0]]: tensor }))[
     session.outputNames[0]
   ].data;
@@ -108,6 +123,7 @@ async function score(image, p, model) {
     count = size * size;
   const rgb = await sharp(image)
     .resize(size, size, { fit: "fill", kernel: "cubic" })
+    .toColourspace("srgb")
     .removeAlpha()
     .raw()
     .toBuffer();

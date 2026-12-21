@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Vignan AI</string>
+    <string name="app_name">Jalaraksha AI</string>
     <string name="shortcut_doctor">Crop Doctor</string>
     <string name="shortcut_market">Market Prices</string>
     <string name="shortcut_alerts">Alerts</string>
     <string name="shortcut_server">Server URL</string>
 
     <string name="error_title">Connection unavailable\nకనెక్షన్ అందుబాటులో లేదు</string>
-    <string name="error_body_default">Could not reach the Vignan AI server. Check your Wi-Fi / mobile data or update the server address.\n\nVignan AI సర్వర్‌కు కనెక్ట్ కాలేదు. మీ నెట్‌వర్క్ లేదా సర్వర్ చిరునామాను తనిఖీ చేయండి.</string>
+    <string name="error_body_default">Could not reach the Jalaraksha AI server. Check your Wi-Fi / mobile data or update the server address.\n\nJalaraksha AI సర్వర్‌కు కనెక్ట్ కాలేదు. మీ నెట్‌వర్క్ లేదా సర్వర్ చిరునామాను తనిఖీ చేయండి.</string>
     <string name="error_body_ssl">Secure connection (HTTPS) could not be verified for this server. Please check the server URL.\n\nసురక్షిత కనెక్షన్ (HTTPS) నిర్ధారించబడలేదు. సర్వర్ URL తనిఖీ చేయండి.</string>
     <string name="error_body_renderer">The view reloaded after low memory. Tap Retry to continue safely.\n\nతక్కువ మెమరీ కారణంగా పేజీ రీలోడ్ అయింది. మళ్లీ ప్రయత్నించండి.</string>
 
@@ -17,7 +17,7 @@
     <string name="btn_reset_default">Reset Default</string>
     <string name="btn_cancel">Cancel</string>
 
-    <string name="server_dialog_title">Vignan AI Server URL</string>
+    <string name="server_dialog_title">Jalaraksha AI Server URL</string>
     <string name="server_dialog_hint">http://192.168.55.104:3000 or https://your-domain.com</string>
     <string name="server_dialog_message">Enter your deployed HTTPS domain or local Wi-Fi server address (same Wi-Fi network).</string>
     <string name="server_invalid_url">Enter a valid http:// or https:// URL without spaces.</string>
@@ -30,5 +30,5 @@
     <string name="download_started">Download started…</string>
     <string name="download_failed">Could not start download.</string>
     <string name="exit_confirm">Press back again to exit / నిష్క్రమించడానికి మళ్లీ బ్యాక్ నొక్కండి</string>
-    <string name="loading_label">Loading Vignan AI…</string>
+    <string name="loading_label">Loading Jalaraksha AI…</string>
 </resources>

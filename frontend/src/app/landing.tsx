@@ -3,23 +3,32 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
-  ArrowRight,
   ArrowUpRight,
+  ChartLineUp,
+  Newspaper,
+  Storefront,
+  ArrowClockwise,
+  MapPin,
+  ShieldCheck,
   Translate,
   CloudSun,
   Plant,
-  ChartLineUp,
-  Newspaper,
   House,
   Camera,
   ChatCircleDots,
   Bell,
-  Storefront,
-  CalendarDots,
-  ArrowClockwise,
-  MapPin,
-  ShieldCheck,
+  Sun,
+  Cloud,
+  Leaf,
+  MagnifyingGlass,
+  Drop,
+  Waves,
+  Coins,
+  SquaresFour,
+  UserCircle,
 } from "@phosphor-icons/react";
+import { SplashScreen } from "./splash";
+
 import { services } from "./services";
 import { Outlook, useFeed } from "./outlook";
 import { Planner } from "./planner";
@@ -30,11 +39,12 @@ export function Brand() {
     <span className="wordmark">
       <Image src="/icon.svg" width={40} height={40} alt="" unoptimized />
       <span>
-        Vignan <b>AI</b>
+        Jalaraksha <b>AI</b>
       </span>
     </span>
   );
 }
+
 type Price = {
   commodity: string;
   market: string;
@@ -212,6 +222,110 @@ const district: Record<string, string> = {
   nellore: "SPSR Nellore",
   rajahmundry: "East Godavari",
 };
+export function HomeServices({ te }: { te: boolean }) {
+  const t = (en: string, tel: string) => (te ? tel : en);
+  const description = (path: string) =>
+    services.find(([url]) => url === path)?.[te ? 5 : 4];
+  return (
+    <div className="jr-home">
+      <section
+        className="jr-home-hero"
+        aria-label={t("Crop Doctor", "పంట వైద్యుడు")}
+      >
+        <div className="jr-home-hero-body">
+          <h2>{t("Your smart farm companion", "మీ స్మార్ట్ పొలం సహాయకుడు")}</h2>
+          <Link prefetch={false} href="/doctor" className="jr-hero-cta">
+            <Camera size={22} weight="bold" aria-hidden="true" />
+            <span>{t("Crop Doctor", "పంట వైద్యుడు")}</span>
+          </Link>
+          <p>
+            {t(
+              "Scan a leaf or upload a photo",
+              "ఆకును స్కాన్ చేయండి లేదా ఫోటో అప్‌లోడ్ చేయండి",
+            )}
+          </p>
+        </div>
+      </section>
+
+      <div className="jr-services" id="services">
+        <h2>{t("Services", "సేవలు")}</h2>
+        <div className="jr-services-grid fast-actions">
+          <Link
+            prefetch={false}
+            href="/weather"
+            className="jr-svc-card jr-tone-weather"
+          >
+            <span className="jr-svc-icon jr-svc-weather" aria-hidden="true">
+              <Sun size={24} weight="fill" className="jr-sun" />
+              <Cloud size={26} weight="duotone" className="jr-cloud" />
+            </span>
+            <span>{t("Weather", "వాతావరణం")}</span>
+            <small>{description("/weather")}</small>
+          </Link>
+          <Link
+            prefetch={false}
+            href="/doctor"
+            className="jr-svc-card jr-tone-doctor"
+          >
+            <span className="jr-svc-icon jr-svc-doctor" aria-hidden="true">
+              <Leaf size={28} weight="duotone" className="jr-leaf" />
+              <MagnifyingGlass size={18} weight="bold" className="jr-lens" />
+            </span>
+            <span>{t("Crop Doctor", "పంట వైద్యుడు")}</span>
+            <small>{description("/doctor")}</small>
+          </Link>
+          <Link
+            prefetch={false}
+            href="/crops"
+            className="jr-svc-card jr-tone-crops"
+          >
+            <span className="jr-svc-icon jr-svc-crops" aria-hidden="true">
+              <Plant size={30} weight="duotone" />
+            </span>
+            <span>{t("Crop Advice", "పంట సలహాలు")}</span>
+            <small>{description("/crops")}</small>
+          </Link>
+          <Link
+            prefetch={false}
+            href="/water"
+            className="jr-svc-card jr-tone-water"
+          >
+            <span className="jr-svc-icon jr-svc-water" aria-hidden="true">
+              <Drop size={24} weight="duotone" className="jr-drop" />
+              <Waves size={26} weight="bold" className="jr-waves" />
+            </span>
+            <span>{t("Water Management", "నీటి నిర్వహణ")}</span>
+            <small>{description("/water")}</small>
+          </Link>
+          <Link
+            prefetch={false}
+            href="/market"
+            className="jr-svc-card jr-tone-market"
+          >
+            <span className="jr-svc-icon jr-svc-market" aria-hidden="true">
+              <Coins size={28} weight="duotone" />
+            </span>
+            <span>{t("Market Prices", "మార్కెట్ ధరలు")}</span>
+            <small>{description("/market")}</small>
+          </Link>
+          <Link
+            prefetch={false}
+            href="/assistant"
+            className="jr-svc-card jr-tone-assistant"
+          >
+            <span className="jr-svc-icon jr-svc-ai" aria-hidden="true">
+              <ChatCircleDots size={28} weight="duotone" className="jr-chat" />
+              <Leaf size={14} weight="fill" className="jr-badge-leaf" />
+            </span>
+            <span>{t("Ask Jalaraksha AI", "Jalaraksha AIని అడగండి")}</span>
+            <small>{description("/assistant")}</small>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Landing({
   te,
   changeLanguage,
@@ -266,31 +380,118 @@ export function Landing({
             : text}
       </a>
     ));
+  const [splash, setSplash] = useState<"off" | "show" | "fade">("off");
+
+  useEffect(() => {
+    const force = new URLSearchParams(location.search).has("splash");
+    if (
+      !force &&
+      (navigator.webdriver ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches)
+    )
+      return;
+    try {
+      if (!force && sessionStorage.getItem("jr_splashed") === "1") return;
+      sessionStorage.setItem("jr_splashed", "1");
+    } catch {
+      /* Storage disabled */
+    }
+    queueMicrotask(() => setSplash("show"));
+    const t1 = setTimeout(() => setSplash("fade"), 1150);
+    const t2 = setTimeout(() => setSplash("off"), 1550);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, []);
+
+  const greeting = (() => {
+    const h = new Date().getHours();
+    return h < 12
+      ? t("Good morning", "శుభోదయం")
+      : h < 17
+        ? t("Good afternoon", "శుభ మధ్యాహ్నం")
+        : t("Good evening", "శుభ సాయంత్రం");
+  })();
+
   return (
-    <main className="portal" id="overview">
-      <header className="site-head">
-        <div className="portal-wrap">
-          <a href="#overview" aria-label="Vignan AI">
-            <Brand />
-          </a>
-          <nav>{navigate(false)}</nav>
-          <button
-            className="language-switch"
-            onClick={() => changeLanguage(!te)}
-          >
-            <Translate size={21} />
-            {te ? "English" : "తెలుగు"}
-          </button>
+    <main className="portal jr-portal" id="overview">
+      {splash !== "off" && (
+        <SplashScreen
+          te={te}
+          fading={splash === "fade"}
+          onDismiss={() => setSplash("off")}
+        />
+      )}
+      <header className="site-head jr-site-head">
+        <div className="portal-wrap jr-head-inner">
           <Link
             prefetch={false}
-            className="login"
-            href={dashboard || "/sign-in"}
+            href="/"
+            aria-label="Jalaraksha AI"
+            className="jr-brand-link"
           >
-            {dashboard ? t("Dashboard", "డ్యాష్‌బోర్డ్") : t("Sign in", "ప్రవేశం")}{" "}
-            <ArrowRight size={18} />
+            <Brand />
           </Link>
+          <nav>{navigate(false)}</nav>
+          <div className="jr-head-right">
+            <button
+              className="language-switch jr-lang-pill"
+              onClick={() => changeLanguage(!te)}
+              aria-label={te ? "Switch to English" : "తెలుగులోకి మార్చండి"}
+            >
+              <Translate size={18} />
+              <span>{te ? "EN" : "తెలుగు"}</span>
+            </button>
+            <Link
+              prefetch={false}
+              href="/alerts"
+              className="jr-head-bell"
+              aria-label={t("Alerts", "సూచనలు")}
+            >
+              <Bell size={22} />
+            </Link>
+            <Link
+              prefetch={false}
+              href={
+                dashboard === "/home" ? "/settings" : dashboard || "/sign-in"
+              }
+              className="jr-avatar-link"
+              aria-label={
+                dashboard ? t("Profile", "వివరాలు") : t("Sign in", "ప్రవేశం")
+              }
+            >
+              <span className="jr-avatar-circle" aria-hidden="true">
+                <UserCircle size={30} />
+              </span>
+            </Link>
+          </div>
         </div>
       </header>
+
+      <div className="portal-wrap jr-portal-home">
+        <div className="jr-home-heading">
+          <h2 className="jr-greeting">{greeting}</h2>
+          <p className="jr-greeting-sub">
+            <span>{t("Your farming assistant", "మీ వ్యవసాయ సహాయకుడు")}</span>
+            <svg
+              className="jr-swash"
+              viewBox="0 0 120 12"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M2 7C26 2 52 11 82 5C98 2 110 4 118 6"
+                stroke="#8CE835"
+                strokeWidth="4"
+                strokeLinecap="round"
+              />
+            </svg>
+          </p>
+        </div>
+
+        <HomeServices te={te} />
+      </div>
       <Outlook
         te={te}
         city={city}
@@ -299,45 +500,9 @@ export function Landing({
         expand={expand}
       />
       <div className="portal-wrap">
-        <div className="fast-actions">
-          {(
-            [
-              ["/doctor", Camera, t("Crop Doctor", "పంట వైద్యుడు")],
-              ["/assistant", ChatCircleDots, t("Ask Vignan AI", "AIని అడగండి")],
-              ["/calendar", CalendarDots, t("Calendar", "క్యాలెండర్")],
-              ["/alerts", Bell, t("Alerts", "సూచనలు")],
-            ] as const
-          ).map(([path, Glyph, title]) => (
-            <Link key={path} prefetch={false} href={path}>
-              <Glyph size={24} weight="duotone" />
-              {title}
-            </Link>
-          ))}
-        </div>
         <div className="portal-grid">
           <Prices te={te} />
           <Planner te={te} key={city} initial={district[city]} />
-        </div>
-        <div className="doctor-feature">
-          <div>
-            <Camera size={32} weight="duotone" />
-            <h2>{t("What’s happening to my crop?", "నా పంటకు ఏమైంది?")}</h2>
-            <p>
-              {t(
-                "Check a leaf photo for possible disease signs or ask a question in English or Telugu.",
-                "ఆకుల ఫోటోలో వ్యాధి లక్షణాలను పరిశీలించండి లేదా తెలుగులో ప్రశ్న అడగండి.",
-              )}
-            </p>
-            <div>
-              <Link prefetch={false} className="cyan" href="/doctor">
-                {t("Open Crop Doctor", "పంట వైద్యుడు")} <ArrowRight size={18} />
-              </Link>
-              <Link prefetch={false} href="/assistant">
-                <ChatCircleDots size={18} />
-                {t("Ask Vignan AI", "AIని అడగండి")}
-              </Link>
-            </div>
-          </div>
         </div>
         <div className="portal-grid">
           <News te={te} />
@@ -417,7 +582,32 @@ export function Landing({
           </div>
         </div>
       </footer>
-      <nav className="app-tabs">{navigate(true)}</nav>
+
+      <nav className="app-tabs jr-app-tabs">
+        <Link prefetch={false} href="/" aria-current="location">
+          <House size={22} weight="fill" />
+          {t("Home", "హోమ్")}
+        </Link>
+        <a href="#services">
+          <SquaresFour size={22} weight="regular" />
+          {t("Services", "సేవలు")}
+        </a>
+        <Link prefetch={false} href="/weather">
+          <CloudSun size={22} weight="regular" />
+          {t("Weather", "వాతావరణం")}
+        </Link>
+        <Link prefetch={false} href="/assistant">
+          <ChatCircleDots size={22} weight="regular" />
+          {t("Ask AI", "AI అడగండి")}
+        </Link>
+        <Link
+          prefetch={false}
+          href={dashboard === "/home" ? "/settings" : dashboard || "/sign-in"}
+        >
+          <UserCircle size={22} weight="regular" />
+          {t("Profile", "వివరాలు")}
+        </Link>
+      </nav>
     </main>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 import { Brand, Landing } from "./landing";
-import { requestedService } from "./services";
+import { SplashScreen } from "./splash";
+import { requestedService, services } from "./services";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -15,8 +16,10 @@ import {
   useEffect,
 } from "react";
 import {
+  MapPin, CaretRight,
   House,
   CloudRain,
+  CloudSun,
   Plant,
   Bell,
   UserCircle,
@@ -24,6 +27,8 @@ import {
   Shield,
   Camera,
   Storefront,
+  SquaresFour,
+  ChatCircleDots,
   DotsThree,
   CaretDown,
   X,
@@ -140,6 +145,10 @@ export function message(e: unknown, te: boolean) {
         "No matching farms": "సరిపోలే పొలాలు లేవు",
         "Passwords differ": "పాస్‌వర్డ్‌లు సరిపోలలేదు",
         "Already submitted": "ఇప్పటికే పంపారు",
+        "Check photo lighting": "వెలుతురు సరిచేసి మళ్లీ ఫోటో తీయండి",
+        "Check photo size": "ఫోటో పరిమాణం 8 MB లోపు ఉండాలి",
+        "Unsupported image": "ఫోటో తెరవలేకపోయాము",
+        "Use JPEG, PNG or WebP": "JPEG, PNG లేదా WebP ఫోటో వాడండి",
         "Photo too small": "ఫోటో చాలా చిన్నది. దగ్గరగా తీయండి",
         "Photo too dark": "ఫోటో చాలా చీకటిగా ఉంది. వెలుతురులో తీయండి",
         "Photo too bright": "ఫోటో చాలా ప్రకాశవంతంగా ఉంది",
@@ -221,6 +230,35 @@ export function useData<T>(path: string, cache?: string) {
     ) : null,
   };
 }
+const introductions: Record<string, [string,string]> = {
+  "/sign-in": ["Your smart assistant for healthier crops", "ఆరోగ్యకరమైన పంటలకు మీ సహాయకుడు"],
+  "/sign-up": ["Your AI partner for healthier crops", "ఆరోగ్యకరమైన పంటలకు మీ AI సహాయకుడు"],
+  "/delete-account": ["Your data, your choice", "మీ సమాచారం, మీ నిర్ణయం"],
+  "/privacy": ["How we handle your information", "మీ సమాచారాన్ని ఎలా ఉపయోగిస్తాం"],
+  "/terms": ["Terms", "నిబంధనలు"],
+};
+
+function ServiceDirectory({te,close}:{te:boolean;close:()=>void}) {
+  const groups = [
+    ["Farm tools", "పొలం పనిముట్లు", [2,3,6,9,1,4]],
+    ["Weather & risk", "వాతావరణం, ప్రమాదాలు", [0,7,8]],
+    ["Support", "సహాయం", [10,5,11]],
+  ] as const;
+  return <>
+    <div className="jr-intro">{te ? "వ్యవసాయ సేవలన్నీ ఒకే చోట" : "Farm services in one place"}</div>
+    {groups.map(([en,tel,ids]) => <div className="jr-group" key={en}>
+      <h3>{te ? tel : en}</h3>
+      {ids.map(i => {
+        const [url,Icon,label,name,description,detail] = services[i];
+        return <Link key={url} href={url} prefetch={false} onClick={close}>
+          <Icon size={26} weight="duotone"/><span>{te ? name : label}<small>{te ? detail : description}</small></span><CaretRight/>
+        </Link>
+      })}
+      {en==="Support" && <Link href="/settings" prefetch={false} onClick={close}><UserCircle size={26}/>{te ? "వివరాలు, అమరికలు" : "Profile and settings"}<CaretRight/></Link>}
+    </div>)}
+  </>
+}
+
 export function Shell({
   path,
   title,
@@ -295,7 +333,32 @@ export function Shell({
   const nav = (secure && path !== "/onboarding") || path === "/offline";
   const menu = useRef<HTMLDialogElement>(null);
   const [more, setMore] = useState(false),
-    [bell, setBell] = useState(0);
+    [bell, setBell] = useState(0),
+    [splash, setSplash] = useState<"off" | "show" | "fade">("off");
+  useEffect(() => {
+    if (path !== "/home" && !new URLSearchParams(location.search).has("splash"))
+      return;
+    const force = new URLSearchParams(location.search).has("splash");
+    if (
+      !force &&
+      (navigator.webdriver ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches)
+    )
+      return;
+    try {
+      if (!force && sessionStorage.getItem("jr_splashed") === "1") return;
+      sessionStorage.setItem("jr_splashed", "1");
+    } catch {
+      /* Storage disabled */
+    }
+    queueMicrotask(() => setSplash("show"));
+    const t1 = setTimeout(() => setSplash("fade"), 1150);
+    const t2 = setTimeout(() => setSplash("off"), 1550);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [path]);
   useEffect(() => {
     if (!user || !secure) return;
     let on = true;
@@ -339,7 +402,6 @@ export function Shell({
     ["/alerts", "Alerts", "సూచనలు", Bell],
     ["/settings", "Profile", "వివరాలు", UserCircle],
   ] as const;
-  const mobileFarmer = [farmer[0], farmer[1], farmer[2], farmer[3]] as const;
   const canReview =
     user?.role === "admin" || user?.role === "agriculture_officer";
   const mobileStaff = [
@@ -352,7 +414,7 @@ export function Shell({
     path === url ||
     (["/market", "/doctor"].includes(url) && path.startsWith(url + "/"));
   const links = (mobile: boolean) =>
-    (mobile ? (officer ? mobileStaff : mobileFarmer) : officer ? staff : farmer)
+    (mobile ? mobileStaff : officer ? staff : farmer)
       .filter(([url]) => url !== "/officer/photos" || canReview)
       .map(([url, en, t, Icon]) => (
         <Link
@@ -394,6 +456,8 @@ export function Shell({
   const extras = sheet.filter(
     ([url]) => url !== "/expert/knowledge-base" || canReview,
   );
+  const intro = introductions[path]?.[te ? 1 : 0] ??
+    services.find(([url])=>url===path && !["/weather","/doctor","/market","/crops"].includes(url))?.[te ? 5 : 4];
   if (path === "/" || (path === "/home" && done && !user))
     return (
       <Landing
@@ -489,55 +553,103 @@ export function Shell({
               {bell > 0 && <span className="dot" aria-hidden="true" />}
             </Link>
           )}
+          {nav && user && !officer && (
+            <Link
+              prefetch={false}
+              href="/settings"
+              className="jr-avatar-link"
+              aria-label={te ? "వివరాలు" : "Profile"}
+              title={user.name}
+            >
+              <span className="jr-avatar-circle" aria-hidden="true">
+                {user.name.trim().charAt(0).toUpperCase() || "F"}
+              </span>
+            </Link>
+          )}
           <div className="lang">
             {["EN", "తెలుగు"].map((l, i) => (
               <span key={l}>
                 <button
+                  aria-label={l}
                   onClick={() => changeLanguage(!!i)}
                   aria-pressed={!!i === te}
                 >
-                  {l}
+                  {i ? l : <><span className="jr-english" aria-hidden="true">English</span><span className="jr-en">EN</span></>}
                 </button>
               </span>
             ))}
           </div>
         </header>
-        <div className="page-heading">
-          {nav && user && (
-            <Link
-              prefetch={false}
-              href={
-                user.role === "admin"
-                  ? "/admin"
-                  : officer
-                    ? "/officer"
-                    : "/home"
-              }
-            >
-              {officer
-                ? te
-                  ? "సిబ్బంది"
-                  : "Staff workspace"
-                : te
-                  ? "నా పొలం"
-                  : "My farm"}
-            </Link>
-          )}
-          <h1>
-            {path === "/home"
-              ? te
-                ? "పొలం సమాచారం"
-                : "Farm overview"
-              : title[te ? 1 : 0]}
-          </h1>
-          {path === "/home" && user?.farm && (
-            <p className="farm-detail">
-              {user.farm.village} · {user.farm.district} · {user.farm.crop}
-            </p>
+        <div className={path === "/home" && user && !officer ? "page-heading jr-home-heading" : "page-heading"}>
+          {path === "/home" && user && !officer ? (
+            <>
+              <h1 className="jr-greeting">
+                {(() => {
+                  const h = new Date().getHours();
+                  const greet =
+                    h < 12
+                      ? te
+                        ? "శుభోదయం"
+                        : "Good morning"
+                      : h < 17
+                        ? te
+                          ? "శుభ మధ్యాహ్నం"
+                          : "Good afternoon"
+                        : te
+                          ? "శుభ సాయంత్రం"
+                          : "Good evening";
+                  const first = user.name.trim().split(/\s+/)[0] || (te ? "రైతు" : "Farmer");
+                  return `${greet}, ${first}`;
+                })()}
+              </h1>
+              <p className="jr-greeting-sub">
+                <span>{te ? "మీ వ్యవసాయ సహాయకుడు" : "Your farming assistant"}</span>
+                <svg className="jr-swash" viewBox="0 0 120 12" fill="none" aria-hidden="true">
+                  <path d="M2 7C26 2 52 11 82 5C98 2 110 4 118 6" stroke="#8CE835" strokeWidth="4" strokeLinecap="round" />
+                </svg>
+              </p>
+            </>
+          ) : (
+            <>
+              {nav && user && (
+                <Link
+                  prefetch={false}
+                  href={
+                    user.role === "admin"
+                      ? "/admin"
+                      : officer
+                        ? "/officer"
+                        : "/home"
+                  }
+                >
+                  {officer
+                    ? te
+                      ? "సిబ్బంది"
+                      : "Staff workspace"
+                    : te
+                      ? "నా పొలం"
+                      : "My farm"}
+                </Link>
+              )}
+              <h1>{title[te ? 1 : 0]}</h1>
+            </>
           )}
         </div>
+        {user?.farm && !officer && path!=="/weather" && (
+          <Link prefetch={false} href="/onboarding" className="jr-place">
+            <MapPin size={17} weight="fill"/>{[user.farm.village,user.farm.district].filter(Boolean).join(", ")}
+          </Link>
+        )}
+        {intro && (!secure || user) && <div className="jr-intro">{intro}</div>}
+        {splash !== "off" && (
+          <SplashScreen
+            te={te}
+            fading={splash === "fade"}
+            onDismiss={() => setSplash("off")}
+          />
+        )}
         {secure && !done ? (
-          <div className="skeleton" />
+          <SplashScreen te={te} />
         ) : secure && !user ? (
           <section>
             {error}
@@ -550,20 +662,73 @@ export function Shell({
         )}
         {nav && (
           <nav className="bottom">
-            {links(true)}
-            {user && (
-              <button
-                className="plain"
-                aria-haspopup="dialog"
-                aria-expanded={more}
-                onClick={() => {
-                  menu.current?.showModal();
-                  setMore(true);
-                }}
-              >
-                <DotsThree size={22} weight="bold" />
-                {te ? "మరిన్ని" : "More"}
-              </button>
+            {officer ? (
+              <>
+                {links(true)}
+                {user && (
+                  <button
+                    className="plain"
+                    aria-haspopup="dialog"
+                    aria-expanded={more}
+                    onClick={() => {
+                      menu.current?.showModal();
+                      setMore(true);
+                    }}
+                  >
+                    <DotsThree size={22} weight="bold" />
+                    {te ? "మరిన్ని" : "More"}
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <Link
+                  prefetch={false}
+                  href="/home"
+                  aria-current={current("/home") ? "page" : undefined}
+                >
+                  <House size={22} weight={current("/home") ? "fill" : "regular"} />
+                  {te ? "హోమ్" : "Home"}
+                </Link>
+                {user && (
+                  <button
+                    className="plain"
+                    aria-haspopup="dialog"
+                    aria-expanded={more}
+                    onClick={() => {
+                      menu.current?.showModal();
+                      setMore(true);
+                    }}
+                  >
+                    <SquaresFour size={22} weight={more ? "fill" : "regular"} />
+                    {te ? "సేవలు" : "Services"}
+                  </button>
+                )}
+                <Link
+                  prefetch={false}
+                  href="/weather"
+                  aria-current={current("/weather") ? "page" : undefined}
+                >
+                  <CloudSun size={22} weight={current("/weather") ? "fill" : "regular"} />
+                  {te ? "వాతావరణం" : "Weather"}
+                </Link>
+                <Link
+                  prefetch={false}
+                  href="/assistant"
+                  aria-current={current("/assistant") ? "page" : undefined}
+                >
+                  <ChatCircleDots size={22} weight={current("/assistant") ? "fill" : "regular"} />
+                  {te ? "AI అడగండి" : "Ask AI"}
+                </Link>
+                <Link
+                  prefetch={false}
+                  href="/settings"
+                  aria-current={current("/settings") ? "page" : undefined}
+                >
+                  <UserCircle size={22} weight={current("/settings") ? "fill" : "regular"} />
+                  {te ? "వివరాలు" : "Profile"}
+                </Link>
+              </>
             )}
           </nav>
         )}
@@ -577,7 +742,7 @@ export function Shell({
           >
             <div className="sheet" onClick={(e) => e.stopPropagation()}>
               <div className="sheethead">
-                <strong>{te ? "మరిన్ని" : "More"}</strong>
+                <strong>{officer ? (te ? "మరిన్ని" : "More") : (te ? "సేవలు" : "Services")}</strong>
                 <button
                   className="plain"
                   aria-label={te ? "మూసివేయండి" : "Close"}
@@ -586,7 +751,7 @@ export function Shell({
                   <X size={20} />
                 </button>
               </div>
-              {extras.map(([url, en, t]) => (
+              {!officer ? <ServiceDirectory te={te} close={()=>menu.current?.close()}/> : extras.map(([url, en, t]) => (
                 <Link
                   prefetch={false}
                   key={url}

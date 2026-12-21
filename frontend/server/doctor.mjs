@@ -11,7 +11,7 @@ import {
   text,
   csv,
 } from "./db.mjs";
-import { pilots, canonical, clean, classify, modelPath } from "./inference.mjs";
+import { pilots, canonical, clean, classify, ready, modelPath } from "./inference.mjs";
 const eligible = (crop) =>
   Object.hasOwn(pilots, crop) &&
   process.env.APP_ENV !== "production" &&
@@ -69,13 +69,15 @@ export async function doctor(c) {
   if (op === "GET doctor/coverage" || op === "POST doctor/checks") {
     const models = (await list("model")).map(show),
       available = Object.keys(pilots).filter(
-        (k) => eligible(k) && !models.some((m) => canonical(m.crop) === k),
+        (k) => eligible(k) && ready(k) && !models.some((m) => canonical(m.crop) === k),
       );
     if (op === "GET doctor/coverage")
       return {
         pilots: available,
         rice_pilot: available.includes("Rice"),
-        active: models.filter((m) => m.state === "active").map((m) => m.crop),
+        active: models.filter(m => m.state === "active" && ready(m.crop,m)).map(m => m.crop),
+        unavailable: models.filter(m => m.state === "active" && !ready(m.crop,m)).map(m=>m.crop)
+          .concat(Object.keys(pilots).filter(k=>eligible(k) && !ready(k) && !models.some(m=>canonical(m.crop)===k))),
       };
     const crop = canonical(str.max(40).parse(b.get("crop"))),
       files = b.getAll("images");
@@ -100,7 +102,7 @@ export async function doctor(c) {
       label: null,
       reason: models.some((m) => canonical(m.crop) === crop)
         ? "not_ready"
-        : "no_model",
+        : eligible(crop) && !ready(crop) ? "model_unavailable" : "no_model",
     };
     const model = models.find(
       (m) => canonical(m.crop) === crop && m.state === "active",
@@ -116,7 +118,7 @@ export async function doctor(c) {
         data.label = data.top3[0]?.label || null;
         data.reason = data.label ? null : "low_confidence";
       } catch (e) {
-        console.error("Doctor classify error", crop, e instanceof Error ? e.message : e);
+        console.error("Doctor inference failed", e instanceof Error ? e.name : "Error");
         data.reason = "model_unavailable";
       }
     }

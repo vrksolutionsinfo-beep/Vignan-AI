@@ -324,7 +324,7 @@ export function Onboarding({ user }: { user: User }) {
           {t("Step 1 · Farm & Crop Setup", "దశ 1 · పొలం, పంట వివరాలు")}
         </div>
         <h2>
-          {t("Personalize Vignan AI for your field", "మీ పొలానికి Vignan AI ని సిద్ధం చేయండి")}
+          {t("Personalize Jalaraksha AI for your field", "మీ పొలానికి Jalaraksha AI ని సిద్ధం చేయండి")}
         </h2>
         <p>
           {t(

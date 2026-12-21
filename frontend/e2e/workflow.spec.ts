@@ -171,6 +171,15 @@ test("farmer, officer and admin journeys", async ({ browser, request }) => {
       await expect(farmer.getByText("Possible match · " + crop, {exact:true})).toBeVisible({timeout:30000});
       await expect(farmer.getByText(example.name, {exact:true}).first()).toBeVisible();
       await expect(farmer.getByText("Plan a follow-up check")).toBeVisible();
+      if (crop==="Chilli") {
+        await expect(farmer.locator(".jr-model")).toContainText("chilli-dino-mobile-pilot-2");
+        await farmer.screenshot({path:"../docs/screens/jalaraksha/chilli.png",animations:"disabled"});
+        await visit(farmer,"/assistant");
+        await farmer.getByRole("button",{name:"My last scan"}).click();
+        await expect(farmer.getByText(/Possible match on your last check/)).toBeVisible();
+        await farmer.evaluate(()=>window.scrollTo(0,0));
+        await farmer.screenshot({path:"../docs/screens/jalaraksha/chat.png",animations:"disabled"});
+      }
       console.log("Validated", crop, example.name);
     }
     await farmer.setViewportSize({width: 1440, height: 900});

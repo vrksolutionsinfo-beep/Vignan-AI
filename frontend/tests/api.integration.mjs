@@ -75,6 +75,8 @@ test("PostgreSQL session, ownership, officer permissions, prices and deletion", 
     amount: 50,
     day: "2026-01-01",
   });
+  const balance=await a("POST","ask",{text:"my profit",lang:"en"});
+  assert.match(balance.text,/profit ₹50/);
   await b("DELETE", "ledger/" + entry.id);
   assert.equal((await a("GET", "ledger")).income, 50);
   assert.equal((await b("GET", "ledger")).entries.length, 0);
@@ -179,7 +181,9 @@ test("Google login creates an OAuth redirect and rejects a callback with no flow
     assert.ok(dest.searchParams.get("state"));
     assert.match(login.headers.get("set-cookie"),/goauth=/);
     const callback = await handle(new Request("http://localhost/api/google/callback?code=bad&state=bad"),db);
-    assert.equal(callback.status, 400);
+    assert.equal(callback.status, 302);
+    assert.equal(callback.headers.get("location"),"/sign-in?oauth_error=Invalid%20OAuth%20state");
+    assert.doesNotMatch(callback.headers.get("set-cookie") || "", /v2=[^;]/);
     assert.doesNotMatch(callback.headers.get("set-cookie") || "", /session=[^;]/);
   } finally {
     for (const [i,k] of ["GOOGLE_CLIENT_ID","GOOGLE_CLIENT_SECRET"].entries()) {

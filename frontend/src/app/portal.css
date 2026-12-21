@@ -1239,18 +1239,6 @@ main:is(.entry, .workspace) :is(input, textarea, select):focus-visible {
     justify-content: flex-start;
     text-align: center;
   }
-  .fast-actions svg {
-    height: 46px;
-    width: 46px;
-    border-radius: 14px;
-    padding: 10px;
-    color: #006b97;
-    background: #def1fc;
-  }
-  .fast-actions a:nth-child(2) svg {
-    background: var(--midnight);
-    color: var(--cyan);
-  }
   .metrics {
     gap: 24px;
   }
@@ -1791,3 +1779,154 @@ body:has(dialog[open]) {
   color:white;
 }
 .gps-map .gps-detail { min-height:44px; }
+
+
+/* ---- Jalaraksha AI Public Home Theme ---- */
+.jr-portal {
+  background: #fbf9f4;
+  color: #102614;
+}
+
+.portal .jr-site-head {
+  background: rgba(251, 249, 244, 0.94);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 rgba(16, 38, 20, 0.08);
+}
+
+.jr-site-head .wordmark,
+.jr-site-head .wordmark b {
+  color: #102614;
+}
+
+.jr-site-head .wordmark > span {
+  padding-left: 10px;
+  border-left: 1px solid rgba(16, 38, 20, 0.22);
+}
+
+.jr-site-head .site-head-bell,
+.jr-head-bell {
+  position: relative;
+  min-width: 44px;
+  min-height: 44px;
+  color: #102614;
+  border-radius: 50%;
+}
+
+.jr-head-bell .dot {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #dc2626;
+  border: 1.5px solid #fbf9f4;
+}
+
+.jr-site-head .login {
+  background: #14532d;
+  color: #ffffff;
+  padding: 0 16px;
+  border-radius: 999px;
+  min-height: 40px;
+}
+
+.jr-portal-home {
+  padding-top: 16px;
+  padding-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.jr-portal-home .jr-services-grid {
+  margin: 0;
+}
+
+.jr-portal .jr-home-hero a,
+.jr-portal .jr-services-grid a {
+  text-decoration: none;
+}
+
+.jr-portal .jr-hero-cta {
+  justify-content: center;
+  min-height: 46px;
+  color: #0f2912;
+}
+
+.jr-portal .jr-svc-card {
+  justify-content: flex-start;
+  color: #122916;
+}
+
+.jr-app-tabs {
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid rgba(16, 38, 20, 0.08);
+}
+
+.jr-app-tabs a[aria-current="location"] {
+  color: #16802b;
+  position: relative;
+}
+
+.jr-app-tabs a[aria-current="location"]::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 22%;
+  right: 22%;
+  height: 3px;
+  border-radius: 99px;
+  background: #16802b;
+}
+
+@media (max-width: 920px) {
+  .jr-site-head .portal-wrap {
+    width: 100%;
+    padding-inline: 14px;
+    gap: 8px;
+  }
+  .jr-site-head .wordmark {
+    font-size: 19px;
+  }
+  .jr-site-head .language-switch {
+    font-size: 13px;
+    padding: 0 8px;
+  }
+  .jr-site-head .login {
+    font-size: 13px;
+    padding: 0 12px;
+  }
+}
+
+.jr-portal {
+  min-height: 100dvh;
+  padding-bottom: 86px;
+}
+
+.jr-head-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 68px;
+}
+
+.jr-head-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.jr-lang-pill {
+  min-height: 36px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(16, 38, 20, 0.16) !important;
+  font-size: 13px !important;
+  color: #102614 !important;
+}
+
+.jr-portal .jr-avatar-link {
+  min-height: 44px;
+  padding-left: 8px;
+}

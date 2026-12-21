@@ -19,13 +19,43 @@ import { Field } from "./visuals";
 
 export function Administration({ user }: { user: User }) {
   const t = useText(),
+    [filter, search] = useState(""),
+    [roleFilter, chooseRole] = useState(""),
+    coverage = useData<{pilots:string[];active:string[];unavailable:string[]}>("doctor/coverage"),
     { data, state, retry } = useData<Admin>("admin"),
     a = useAction();
   if (!data) return <section>{state}</section>;
+  const accounts = data.users.filter(u=>(!roleFilter || u.role===roleFilter) &&
+    (u.name+" "+u.email).toLowerCase().includes(filter.trim().toLowerCase()));
   return (
+    <>
+    <section className="jr-admin">
+      <div className="stats">
+        <Stat title={t("Accounts","ఖాతాలు")} value={data.users.length} />
+        <Stat title={t("Source errors","సేవా లోపాలు")} value={data.sources.filter(s=>s.error).length} />
+        <Stat title={t("Active models","క్రియాశీల మోడళ్లు")} value={coverage.data?.active.length ?? "—"} />
+        <Stat title={t("Pilot crops","ప్రయోగాత్మక పంటలు")} value={coverage.data?.pilots.length ?? "—"} />
+      </div>
+      {coverage.state}
+      {coverage.data?.unavailable?.length ? <p role="alert">{t("Missing model files", "మోడల్ ఫైళ్లు లేవు")} · {coverage.data.unavailable.join(", ")}</p> : null}
+      <div className="actions">
+        <Link href="/admin/models">{t("Manage models","మోడళ్లు")}</Link>
+        <Link href="/officer/photos">{t("Photo reviews","ఫోటో సమీక్షలు")}</Link>
+        <Link href="/admin/promotions">{t("Market data","మార్కెట్ సమాచారం")}</Link>
+        <button className="secondary" onClick={()=>{retry();coverage.retry()}}>{t("Refresh","తాజా సమాచారం")}</button>
+      </div>
+    </section>
     <Cards>
       <Card title={t("Users and roles", "ఖాతాలు మరియు పాత్రలు")}>
-        {data.users.map((u) => (
+        <div className="jr-filters">
+          <input type="search" aria-label={t("Find accounts","ఖాతాలు వెతకండి")} placeholder={t("Name or email","పేరు లేదా ఇమెయిల్")} value={filter} onChange={e=>search(e.target.value)}/>
+          <select aria-label={t("Filter by role","పాత్ర")} value={roleFilter} onChange={e=>chooseRole(e.target.value)}>
+            <option value="">{t("All roles","అన్ని పాత్రలు")}</option>
+            {[...new Set(data.users.map(u=>u.role))].map(role=><option key={role} value={role}>{role.replaceAll("_"," ")}</option>)}
+          </select>
+        </div>
+        {!accounts.length && <p>{t("No matching accounts","సరిపోయే ఖాతాలు లేవు")}</p>}
+        {accounts.map((u) => (
           <label key={u.id}>
             <Row icon={<Users size={20} />} title={u.name} detail={u.email} />
             <select
@@ -34,6 +64,7 @@ export function Administration({ user }: { user: User }) {
               disabled={u.id === user.id || a.busy}
               onChange={(e) => {
                 const role = e.target.value;
+                if (!window.confirm(t("Change role for ","పాత్ర మార్చాలా? ")+u.email+" · "+u.role+" → "+role+"?")) return;
                 void a.run(async () => {
                   await api("roles/" + u.id + "?role=" + role, "PUT");
                   retry();
@@ -82,6 +113,7 @@ export function Administration({ user }: { user: User }) {
         {!data.logs.length && t("No entries", "నమోదులు లేవు")}
       </Card>
     </Cards>
+    </>
   );
 }
 function Review({ r, retry }: { r: Entry; retry: () => void }) {
@@ -200,7 +232,7 @@ function Dashboard({
           />
         </div>
         <small>
-          Vignan AI · {data.updated} · {data.delivered} {t("delivered", "అందాయి")}
+          Jalaraksha AI · {data.updated} · {data.delivered} {t("delivered", "అందాయి")}
         </small>
       </Card>
       <Card title={t("Mandals to watch", "గమనించాల్సిన మండలాలు")}>

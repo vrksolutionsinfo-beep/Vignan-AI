@@ -232,16 +232,17 @@ export function LedgerPage() {
     led = useData<Ledger>("ledger", "ledger"),
     a = useAction(),
     today = new Date().toISOString().slice(0, 10),
-    d = led.data;
+    d = led.data,
+    peak = Math.max(1, ...(d?.months.map(m => m.amount) ?? []));
   return (
     <Cards>
       <Card title={t("This season", "ఈ సీజన్")}>
         {led.state || (
           <>
             <div className="stats">
-              <Stat title={t("Income", "ఆదాయం")} value={money(d?.income || 0)} />
-              <Stat title={t("Expenses", "ఖర్చులు")} value={money(d?.expense || 0)} />
-              <Stat title={t("Profit", "లాభం")} value={money(d?.profit || 0)} />
+              <Stat title={t("Income", "ఆదాయం")} value={d?.income == null ? t("Unavailable","అందుబాటులో లేదు") : money(d.income)} />
+              <Stat title={t("Expenses", "ఖర్చులు")} value={d?.expense == null ? t("Unavailable","అందుబాటులో లేదు") : money(d.expense)} />
+              <Stat title={t("Profit", "లాభం")} value={d?.profit == null ? t("Unavailable","అందుబాటులో లేదు") : money(d.profit)} />
               <Stat title={t("Profit per acre", "ఎకరాకు లాభం")} value={d?.per_acre != null ? money(d.per_acre) : t("Add acres", "ఎకరాలు జోడించండి")} />
             </div>
             {d?.since && <small>{t("Counted from sowing date", "విత్తిన తేదీ నుండి లెక్క")} {d.since}</small>}
@@ -284,7 +285,16 @@ export function LedgerPage() {
         </form>
       </Card>
       <Card title={t("Spending by month", "నెలవారీ ఖర్చు")}>
-        {d?.months.length ? (
+        {led.state || (d?.months.length ? (
+          <>
+          <div className="jr-spending" aria-hidden="true">
+            {d.months.map(m => <div key={m.month}>
+              <span>{money(m.amount)}</span>
+              <i style={{height: 100 * m.amount / peak}}/>
+              <span>{m.month}</span>
+            </div>)}
+          </div>
+          <details><summary>{t("Data table", "పట్టిక")}</summary>
           <table className="tbl">
             <tbody>
               {d.months.map((m) => (
@@ -294,10 +304,11 @@ export function LedgerPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></details>
+          </>
         ) : (
           <p className="muted">{t("No expenses yet.", "ఇంకా ఖర్చులు లేవు.")}</p>
-        )}
+        ))}
       </Card>
       <Card title={t("Recent entries", "ఇటీవలి నమోదులు")}>
         {d?.entries.slice(0, 25).map((x) => (
@@ -342,7 +353,7 @@ export function Schemes() {
       {list.state || shown.map((s) => (
         <Card key={s.id} title={te ? s.name_te : s.name_en}>
           <p>{te ? s.summary_te : s.summary_en}</p>
-          <small>{s.verified ? t("Last checked by officers", "అధికారులు చివరిగా తనిఖీ చేసింది") + " " + s.verified : t("Not yet checked by Vignan AI officers", "Vignan AI అధికారులు ఇంకా తనిఖీ చేయలేదు")}</small>
+          <small>{s.verified ? t("Last checked by officers", "అధికారులు చివరిగా తనిఖీ చేసింది") + " " + s.verified : t("Not yet checked by Jalaraksha AI officers", "Jalaraksha AI అధికారులు ఇంకా తనిఖీ చేయలేదు")}</small>
           {s.url ? (
             <a className="primary" href={s.url} target="_blank" rel="noopener noreferrer">
               <Bank size={20} /> {t("Official website", "అధికారిక వెబ్‌సైట్")}
@@ -819,7 +830,7 @@ export function DeleteAccount() {
   }, []);
   return (
     <Cards>
-      <Card title={t("Delete your Vignan AI account", "మీ Vignan AI ఖాతా తొలగించండి")}>
+      <Card title={t("Delete your Jalaraksha AI account", "మీ Jalaraksha AI ఖాతా తొలగించండి")}>
         <p>{t("You can delete your account and data in the app: Profile and settings, then Delete account. You can also request it here, even if you no longer have the app.", "మీరు యాప్‌లో ఖాతా, సమాచారం తొలగించవచ్చు: వివరాలు, అమరికలు, తర్వాత ఖాతా తొలగించండి. యాప్ లేకపోయినా ఇక్కడ కూడా కోరవచ్చు.")}</p>
         <Link prefetch={false} className="primary" href="/settings">{t("Delete in the app", "యాప్‌లో తొలగించండి")}</Link>
       </Card>

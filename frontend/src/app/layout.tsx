@@ -2,6 +2,7 @@ import local from "next/font/local";
 import "./style.css";
 import "./farm-theme.css";
 import "./portal.css";
+import "./jalaraksha.css";
 const inter = local({
   src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
   weight: "400 800",
@@ -21,12 +22,12 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#071e3c",
+  themeColor: "#fffaf5",
 };
 export const metadata = {
   icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },
-  appleWebApp: { capable: true, title: "Vignan AI", statusBarStyle: "default" },
-  title: "Vignan AI",
+  appleWebApp: { capable: true, title: "Jalaraksha AI", statusBarStyle: "default" },
+  title: "Jalaraksha AI",
   description: "AI for Agriculture, Water Security and Rural Prosperity",
   manifest: "/manifest.webmanifest",
 };

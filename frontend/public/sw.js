@@ -55,7 +55,7 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("push", (event) => {
   const data = event.data.json();
   event.waitUntil(
-    self.registration.showNotification("Vignan AI", {
+    self.registration.showNotification("Jalaraksha AI", {
       body: data.text,
       tag: String(data.id),
     }),

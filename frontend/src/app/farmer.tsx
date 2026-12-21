@@ -1,11 +1,9 @@
 "use client";
+import { HomeServices } from "./landing";
 import Link from "next/link";
-import { useContext, useState, useEffect } from "react";
+import { useContext, useState, useEffect, useRef } from "react";
 import {
   Plant,
-  CalendarCheck,
-  Notebook,
-  Bank,
   Warning,
   Drop,
   House,
@@ -13,17 +11,16 @@ import {
   CloudRain,
   Mountains,
   Waves,
-  Info,
   Crosshair,
   MapPin,
   ArrowClockwise,
+  ArrowRight,
 } from "@phosphor-icons/react";
 import { Field, Bars, WeatherMapStudio, weatherMeta } from "./visuals";
 import { CropLogo } from "./crop-logo";
 import {
   Cards,
   Card,
-  Input,
   Stat,
   Row,
   Language,
@@ -31,7 +28,6 @@ import {
   useText,
   useData,
 } from "./ui";
-import { Hero, Explore, TopPrice } from "./growth";
 import {usePlaceName} from "./place-name";
 import { Planner } from "./planner";
 import { FloodGauge } from "./intel";
@@ -293,7 +289,7 @@ export function FarmPage({
     v == null ? empty : v + " " + u;
   const source = w && (
     <small>
-      {w.days.length ? "Open-Meteo" : w.source} {w.score != null ? "· GloFAS" : ""} ·{" "}
+      {w.source || empty} {w.score != null ? "· GloFAS" : ""} ·{" "}
       {t("Last updated", "చివరి నవీకరణ")} {new Date(w.updated).toLocaleString()}
     </small>
   );
@@ -325,67 +321,17 @@ export function FarmPage({
       </Link>
     </>
   );
-  if (path === "/home")
-    return (
-      <>
-
-      <Cards>
-        <Alerts user={user} home />
-        <Card title={t("Today", "ఈ రోజు")}>
-          {state || (
-            <>
-              <div className="stats">
-                <Stat
-                  title={t("Temperature", "ఉష్ణోగ్రత")}
-                  value={unit(current?.temperature_2m, "°C")}
-                />
-                <Stat
-                  title={t("Rain expected", "వర్ష సూచన")}
-                  value={unit(w?.days[0]?.rain, "mm")}
-                />
-                <Stat
-                  title={t("Humidity", "తేమ")}
-                  value={unit(current?.relative_humidity_2m, "%")}
-                />
-                <Stat
-                  title={t("Flood risk estimate", "వరద అంచనా")}
-                  value={
-                    <Link prefetch={false} href="/flood-risk">
-                      {risk}
-                    </Link>
-                  }
-                />
-              </div>
-              {source}
-            </>
-          )}
-        </Card>
-        <Card title={t("Next actions", "తదుపరి పనులు")}>
-          {next}
-          <TopPrice user={user} />
-          <div className="actions">
-            <Link prefetch={false} href="/cyclone">
-              {t("Cyclones", "తుఫానులు")}
-            </Link>
-            <Link prefetch={false} href="/assistant">
-              {t("Ask Vignan AI", "Vignan AIని అడగండి")}
-            </Link>
-          </div>
-        </Card>
-        <Card title={t("Season plan", "సీజన్ ప్రణాళిక")}>
-          <p>{f.crop} · {f.village}</p>
-          <Link prefetch={false} className="row" href="/calendar"><CalendarCheck size={20}/>{t("Review field tasks","పొలం పనులు చూడండి")}</Link>
-          <Link prefetch={false} className="row" href="/ledger"><Notebook size={20}/>{t("Record income or expenses","ఆదాయం లేదా ఖర్చులు నమోదు చేయండి")}</Link>
-          <Link prefetch={false} className="row" href="/schemes"><Bank size={20}/>{t("Find government schemes","ప్రభుత్వ పథకాలు చూడండి")}</Link>
-        </Card>
-      </Cards>
-      <Explore />
-      <Hero user={user}/>
-      </>
-    );
+  if (path === "/home") {
+    return <>
+      <HomeServices te={te} />
+      <div className="jr-source">{state || source}</div>
+    </>;
+  }
   if (path === "/weather") {
     const curRain = current?.rain ?? current?.precipitation;
     const cond = weatherMeta(current?.weather_code, curRain, te);
+    const hasConditions = current?.weather_code != null || (curRain ?? 0) > 0;
+    const sunny = hasConditions && (cond.kind === "clear" || cond.kind === "partly");
     return (
       <>
         <div className="wx-loc-bar">
@@ -438,6 +384,31 @@ export function FarmPage({
           </div>
         </div>
         {gpsError && <small role="alert">{gpsError}</small>}
+          <section className="jr-conditions" data-sunny={sunny}><h2>{t("Now", "ఇప్పుడు")}</h2>
+            {state || (
+              <>
+                <p className="wx-now-cond">{hasConditions ? cond.label : empty}</p>
+                <div className="stats">
+                  <Stat
+                    title={t("Temperature", "ఉష్ణోగ్రత")}
+                    value={current?.temperature_2m == null ? "—" : unit(current.temperature_2m, "°C")}
+                  />
+                  <Stat
+                    title={t("Rain now", "ప్రస్తుత వర్షం")}
+                    value={curRain == null ? "—" : unit(curRain, "mm")}
+                  />
+                  <Stat
+                    title={t("Humidity", "తేమ")}
+                    value={current?.relative_humidity_2m == null ? "—" : unit(current.relative_humidity_2m, "%")}
+                  />
+                  <Stat
+                    title={t("Wind", "గాలి")}
+                    value={current?.wind_speed_10m == null ? "—" : unit(current.wind_speed_10m, "km/h")}
+                  />
+                </div>
+              </>
+            )}
+          </section>
         <WeatherMapStudio
           point={{ lat: activeLat, lon: activeLon }}
           place={gpsName || f.village}
@@ -468,31 +439,6 @@ export function FarmPage({
           <Card title={t("Rain forecast, mm", "వర్ష సూచన, మి.మీ.")}>
             {state || (w?.days.length ? <Bars days={w.days} te={te} /> : empty)}
           </Card>
-          <Card title={t("Now", "ఇప్పుడు")}>
-            {state || (
-              <>
-                <p className="wx-now-cond">{cond.label}</p>
-                <div className="stats">
-                  <Stat
-                    title={t("Temperature", "ఉష్ణోగ్రత")}
-                    value={unit(current?.temperature_2m, "°C")}
-                  />
-                  <Stat
-                    title={t("Rain now", "ప్రస్తుత వర్షం")}
-                    value={unit(curRain, "mm")}
-                  />
-                  <Stat
-                    title={t("Humidity", "తేమ")}
-                    value={unit(current?.relative_humidity_2m, "%")}
-                  />
-                  <Stat
-                    title={t("Wind", "గాలి")}
-                    value={unit(current?.wind_speed_10m, "km/h")}
-                  />
-                </div>
-              </>
-            )}
-          </Card>
           <Card title={t("Source", "మూలం")}>
           {state ||
             (w && (
@@ -511,6 +457,7 @@ export function FarmPage({
                 ].map(({ key, list }) => (
                   <details key={key}>
                     <summary>{key}</summary>
+                    {!list.length && <p>{empty}</p>}
                     {list.map((h) => (
                       <p key={h.time}>
                         {h.time.slice(5, 16).replace("T", " ")} IST ·{" "}
@@ -521,6 +468,7 @@ export function FarmPage({
                 ))}
                 <details>
                   <summary>{t("Rainfall history", "గత వర్షపాతం")}</summary>
+                  {!w.past.length && <p>{empty}</p>}
                   {w.past.map((d) => (
                     <p key={d.date}>
                       {d.date} · {unit(d.rain, "mm")}
@@ -618,6 +566,9 @@ export function FarmPage({
               />
             </div>
             <div className="intel-factors">
+              {!w?.factors.length && [
+                t("Forecast rain", "వర్ష సూచన"), t("Past rain", "గత వర్షం"), t("River discharge", "నదీ ప్రవాహం")
+              ].map(label => <div className="intel-factor-row" key={label}><span>{label}</span><strong>{empty}</strong></div>)}
               {w?.factors.map((r, i) => {
                 const pct = r.rank == null ? 0 : Math.max(0, Math.min(100, r.rank));
                 return (
@@ -629,9 +580,9 @@ export function FarmPage({
                         <small> ({r.weight}%)</small>
                       </strong>
                     </div>
-                    <div className="intel-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                    {r.rank != null && <div className="intel-bar" role="progressbar" aria-label={r.name} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
                       <i style={{ width: `${pct}%` }} />
-                    </div>
+                    </div>}
                   </div>
                 );
               })}
@@ -659,7 +610,7 @@ export function FarmPage({
                 "% · " +
                 t("Rank", "స్థానం") +
                 " " +
-                (r.rank ?? "?")
+                (r.rank ?? empty)
               }
             />
           ))}
@@ -947,70 +898,64 @@ export function Crops({ user }: { user: User }) {
   );
 }
 export function Assistant() {
-  const [q, ask] = useState(""),
-    [answer, set] = useState(""),
-    t = useText(),
-    a = useAction();
-  const [destination, go] = useState("");
-  function send(text: string) {
-    if (!text.trim() || a.busy) return;
-    ask(text);
-    set("");
-    go("");
-    void a.run(async () => {
-      const result = await api<{text: string; href?: string}>("ask", "POST", {
-        text, lang: t("en", "te"),
-      });
-      set(result.text);
-      if (["/calendar", "/water", "/doctor", "/market", "/crops"].includes(result.href || "")) go(result.href || "");
+  type Turn = {question:string; text:string; topic?:string; href?:string; links?:string[]};
+  const [turns, setTurns] = useState<Turn[]>([]), [draft, edit] = useState(""), t=useText(), a=useAction();
+  const response = useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    if (turns.length) response.current?.scrollIntoView({block:"center"});
+  },[turns]);
+  const links: Record<string,string> = {
+    "/crops":t("Compare seasonal crops","సీజన్ పంటలను పోల్చండి"),
+    "/doctor":t("Open Crop Doctor","పంట వైద్యుడు తెరవండి"),
+    "/calendar":t("Open calendar","క్యాలెండర్ తెరవండి"),
+    "/water":t("Check water needs","నీటి అవసరం చూడండి"),
+    "/market":t("Compare prices","ధరలు పోల్చండి"),
+    "/weather":t("Open weather","వాతావరణం చూడండి"),
+    "/ledger":t("Farm ledger","పొలం ఖాతా"),
+    "/onboarding":t("Set up your farm","మీ పొలం నమోదు చేయండి"),
+  };
+  function send(value:string) {
+    const text=value.trim();
+    if(!text || a.busy) return;
+    void a.run(async()=>{
+      const result=await api<Turn>("ask","POST",{text,lang:t("en","te"),previous:turns.at(-1)?.topic});
+      setTurns(current=>[...current.slice(-9),{...result,question:text}]);
+      edit("");
     });
   }
   return (
     <Cards>
-      <Card title={t("You", "మీరు")}>
-        {q || t("Type in Telugu or English", "తెలుగు లేదా ఇంగ్లీషులో రాయండి")}
-      </Card>
-      <Card title="Vignan AI">
-        {a.busy ? (
-          <div className="skeleton" />
-        ) : (
-          answer ||
-          t(
-            "Ask about a crop symptom, your last photo check, field tasks or the rain forecast.",
-            "పంట లక్షణాలు, చివరి ఫోటో పరీక్ష, పొలం పనులు లేదా వర్ష సూచన గురించి అడగండి.",
-          )
-        )}
-        {destination && <Link className="row" href={destination}>
-          {destination === "/crops" ? t("Compare seasonal crops", "సీజన్ పంటలను పోల్చండి") :
-            destination === "/doctor" ? t("Open Crop Doctor", "పంట వైద్యుడు తెరవండి") :
-            destination === "/calendar" ? t("Open calendar", "క్యాలెండర్ తెరవండి") :
-            destination === "/water" ? t("Check water needs", "నీటి అవసరం చూడండి") : t("Compare prices", "ధరలు పోల్చండి")} →
-        </Link>}
-        {a.notice}
-      </Card>
-      <Card title={t("Message", "సందేశం")}>
-        <div style={{display:"flex", flexWrap:"wrap", gap:8}}>
-          {[t("What should I plant?", "ఏ పంట వేయాలి?"), t("My farm", "నా పొలం"), t("Yield history", "దిగుబడి చరిత్ర"), t("Rain forecast", "వర్ష సూచన"), t("My last scan", "చివరి పరీక్ష"),
-            t("Open tasks", "పనులు"), t("Water needs", "నీటి అవసరం")].map(prompt =>
-            <button type="button" className="secondary" key={prompt} disabled={a.busy}
-              onClick={() => send(prompt)}>{prompt}</button>)}
+      <Card title="Jalaraksha AI">
+        <div className="jr-conversation">
+          {!turns.length && <p>{t("Ask about a crop symptom, your last photo check, field tasks or the rain forecast.","పంట లక్షణాలు, చివరి ఫోటో పరీక్ష, పొలం పనులు లేదా వర్ష సూచన గురించి అడగండి.")}</p>}
+          <div ref={response} aria-live="polite" aria-busy={a.busy}>
+            {turns.slice(-1).map(turn=><article key={turn.question}>
+              <strong>{turn.question}</strong><p>{turn.text}</p>
+              {(turn.links || (turn.href?[turn.href]:[])).filter(url=>Object.hasOwn(links,url)).map(url=>
+                <Link key={url} className="row" href={url}>{links[url]}<ArrowRight aria-hidden="true"/></Link>)}
+            </article>)}
+          </div>
+          {turns.length>1 && <details><summary>{t("Earlier messages","మునుపటి సందేశాలు")}</summary>
+            {turns.slice(0,-1).map((turn,i)=><article key={i}><strong>{turn.question}</strong><p>{turn.text}</p></article>)}
+          </details>}
+          {turns.length>0 && <button className="plain" disabled={a.busy} onClick={()=>setTurns([])}>{t("Clear conversation","సంభాషణ తొలగించండి")}</button>}
+          <form onSubmit={e=>{e.preventDefault();send(draft)}}>
+            <label className="field">{t("Type in Telugu or English","తెలుగు లేదా ఇంగ్లీషులో రాయండి")}
+              <textarea name="text" value={draft} maxLength={500} required rows={3} disabled={a.busy} onChange={e=>edit(e.target.value)}/>
+            </label>
+            <button disabled={a.busy || !draft.trim()}>{a.busy?t("Checking…","పరిశీలిస్తున్నాం…"):t("Send","పంపండి")}</button>
+            {a.notice}
+          </form>
+          <small>{t("Experimental answers use your farm records and available sources. Verify important decisions with an agriculture officer.","మీ పొలం వివరాలు, అందుబాటులో ఉన్న ఆధారాలతో ప్రయోగాత్మక సమాధానాలు ఇస్తాం. ముఖ్య నిర్ణయాలను వ్యవసాయ అధికారితో నిర్ధారించండి.")}</small>
         </div>
-        <form onSubmit={e => {
-          e.preventDefault();
-          send(String(new FormData(e.currentTarget).get("text") || ""));
-        }}>
-          <Input
-            name="text"
-            label={t("Type in Telugu or English", "తెలుగు లేదా ఇంగ్లీషులో రాయండి")}
-          />
-          <small>
-            {t(
-              "Photo matches are experimental. Cloud answers require optional IBM setup.",
-              "ఫోటో పోలికలు ప్రయోగాత్మకం. క్లౌడ్ జవాబులకు ఐచ్ఛిక IBM అమరిక అవసరం.",
-            )}
-          </small>
-          <button disabled={a.busy}>{t("Send", "పంపండి")}</button>
-        </form>
+      </Card>
+      <Card title={t("Try asking","ఇలా అడగండి")}>
+        <div className="jr-questions">
+          {[t("What should I plant?", "ఏ పంట వేయాలి?"), t("My farm", "నా పొలం"), t("Yield history", "దిగుబడి చరిత్ర"), t("Rain forecast", "వర్ష సూచన"), t("My last scan", "చివరి పరీక్ష"),
+            t("Open tasks", "పనులు"), t("Water needs", "నీటి అవసరం"), t("My expenses", "నా ఖర్చులు")].map(prompt =>
+            <button type="button" className="secondary" key={prompt} disabled={a.busy}
+              onClick={() => send(prompt)}>{prompt}<ArrowRight size={18} aria-hidden="true" /></button>)}
+        </div>
       </Card>
     </Cards>
   );
