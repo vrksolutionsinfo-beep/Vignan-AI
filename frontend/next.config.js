@@ -23,7 +23,7 @@ module.exports = {
     "/api/**": ["../backend/rice_pilot/*.onnx", "../backend/rice_pilot/*.npz", "./supabase-ca.crt"],
   },
   devIndicators: false,
-  allowedDevOrigins: ["127.0.0.1", "localhost", "192.168.55.104"],
+  allowedDevOrigins: ["127.0.0.1", "localhost", "192.168.55.104", "10.215.158.38"],
   serverExternalPackages: [
     "@node-rs/argon2",
     "onnxruntime-node",
