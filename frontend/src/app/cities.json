@@ -1,0 +1,58 @@
+[
+  {
+    "id": "vijayawada",
+    "en": "Vijayawada",
+    "te": "విజయవాడ",
+    "lat": 16.51,
+    "lon": 80.65
+  },
+  {
+    "id": "visakhapatnam",
+    "en": "Visakhapatnam",
+    "te": "విశాఖపట్నం",
+    "lat": 17.69,
+    "lon": 83.22
+  },
+  {
+    "id": "guntur",
+    "en": "Guntur",
+    "te": "గుంటూరు",
+    "lat": 16.31,
+    "lon": 80.44
+  },
+  {
+    "id": "tirupati",
+    "en": "Tirupati",
+    "te": "తిరుపతి",
+    "lat": 13.63,
+    "lon": 79.42
+  },
+  {
+    "id": "rajahmundry",
+    "en": "Rajahmundry",
+    "te": "రాజమండ్రి",
+    "lat": 17.0,
+    "lon": 81.8
+  },
+  {
+    "id": "nellore",
+    "en": "Nellore",
+    "te": "నెల్లూరు",
+    "lat": 14.44,
+    "lon": 79.99
+  },
+  {
+    "id": "kurnool",
+    "en": "Kurnool",
+    "te": "కర్నూలు",
+    "lat": 15.83,
+    "lon": 78.04
+  },
+  {
+    "id": "amaravati",
+    "en": "Amaravati",
+    "te": "అమరావతి",
+    "lat": 16.57,
+    "lon": 80.36
+  }
+]

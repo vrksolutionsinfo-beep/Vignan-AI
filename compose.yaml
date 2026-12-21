@@ -1,20 +1,18 @@
+x-app: &app
+  build:
+    context: ./frontend
+  env_file: .env
+  volumes:
+    - ./backend/rice_pilot:/backend/rice_pilot:ro
+    - ./data/models:/data/models:ro
+    - ./docs/AP-market-HISTORICAL-July-2026.csv:/docs/AP-market-HISTORICAL-July-2026.csv:ro
+  restart: unless-stopped
+
 services:
-  api:
-    build: ./backend
-    env_file: ../.env
-    environment:
-      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/data/platform.db}
-    volumes:
-      - platform:/app/data
-    ports:
-      - "127.0.0.1:8000:8000"
   frontend:
-    build:
-      context: ./frontend
-      args:
-        NEXT_PUBLIC_WINDY_API_KEY: ${NEXT_PUBLIC_WINDY_API_KEY:-}
-    depends_on: [api]
+    <<: *app
     ports:
       - "127.0.0.1:3000:3000"
-volumes:
-  platform:
+  worker:
+    <<: *app
+    command: ["node", "server/worker.mjs"]

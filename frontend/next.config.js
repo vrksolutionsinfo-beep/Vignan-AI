@@ -1,19 +1,31 @@
 const path = require("node:path");
-const { loadEnvConfig } = require("@next/env");
-loadEnvConfig(path.resolve(__dirname, ".."));
+const fs = require("node:fs");
+const { parseEnv } = require("node:util");
+const rootEnv = path.resolve(__dirname, "..", ".env");
+if (fs.existsSync(rootEnv)) {
+  const values = parseEnv(fs.readFileSync(rootEnv, "utf8"));
+  for (const [key, value] of Object.entries(values)) {
+    if (
+      key.startsWith("NEXT_PUBLIC_") ||
+      /^(DATABASE_URL|CORS_ORIGINS|APP_ENV|GOOGLE_.*|SMTP_.*|VAPID_.*|DATA_GOV_IN_API_KEY|OPENWEATHER_API_KEY|CRON_SECRET|MARKET_.*|FIELD_CROP_PILOT|RICE_PILOT|MODELS_DIR|PILOT_DIR)$/.test(
+        key,
+      )
+    ) {
+      process.env[key] ??= value;
+    }
+  }
+}
 
 module.exports = {
   poweredByHeader: false,
   devIndicators: false,
   allowedDevOrigins: ["127.0.0.1", "localhost", "192.168.55.104"],
-  async rewrites() {
-    return [
-      {
-        source: "/api/:path*",
-        destination:
-          (process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000") +
-          "/api/:path*",
-      },
-    ];
-  },
+  serverExternalPackages: [
+    "@node-rs/argon2",
+    "onnxruntime-node",
+    "sharp",
+    "pg",
+    "web-push",
+    "nodemailer",
+  ],
 };

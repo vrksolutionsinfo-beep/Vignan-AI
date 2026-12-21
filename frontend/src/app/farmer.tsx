@@ -3,6 +3,9 @@ import Link from "next/link";
 import { useContext, useState, useEffect } from "react";
 import {
   Plant,
+  CalendarCheck,
+  Notebook,
+  Bank,
   Warning,
   Drop,
   House,
@@ -13,8 +16,10 @@ import {
   Info,
   Crosshair,
   MapPin,
+  ArrowClockwise,
 } from "@phosphor-icons/react";
-import { Field, Bars } from "./visuals";
+import { Field, Bars, WeatherMapStudio, weatherMeta } from "./visuals";
+import { CropLogo } from "./crop-logo";
 import {
   Cards,
   Card,
@@ -27,8 +32,10 @@ import {
   useData,
 } from "./ui";
 import { Hero, Explore, TopPrice } from "./growth";
+import {usePlaceName} from "./place-name";
+import { Planner } from "./planner";
 import { FloodGauge } from "./intel";
-import { active, api, feedback, User, Weather, Entry, Farm, coefficient, need, netLitres } from "./lib";
+import { active, api, feedback, User, Weather, WeatherMapData, Entry, Farm, coefficient, need, netLitres } from "./lib";
 
 export function Rate({ user, id }: { user: User; id: number }) {
   const t = useText(),
@@ -211,11 +218,75 @@ export function FarmPage({
   f: Farm;
 }) {
   const t = useText(),
-    te = useContext(Language),
-    { data: w, state } = useData<Weather>(
-      "weather?lat=" + f.lat + "&lon=" + f.lon,
+    te = useContext(Language);
+  const [tracking, setTracking] = useState(false);
+  const [liveGps, setLiveGps] = useState<{
+    lat: number;
+    lon: number;
+    accuracy?: number;
+  } | null>(null);
+  const [gpsError, setGpsError] = useState("");
+
+  useEffect(() => {
+    if (!tracking || typeof navigator === "undefined" || !navigator.geolocation) return;
+    const applyPos = (pos: GeolocationPosition) => {
+      setGpsError("");
+      const nextLat = Number(pos.coords.latitude.toFixed(4));
+      const nextLon = Number(pos.coords.longitude.toFixed(4));
+      setLiveGps((prev) => {
+        if (
+          prev &&
+          Math.abs(prev.lat - nextLat) < 0.002 &&
+          Math.abs(prev.lon - nextLon) < 0.002
+        ) {
+          return { ...prev, accuracy: pos.coords.accuracy };
+        }
+        return {
+          lat: nextLat,
+          lon: nextLon,
+          accuracy: pos.coords.accuracy,
+        };
+      });
+    };
+    // Instant coarse/cached fix first so the map locates the user immediately
+    navigator.geolocation.getCurrentPosition(
+      applyPos,
+      () => {},
+      { enableHighAccuracy: false, timeout: 4000, maximumAge: 60000 },
+    );
+    const id = navigator.geolocation.watchPosition(
+      applyPos,
+      (err) => {
+        setGpsError(
+          err.code === 1
+            ? t(
+                "Location permission denied. Using saved farm location.",
+                "స్థాన అనుమతి నిరాకరించబడింది. పొలం స్థానం ఉపయోగిస్తున్నాము.",
+              )
+            : t(
+                "Unable to get live GPS. Using saved farm location.",
+                "లైవ్ GPS అందలేదు. పొలం స్థానం ఉపయోగిస్తున్నాము.",
+              ),
+        );
+        setTracking(false);
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 15000 },
+    );
+    return () => navigator.geolocation.clearWatch(id);
+  }, [tracking, t]);
+
+  const gpsName=usePlaceName(tracking?liveGps:null,te);
+  const activeLat = tracking && liveGps ? liveGps.lat : f.lat;
+  const activeLon = tracking && liveGps ? liveGps.lon : f.lon;
+
+  const { data: w, state, retry: retryWeather } = useData<Weather>(
+      "weather?lat=" + activeLat + "&lon=" + activeLon,
       "weather",
     );
+  const weatherMap = useData<WeatherMapData>(
+    path === "/weather" ? "weather-map?lat=" + activeLat + "&lon=" + activeLon : "",
+    "weather-map",
+  );
   const advice = useData<Entry[]>("advice", "advice");
   const empty = t("Unavailable", "అందుబాటులో లేదు");
   const unit = (v: number | null | undefined, u: string) =>
@@ -257,8 +328,7 @@ export function FarmPage({
   if (path === "/home")
     return (
       <>
-      <Hero user={user} />
-      <Explore />
+
       <Cards>
         <Alerts user={user} home />
         <Card title={t("Today", "ఈ రోజు")}>
@@ -302,33 +372,128 @@ export function FarmPage({
             </Link>
           </div>
         </Card>
+        <Card title={t("Season plan", "సీజన్ ప్రణాళిక")}>
+          <p>{f.crop} · {f.village}</p>
+          <Link prefetch={false} className="row" href="/calendar"><CalendarCheck size={20}/>{t("Review field tasks","పొలం పనులు చూడండి")}</Link>
+          <Link prefetch={false} className="row" href="/ledger"><Notebook size={20}/>{t("Record income or expenses","ఆదాయం లేదా ఖర్చులు నమోదు చేయండి")}</Link>
+          <Link prefetch={false} className="row" href="/schemes"><Bank size={20}/>{t("Find government schemes","ప్రభుత్వ పథకాలు చూడండి")}</Link>
+        </Card>
       </Cards>
+      <Explore />
+      <Hero user={user}/>
       </>
     );
-  if (path === "/weather")
+  if (path === "/weather") {
+    const curRain = current?.rain ?? current?.precipitation;
+    const cond = weatherMeta(current?.weather_code, curRain, te);
     return (
-      <Cards>
-        <Card title={t("Rain forecast, mm", "వర్ష సూచన, మి.మీ.")}>
-          {state || (w?.days.length ? <Bars days={w.days} te={te} /> : empty)}
-        </Card>
-        <Card title={t("Now", "ఇప్పుడు")}>
-          {state || (
-            <div className="stats">
-              <Stat
-                title={t("Temperature", "ఉష్ణోగ్రత")}
-                value={unit(current?.temperature_2m, "°C")}
-              />
-              <Stat
-                title={t("Wind", "గాలి")}
-                value={unit(current?.wind_speed_10m, "km/h")}
-              />
-            </div>
-          )}
-        </Card>
-        <Card title={t("Rain map", "వర్ష పటం")}>
-          <Field point={f} place={f.village} farm />
-        </Card>
-        <Card title={t("Source", "మూలం")}>
+      <>
+        <div className="wx-loc-bar">
+          <div className="wx-loc-meta">
+            <MapPin size={18} weight="duotone" aria-hidden="true" />
+            <span>
+              {tracking && liveGps
+                ? gpsName +
+                  ` · ${liveGps.lat.toFixed(3)}, ${liveGps.lon.toFixed(3)}` +
+                  (liveGps.accuracy ? ` (±${Math.round(liveGps.accuracy)}m)` : "")
+                : `${f.village} (${f.lat.toFixed(3)}, ${f.lon.toFixed(3)})`}
+            </span>
+          </div>
+          <div className="wx-loc-actions">
+            <button
+              type="button"
+              className={tracking ? "wx-gps-btn active" : "secondary wx-gps-btn"}
+              aria-pressed={tracking}
+              onClick={() => {
+                setGpsError("");
+                if (tracking) {
+                  setTracking(false);
+                  return;
+                }
+                if (!navigator.geolocation) {
+                  setGpsError(
+                    t("GPS not supported on this device", "ఈ పరికరంలో GPS అందుబాటులో లేదు"),
+                  );
+                  return;
+                }
+                setTracking(true);
+              }}
+            >
+              <Crosshair size={18} weight="bold" aria-hidden="true" />
+              {tracking
+                ? t("Live GPS on", "లైవ్ GPS ఆన్")
+                : t("Track my location", "నా స్థానం ట్రాక్ చేయండి")}
+            </button>
+            <button
+              type="button"
+              className="secondary wx-refresh-btn"
+              aria-label={t("Refresh weather", "వాతావరణం తాజాపరచండి")}
+              onClick={() => {
+                retryWeather();
+                weatherMap.retry();
+              }}
+            >
+              <ArrowClockwise size={18} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+        {gpsError && <small role="alert">{gpsError}</small>}
+        <WeatherMapStudio
+          point={{ lat: activeLat, lon: activeLon }}
+          place={gpsName || f.village}
+          live={tracking && !!liveGps}
+          days={w?.days || []}
+          weatherMap={weatherMap.data ?? null}
+          te={te}
+          onToggleTracking={() => {
+            setGpsError("");
+            if (tracking) {
+              setTracking(false);
+              return;
+            }
+            if (!navigator.geolocation) {
+              setGpsError(
+                t("GPS not supported on this device", "ఈ పరికరంలో GPS అందుబాటులో లేదు"),
+              );
+              return;
+            }
+            setTracking(true);
+          }}
+          onRefresh={() => {
+            retryWeather();
+            weatherMap.retry();
+          }}
+        />
+        <Cards>
+          <Card title={t("Rain forecast, mm", "వర్ష సూచన, మి.మీ.")}>
+            {state || (w?.days.length ? <Bars days={w.days} te={te} /> : empty)}
+          </Card>
+          <Card title={t("Now", "ఇప్పుడు")}>
+            {state || (
+              <>
+                <p className="wx-now-cond">{cond.label}</p>
+                <div className="stats">
+                  <Stat
+                    title={t("Temperature", "ఉష్ణోగ్రత")}
+                    value={unit(current?.temperature_2m, "°C")}
+                  />
+                  <Stat
+                    title={t("Rain now", "ప్రస్తుత వర్షం")}
+                    value={unit(curRain, "mm")}
+                  />
+                  <Stat
+                    title={t("Humidity", "తేమ")}
+                    value={unit(current?.relative_humidity_2m, "%")}
+                  />
+                  <Stat
+                    title={t("Wind", "గాలి")}
+                    value={unit(current?.wind_speed_10m, "km/h")}
+                  />
+                </div>
+              </>
+            )}
+          </Card>
+          <Card title={t("Source", "మూలం")}>
           {state ||
             (w && (
               <>
@@ -366,7 +531,9 @@ export function FarmPage({
             ))}
         </Card>
       </Cards>
+      </>
     );
+  }
   if (path === "/water")
     return (
       <Cards>
@@ -553,6 +720,7 @@ export function Crops({ user }: { user: User }) {
   const t = useText(),
     te = useContext(Language),
     [gps, setGps] = useState<{ lat: number; lon: number } | null>(null),
+    [season, setSeason] = useState(""),
     [soilPick, setSoilPick] = useState<string>(user.farm?.soil || ""),
     [gpsError, setGpsError] = useState(""),
     qs = new URLSearchParams();
@@ -560,9 +728,10 @@ export function Crops({ user }: { user: User }) {
     qs.set("lat", gps.lat.toFixed(4));
     qs.set("lon", gps.lon.toFixed(4));
   }
+  if (season) qs.set("season", season);
   if (soilPick) qs.set("soil", soilPick);
   const query = qs.toString() ? "crops/recommend?" + qs.toString() : "crops/recommend";
-  const live = useData<LiveCrops>(query, "crops-live-" + (soilPick || "default")),
+  const live = useData<LiveCrops>(query, "crops-live-" + season + (soilPick || "default")),
     { data = [], state } = useData<Entry[]>("advice", "advice"),
     [pick, setPick] = useState(0),
     [index, set] = useState(0),
@@ -580,16 +749,17 @@ export function Crops({ user }: { user: User }) {
   ] as const;
   return (
     <div className="crops-shell">
+      <Planner te={te} initial={user.farm?.district}/>
       <div className="crops-hero">
         <div className="crops-hero-top">
           <div>
             <span className="crops-pill">
               <Plant size={14} weight="fill" aria-hidden="true" />
               {live.data
-                ? t(live.data.season.en + " season · Live AI", live.data.season.te + " కాలం · లైవ్ సూచనలు")
+                ? t(live.data.season.en + " season", live.data.season.te + " కాలం")
                 : t("Live crop recommendations", "లైవ్ పంట సిఫార్సులు")}
             </span>
-            <h2>{t("Best crops for your field right now", "మీ పొలానికి ఇప్పుడు అనువైన పంటలు")}</h2>
+            <h2>{t("Compare crops for your field", "మీ పొలానికి ఇప్పుడు అనువైన పంటలు")}</h2>
           </div>
           {live.data?.weather && (
             <div className="crops-weather-strip">
@@ -650,7 +820,17 @@ export function Crops({ user }: { user: User }) {
       </div>
 
       <Cards>
-        <Card title={t("Live seasonal suggestions", "ప్రత్యక్ష పంట సూచనలు")}>
+        <Card title={t("Seasonal comparison", "సీజన్ పంటల పోలిక")}>
+          <label className="field">
+            <span>{t("Planning season", "సాగు కాలం")}</span>
+            <select value={season} onChange={e => {setSeason(e.target.value); setPick(0);}}>
+              <option value="">{t("Current season", "ప్రస్తుత కాలం")}</option>
+              <option value="Kharif">{t("Kharif · Jun–Oct", "ఖరీఫ్ · జూన్–అక్టోబర్")}</option>
+              <option value="Rabi">{t("Rabi · Nov–Feb", "రబీ · నవంబర్–ఫిబ్రవరి")}</option>
+              <option value="Zaid">{t("Zaid · Mar–May", "వేసవి · మార్చి–మే")}</option>
+            </select>
+          </label>
+          <small>{t("Scores rank options for comparison. Confirm local planting dates and water availability. Other seasons exclude today’s weather and prices.", "స్కోర్లు పంటల పోలికకు మాత్రమే. స్థానికంగా విత్తే తేదీలు, నీటి లభ్యత చూడండి. ఇతర సీజన్లకు నేటి వాతావరణం, ధరలు వాడము.")}</small>
           {live.state || (
             <div className="crops-rec-list">
               {recs.map((c, i) => (
@@ -661,7 +841,7 @@ export function Crops({ user }: { user: User }) {
                   onClick={() => setPick(i)}
                 >
                   <div className="crop-rec-main">
-                    <Plant size={20} weight="duotone" aria-hidden="true" />
+                    <CropLogo name={c.crop} size={38} />
                     <div>
                       <strong>{te ? c.te : c.crop}</strong>
                       <small>
@@ -671,7 +851,7 @@ export function Crops({ user }: { user: User }) {
                     </div>
                   </div>
                   <span className={`crop-score fit-${c.fit.toLowerCase()}`}>
-                    {c.score}%
+                    {c.score}/100
                   </span>
                 </button>
               ))}
@@ -723,7 +903,7 @@ export function Crops({ user }: { user: User }) {
             (!data.length ? (
               <p className="muted">
                 {t(
-                  "No officer review requested yet. Live seasonal recommendations above work automatically.",
+                  "No officer review requested yet. Seasonal comparisons above work automatically.",
                   "ఇంకా అధికారి సమీక్ష కోరలేదు. పై లైవ్ సిఫార్సులు స్వయంచాలకంగా పనిచేస్తాయి.",
                 )}
               </p>
@@ -782,7 +962,7 @@ export function Assistant() {
         text, lang: t("en", "te"),
       });
       set(result.text);
-      if (["/calendar", "/water", "/doctor", "/market"].includes(result.href || "")) go(result.href || "");
+      if (["/calendar", "/water", "/doctor", "/market", "/crops"].includes(result.href || "")) go(result.href || "");
     });
   }
   return (
@@ -801,7 +981,8 @@ export function Assistant() {
           )
         )}
         {destination && <Link className="row" href={destination}>
-          {destination === "/doctor" ? t("Open Crop Doctor", "పంట వైద్యుడు తెరవండి") :
+          {destination === "/crops" ? t("Compare seasonal crops", "సీజన్ పంటలను పోల్చండి") :
+            destination === "/doctor" ? t("Open Crop Doctor", "పంట వైద్యుడు తెరవండి") :
             destination === "/calendar" ? t("Open calendar", "క్యాలెండర్ తెరవండి") :
             destination === "/water" ? t("Check water needs", "నీటి అవసరం చూడండి") : t("Compare prices", "ధరలు పోల్చండి")} →
         </Link>}
@@ -809,7 +990,7 @@ export function Assistant() {
       </Card>
       <Card title={t("Message", "సందేశం")}>
         <div style={{display:"flex", flexWrap:"wrap", gap:8}}>
-          {[t("Rain forecast", "వర్ష సూచన"), t("My last scan", "చివరి పరీక్ష"),
+          {[t("What should I plant?", "ఏ పంట వేయాలి?"), t("My farm", "నా పొలం"), t("Yield history", "దిగుబడి చరిత్ర"), t("Rain forecast", "వర్ష సూచన"), t("My last scan", "చివరి పరీక్ష"),
             t("Open tasks", "పనులు"), t("Water needs", "నీటి అవసరం")].map(prompt =>
             <button type="button" className="secondary" key={prompt} disabled={a.busy}
               onClick={() => send(prompt)}>{prompt}</button>)}

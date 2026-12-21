@@ -1,4 +1,4 @@
-const shell = "vignan-shell-7";
+const shell = "vignan-shell-9";
 self.addEventListener("install", (event) =>
   event.waitUntil(
     (async () => {
@@ -24,7 +24,7 @@ self.addEventListener("activate", (event) =>
   event.waitUntil(
     (async () => {
       for (const key of await caches.keys())
-        if (key.startsWith("vignan-") && key !== shell)
+        if (/^vignan-shell-\d+$/.test(key) && key !== shell)
           await caches.delete(key);
       await self.clients.claim();
     })(),
@@ -42,10 +42,15 @@ self.addEventListener("fetch", (event) => {
   else if (
     url.pathname.startsWith("/_next/static/") ||
     url.pathname === "/river.svg"
-  )
+  ) {
+    const isLocal =
+      url.hostname === "localhost" || url.hostname === "127.0.0.1";
     event.respondWith(
-      caches.match(event.request).then((r) => r || fetch(event.request)),
+      isLocal
+        ? fetch(event.request).catch(() => caches.match(event.request))
+        : caches.match(event.request).then((r) => r || fetch(event.request)),
     );
+  }
 });
 self.addEventListener("push", (event) => {
   const data = event.data.json();

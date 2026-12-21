@@ -1,32 +1,29 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
-  CaretLeft,
-  CaretRight,
-  CaretDown,
-  Globe,
-  House,
-  SquaresFour,
-  UserCircle,
-  Waves,
   Translate,
   CloudSun,
-  Camera,
-  ShieldCheck,
-  Drop,
-  Pause,
-  Play,
-  Sparkle,
-  UsersThree,
-  Buildings,
   Plant,
+  ChartLineUp,
+  Newspaper,
+  House,
+  Camera,
+  ChatCircleDots,
+  Bell,
+  Storefront,
+  CalendarDots,
+  ArrowClockwise,
+  MapPin,
+  ShieldCheck,
 } from "@phosphor-icons/react";
 import { services } from "./services";
-import { LiveIntel } from "./intel";
+import { Outlook, useFeed } from "./outlook";
+import { Planner } from "./planner";
+import { CropLogo } from "./crop-logo";
 
 export function Brand() {
   return (
@@ -38,392 +35,389 @@ export function Brand() {
     </span>
   );
 }
-
-const banners = [
-  [
-    "/hero-intelligence.webp",
-    "Weather & flood",
-    "వాతావరణం, వరద",
-    "intelligence for all.",
-    "అందరి కోసం సమాచారం.",
-    "Real-time forecasts, GloFAS river discharge screening, cyclone paths, and crop tools in one unified platform for citizens, officers, and growers.",
-    "పౌరులు, అధికారులు, రైతుల కోసం ప్రత్యక్ష వాతావరణం, GloFAS నదీ ప్రవాహ అంచనాలు, తుఫాను పటాలు, పంట సాధనాలు ఒకే చోట.",
-    "#intelligence",
-    "Check live risk",
-    "ప్రత్యక్ష పరిస్థితి",
-  ],
-  [
-    "/hero-flood.webp",
-    "Track rivers & rain",
-    "నదులు, వర్షాలను",
-    "before water rises.",
-    "ముందుగానే గుర్తించండి.",
-    "Monitor 7-day rainfall anomalies, past 3-day accumulation, and river discharge rankings across Andhra Pradesh regions.",
-    "ఆంధ్రప్రదేశ్ అంతటా 7 రోజుల వర్ష సూచనలు, గత 3 రోజుల వర్షం, నదీ ప్రవాహ స్థాయులను గమనించండి.",
-    "/flood-risk",
-    "Open flood system",
-    "వరద అంచనా",
-  ],
-  [
-    "/hero-community.webp",
-    "Climate-smart tools",
-    "వాతావరణ ఆధారిత",
-    "from city to farm.",
-    "నగరం నుంచి పొలం వరకు.",
-    "Built for families, disaster response teams, analysts, and farmers — with AI leaf checks, irrigation estimates, and market tracking.",
-    "కుటుంబాలు, విపత్తు నిర్వహణ బృందాలు, విశ్లేషకులు, రైతుల కోసం AI పంట పరీక్ష, నీటి అంచనా, మార్కెట్ ధరలు.",
-    "#services",
-    "Explore platform",
-    "సేవలు చూడండి",
-  ],
-] as const;
-
+type Price = {
+  commodity: string;
+  market: string;
+  variety: string;
+  day: string;
+  modal: number;
+  te?: string;
+};
+function Prices({ te }: { te: boolean }) {
+  const t = (a: string, b: string) => (te ? b : a);
+  const { data, loading, refresh } = useFeed<Price[]>("prices");
+  const [all, show] = useState(false);
+  return (
+    <section id="markets">
+      <div className="panel-title">
+        <ChartLineUp size={26} weight="bold" />
+        <h2>{t("Market prices", "మార్కెట్ ధరలు")}</h2>
+        <button
+          className="reload"
+          disabled={loading}
+          aria-label={t("Refresh prices", "ధరలు తాజాపరచండి")}
+          onClick={refresh}
+        >
+          <ArrowClockwise size={19} />
+        </button>
+      </div>
+      <p>
+        {t(
+          "Andhra Pradesh mandis · ₹ per quintal",
+          "ఆంధ్రప్రదేశ్ మార్కెట్లు · క్వింటాలుకు ₹",
+        )}
+      </p>
+      {loading ? (
+        <div role="status" className="skeleton">
+          {t("Checking prices…", "ధరలు చూస్తున్నాం…")}
+        </div>
+      ) : data?.length ? (
+        <>
+          <table>
+            <thead>
+              <tr>
+                <th>{t("Crop", "పంట")}</th>
+                <th>{t("Mandi", "మార్కెట్")}</th>
+                <th>{t("Modal price", "మోడల్ ధర")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.slice(0, all ? data.length : 4).map((row) => (
+                <tr key={row.commodity}>
+                  <td>
+                    <span className="crop-cell">
+                      <CropLogo name={row.commodity} size={36} />
+                      <span>
+                        {(te && row.te) || row.commodity}
+                        <small>{row.variety}</small>
+                      </span>
+                    </span>
+                  </td>
+                  <td>
+                    {row.market}
+                    <small>{row.day}</small>
+                  </td>
+                  <td>₹{Number(row.modal).toLocaleString("en-IN")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <small>
+            {t(
+              "Agmarknet · One recent report per crop from the last seven days.",
+              "అగ్‌మార్క్‌నెట్ · గత ఏడు రోజుల్లో ఒక్కో పంటకు ఒక తాజా ధర.",
+            )}
+          </small>
+          {data.length > 4 && (
+            <button className="plain" onClick={() => show(!all)}>
+              {all
+                ? t("Show fewer", "తక్కువ చూపించు")
+                : t("View all prices", "అన్ని ధరలు")}
+            </button>
+          )}
+        </>
+      ) : (
+        <div className="market-empty">
+          <Storefront size={44} weight="duotone" />
+          <div>
+            <strong>
+              {t("No recent quotes available", "తాజా ధరలు అందుబాటులో లేవు")}
+            </strong>
+            <p>
+              {t(
+                "Check the official markets for the latest reported prices.",
+                "తాజా ధరల కోసం అధికారిక మార్కెట్లలో చూడండి.",
+              )}
+            </p>
+          </div>
+        </div>
+      )}
+      <div className="market-sources">
+        <a href="https://www.enam.gov.in/web/dashboard/live_price">
+          e-NAM <ArrowUpRight />
+        </a>
+        <a href="https://agmarknet.gov.in/">
+          Agmarknet <ArrowUpRight />
+        </a>
+      </div>
+    </section>
+  );
+}
+function News({ te }: { te: boolean }) {
+  const t = (a: string, b: string) => (te ? b : a);
+  const { data, loading } = useFeed<
+    { link: string; title: string; published: number }[]
+  >("news?lang=" + (te ? "te" : "en"));
+  return (
+    <section id="news">
+      <div className="panel-title">
+        <Newspaper weight="duotone" size={26} />
+        <h2>{t("Agriculture news", "వ్యవసాయ వార్తలు")}</h2>
+      </div>
+      {loading ? (
+        <p role="status">{t("Checking headlines…", "వార్తలు చూస్తున్నాం…")}</p>
+      ) : data?.length ? (
+        data.map((article) => (
+          <a
+            className="story-link"
+            key={article.link}
+            href={article.link}
+            rel="noreferrer"
+          >
+            <span>
+              <small>
+                {new Date(article.published).toLocaleDateString(
+                  te ? "te-IN" : "en-IN",
+                  {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                    timeZone: "Asia/Kolkata",
+                  },
+                )}
+              </small>
+              {article.title}
+            </span>
+            <ArrowUpRight size={18} />
+          </a>
+        ))
+      ) : (
+        <p>
+          {t(
+            "No headlines available from the past week.",
+            "గత వారపు వార్తలు అందుబాటులో లేవు.",
+          )}
+        </p>
+      )}
+      <a
+        className="story-link"
+        href={
+          "https://news.google.com/search?q=Andhra%20Pradesh%20agriculture&gl=IN&hl=" +
+          (te ? "te" : "en") +
+          "-IN"
+        }
+      >
+        Google News <ArrowUpRight />
+      </a>
+    </section>
+  );
+}
+const district: Record<string, string> = {
+  vijayawada: "Krishna",
+  amaravati: "Guntur",
+  guntur: "Guntur",
+  visakhapatnam: "Visakhapatnam",
+  tirupati: "Chittoor",
+  kurnool: "Kurnool",
+  nellore: "SPSR Nellore",
+  rajahmundry: "East Godavari",
+};
 export function Landing({
   te,
   changeLanguage,
   dashboard,
 }: {
   te: boolean;
-  changeLanguage: (telugu: boolean) => void;
+  changeLanguage: (value: boolean) => void;
   dashboard?: string;
 }) {
   const t = (a: string, b: string) => (te ? b : a);
-  const [index, select] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [expanded, expand] = useState(false);
-  const [active, activate] = useState("home");
-  const start = useRef<number | null>(null);
-  const [photo, a, at, b, bt, description, dt, href, label, lt] = banners[index];
-  const move = (step: number) =>
-    select((i) => (i + step + banners.length) % banners.length);
-  const account = dashboard || "/sign-in";
+  const [city, choose] = useState("vijayawada");
+  const [active, setActive] = useState("overview");
+  const [forecast, expand] = useState(false);
   const tabs = [
-    ["home", t("Home", "హోమ్")],
-    ["intelligence", t("Live Intel", "ప్రత్యక్ష డేటా")],
-    ["services", t("Platform", "సేవలు")],
-    ["why", t("Who it serves", "ఎవరి కోసం")],
-    ["about", t("About", "మా గురించి")],
-  ];
-
+    ["overview", House, t("Overview", "ముఖ్యాంశాలు")],
+    ["weather", CloudSun, t("Weather", "వాతావరణం")],
+    ["markets", ChartLineUp, t("Markets", "మార్కెట్లు")],
+    ["planner", Plant, t("Crop planner", "పంట ప్రణాళిక")],
+    ["news", Newspaper, t("News", "వార్తలు")],
+  ] as const;
   useEffect(() => {
-    const parts = ["home", "intelligence", "services", "why", "about"].map((id) =>
-      document.getElementById(id),
-    );
-    function update() {
-      const end =
-        window.scrollY + innerHeight >=
-        document.documentElement.scrollHeight - 4;
-      activate(
-        end
-          ? "about"
-          : parts.filter((p) => p && p.getBoundingClientRect().top < 170).pop()
-              ?.id || "home",
-      );
-    }
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
+    const update = () => {
+      const id = location.hash.slice(1) || "overview";
+      setActive(id);
+      if (id === "weather") expand(true);
+    };
+    window.addEventListener("hashchange", update);
+    const first = setTimeout(update, 0);
+    return () => {
+      clearTimeout(first);
+      window.removeEventListener("hashchange", update);
+    };
   }, []);
-
-  useEffect(() => {
-    if (
-      paused ||
-      typeof window === "undefined" ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-    const timer = setInterval(() => {
-      select((i) => (i + 1) % banners.length);
-    }, 6500);
-    return () => clearInterval(timer);
-  }, [paused]);
-
-  const highlights = [
-    [Waves, t("Inbuilt flood screening", "అంతర్నిర్మిత వరద అంచనా"), t("Open-Meteo + GloFAS discharge", "Open-Meteo + GloFAS ప్రవాహం")],
-    [CloudSun, t("Live weather telemetry", "ప్రత్యక్ష వాతావరణం"), t("7-day rain, wind & anomaly", "7 రోజుల వర్షం, గాలి, సగటు")],
-    [Translate, t("English & Telugu", "ఇంగ్లీష్ & తెలుగు"), t("Bilingual for every citizen", "ప్రతి పౌరుడికి రెండు భాషలు")],
-    [Camera, t("6 Crop Doctor models", "6 Crop Doctor మోడళ్లు"), t("Plus 16 FAO 56 water crops", "మరియు 16 FAO 56 పంటలు")],
-  ] as const;
-
-  const audiences = [
-    [
-      UsersThree,
-      t("Citizens & families", "పౌరులు, కుటుంబాలు"),
-      t(
-        "Check local rainfall, humidity, wind, cyclone paths, and flood screening before travelling or planning your day.",
-        "ప్రయాణం లేదా దైనందిన ప్రణాళికకు ముందు స్థానిక వర్షపాతం, గాలి, తుఫాను మార్గాలు, వరద అంచనా చూడండి.",
-      ),
-    ],
-    [
-      Buildings,
-      t("Disaster & agri officers", "విపత్తు, వ్యవసాయ అధికారులు"),
-      t(
-        "Review district-level advisories, river discharge rankings, satellite acquisitions, and farmer-submitted crop photos.",
-        "జిల్లా సూచనలు, నదీ ప్రవాహ స్థాయులు, ఉపగ్రహ సమాచారం, రైతులు పంపిన పంట ఫోటోలను సమీక్షించండి.",
-      ),
-    ],
-    [
-      Plant,
-      t("Farmers & growers", "రైతులు, సాగుదారులు"),
-      t(
-        "Pin your field for irrigation balance (FAO 56), AI leaf disease checks, market prices, calendar, and farm ledger.",
-        "సాగునీటి అంచనా (FAO 56), AI ఆకు పరీక్ష, మార్కెట్ ధరలు, క్యాలెండర్, పొలం ఖాతా కోసం మీ పొలాన్ని జోడించండి.",
-      ),
-    ],
-  ] as const;
-
-  return (
-    <main className="welcome" id="home">
-      <header className="site-head">
-        <div className="wrap">
-          <a href="#home">
-            <Brand />
-          </a>
-          <nav aria-label={t("Website", "వెబ్‌సైట్")}>
-            {tabs.map(([id, text]) => (
-              <a
-                key={id}
-                href={"#" + id}
-                aria-current={active === id ? "location" : undefined}
-              >
-                {text}
-              </a>
-            ))}
-          </nav>
-          <div className="head-actions">
-            <button
-              className="language-switch"
-              onClick={() => changeLanguage(!te)}
-              aria-label={t("Switch to తెలుగు", "Switch to English")}
-            >
-              <Globe size={18} aria-hidden="true" />
-              {t("తెలుగు", "English")}
-            </button>
-            <Link prefetch={false} className="cta login" href={account}>
-              <UserCircle size={20} aria-hidden="true" />
-              {dashboard ? t("Dashboard", "నా ఖాతా") : t("Sign in", "ప్రవేశం")}
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      <div
-        className="panorama"
-        role="region"
-        aria-roledescription="carousel"
-        aria-label={t("Featured intelligence", "ప్రత్యేక సమాచారం")}
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onFocus={() => setPaused(true)}
-        onBlur={() => setPaused(false)}
-        onTouchStart={(e) => {
-          start.current = e.touches[0].clientX;
-        }}
-        onTouchEnd={(e) => {
-          const dx =
-            e.changedTouches[0].clientX -
-            (start.current ?? e.changedTouches[0].clientX);
-          if (Math.abs(dx) > 50) move(dx < 0 ? 1 : -1);
-          start.current = null;
+  const navigate = (mobile: boolean) =>
+    tabs.map(([id, Glyph, text]) => (
+      <a
+        key={id}
+        href={"#" + id}
+        aria-current={active === id ? "location" : undefined}
+        onClick={() => {
+          setActive(id);
+          if (id === "weather" || id === "overview") expand(id === "weather");
         }}
       >
-        <Image
-          className="scene"
-          key={photo}
-          src={photo}
-          fill
-          alt=""
-          unoptimized
-          fetchPriority="high"
-        />
-        <div className="wrap">
-          <div className="pitch" key={index} aria-live="polite" aria-atomic="true">
-            <div className="kicker">
-              <ShieldCheck size={16} weight="fill" aria-hidden="true" />
-              {t("Weather · Flood · Climate AI", "వాతావరణం · వరద · వ్యవసాయ AI")}
-            </div>
-            <h1>
-              {t(a, at)}
-              <span>{t(b, bt)}</span>
-            </h1>
-            <p>{t(description, dt)}</p>
-            <Link prefetch={false} className="cta" href={href}>
-              {t(label, lt)} <ArrowRight weight="bold" size={20} aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="slider-controls">
-            <button
-              aria-label={t("Previous banner", "మునుపటి బ్యానర్")}
-              onClick={() => move(-1)}
-            >
-              <CaretLeft weight="bold" aria-hidden="true" />
-            </button>
-            {banners.map(([src], i) => (
-              <button
-                className="indicator"
-                key={src}
-                aria-label={t("Banner ", "బ్యానర్ ") + (i + 1)}
-                aria-pressed={index === i}
-                onClick={() => select(i)}
-              />
-            ))}
-            <button
-              aria-label={t("Next banner", "తదుపరి బ్యానర్")}
-              onClick={() => move(1)}
-            >
-              <CaretRight weight="bold" aria-hidden="true" />
-            </button>
-            <button
-              aria-label={paused ? t("Play banners", "బ్యానర్లు కొనసాగించు") : t("Pause banners", "బ్యానర్లు ఆపు")}
-              aria-pressed={paused}
-              onClick={() => setPaused((p) => !p)}
-            >
-              {paused ? <Play size={14} weight="fill" aria-hidden="true" /> : <Pause size={14} weight="fill" aria-hidden="true" />}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div className="wrap highlights">
-        <div className="highlights-grid">
-          {highlights.map(([Icon, title, sub]) => (
-            <div className="highlight-item" key={title}>
-              <span className="highlight-icon" aria-hidden="true">
-                <Icon size={22} weight="duotone" />
-              </span>
-              <div>
-                <strong>{title}</strong>
-                <span>{sub}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <LiveIntel te={te} />
-
-      <div className="wrap catalog" id="services">
-        <div className="section-heading">
-          <h2>{t("Platform services", "వేదిక సేవలు")}</h2>
+        {mobile && (
+          <Glyph size={23} weight={active === id ? "fill" : "regular"} />
+        )}
+        {mobile && id === "overview"
+          ? t("Home", "హోమ్")
+          : mobile && id === "planner"
+            ? t("Crops", "పంటలు")
+            : text}
+      </a>
+    ));
+  return (
+    <main className="portal" id="overview">
+      <header className="site-head">
+        <div className="portal-wrap">
+          <a href="#overview" aria-label="Vignan AI">
+            <Brand />
+          </a>
+          <nav>{navigate(false)}</nav>
           <button
-            aria-expanded={expanded}
-            aria-controls="tools"
-            onClick={() => expand(!expanded)}
+            className="language-switch"
+            onClick={() => changeLanguage(!te)}
           >
-            {expanded
-              ? t("Show less", "తక్కువ చూపించు")
-              : t("View all", "అన్నీ చూడండి")}{" "}
-            <CaretDown weight="bold" size={16} aria-hidden="true" />
+            <Translate size={21} />
+            {te ? "English" : "తెలుగు"}
           </button>
+          <Link
+            prefetch={false}
+            className="login"
+            href={dashboard || "/sign-in"}
+          >
+            {dashboard ? t("Dashboard", "డ్యాష్‌బోర్డ్") : t("Sign in", "ప్రవేశం")}{" "}
+            <ArrowRight size={18} />
+          </Link>
         </div>
-        <div id="tools" className={expanded ? "service-list expanded" : "service-list"}>
-          {services.map(([url, Icon, en, telugu, detail, detailTe]) => (
-            <Link prefetch={false} key={url} href={url}>
-              <span className="pictogram" aria-hidden="true">
-                <Icon size={32} weight="duotone" />
-              </span>
-              <ArrowUpRight className="open-tool" size={20} aria-hidden="true" />
-              <strong>{t(en, telugu)}</strong>
-              <p>{t(detail, detailTe)}</p>
+      </header>
+      <Outlook
+        te={te}
+        city={city}
+        choose={choose}
+        forecast={forecast}
+        expand={expand}
+      />
+      <div className="portal-wrap">
+        <div className="fast-actions">
+          {(
+            [
+              ["/doctor", Camera, t("Crop Doctor", "పంట వైద్యుడు")],
+              ["/assistant", ChatCircleDots, t("Ask Vignan AI", "AIని అడగండి")],
+              ["/calendar", CalendarDots, t("Calendar", "క్యాలెండర్")],
+              ["/alerts", Bell, t("Alerts", "సూచనలు")],
+            ] as const
+          ).map(([path, Glyph, title]) => (
+            <Link key={path} prefetch={false} href={path}>
+              <Glyph size={24} weight="duotone" />
+              {title}
             </Link>
           ))}
         </div>
-      </div>
-
-      <div className="reasons" id="why">
-        <div className="wrap">
-          <h2>{t("Built for everyone, not just farms", "అందరి కోసం రూపొందించాం")}</h2>
-          <div className="benefits">
-            {audiences.map(([Icon, title, body]) => (
-              <div key={title}>
-                <span className="benefit-icon" aria-hidden="true">
-                  <Icon size={26} weight="duotone" />
+        <div className="portal-grid">
+          <Prices te={te} />
+          <Planner te={te} key={city} initial={district[city]} />
+        </div>
+        <div className="doctor-feature">
+          <div>
+            <Camera size={32} weight="duotone" />
+            <h2>{t("What’s happening to my crop?", "నా పంటకు ఏమైంది?")}</h2>
+            <p>
+              {t(
+                "Check a leaf photo for possible disease signs or ask a question in English or Telugu.",
+                "ఆకుల ఫోటోలో వ్యాధి లక్షణాలను పరిశీలించండి లేదా తెలుగులో ప్రశ్న అడగండి.",
+              )}
+            </p>
+            <div>
+              <Link prefetch={false} className="cyan" href="/doctor">
+                {t("Open Crop Doctor", "పంట వైద్యుడు")} <ArrowRight size={18} />
+              </Link>
+              <Link prefetch={false} href="/assistant">
+                <ChatCircleDots size={18} />
+                {t("Ask Vignan AI", "AIని అడగండి")}
+              </Link>
+            </div>
+          </div>
+        </div>
+        <div className="portal-grid">
+          <News te={te} />
+          <section>
+            <div className="panel-title">
+              <ShieldCheck weight="duotone" size={26} />
+              <h2>{t("Official bulletins", "అధికారిక ప్రకటనలు")}</h2>
+            </div>
+            {[
+              [
+                "https://mausam.imd.gov.in/amaravati/",
+                t("IMD Amaravati", "IMD అమరావతి"),
+                t(
+                  "Weather warnings for Andhra Pradesh",
+                  "ఆంధ్రప్రదేశ్ వాతావరణ హెచ్చరికలు",
+                ),
+              ],
+              [
+                "https://mausam.imd.gov.in/responsive/agromet_adv_ser_block_current_en.php",
+                t("IMD Agromet", "IMD వ్యవసాయ వాతావరణం"),
+                t("Local crop and weather advisories", "స్థానిక పంట, వాతావరణ సలహాలు"),
+              ],
+              [
+                "https://pmkisan.gov.in/",
+                "PM-KISAN",
+                t("Farmer support and payment status", "రైతు సాయం, చెల్లింపుల స్థితి"),
+              ],
+            ].map(([url, org, title]) => (
+              <a key={url} href={url} className="story-link">
+                <span>
+                  <small>{org}</small>
+                  {title}
                 </span>
-                <div>
-                  <h3>{title}</h3>
-                  <p>{body}</p>
-                </div>
-              </div>
+                <ArrowUpRight size={18} />
+              </a>
+            ))}
+          </section>
+        </div>
+      </div>
+      <footer>
+        <div className="portal-wrap">
+          <div>
+            <Brand />
+            <p>
+              <MapPin size={18} />
+              {t("Andhra Pradesh, India", "ఆంధ్రప్రదేశ్, భారతదేశం")}
+            </p>
+          </div>
+          <div className="footer-links">
+            {services.map(([path, , en, tel]) => (
+              <Link prefetch={false} key={path} href={path}>
+                {t(en, tel)}
+              </Link>
             ))}
           </div>
-        </div>
-      </div>
-
-      <div className="wrap story" id="about">
-        <div>
-          <Image
-            fill
-            unoptimized
-            loading="eager"
-            src="/intel-command.webp"
-            alt={t(
-              "Weather and flood analysts reviewing river valley hydrology",
-              "నదీ లోయ నీటి ప్రవాహాన్ని పరిశీలిస్తున్న వాతావరణ విశ్లేషకులు",
-            )}
-          />
-          <span className="story-badge">
-            <Sparkle size={18} weight="fill" aria-hidden="true" />
-            {t("Verified sources · Clear timestamps", "ధృవీకరించిన మూలాలు · స్పష్టమైన సమయాలు")}
-          </span>
-        </div>
-        <div>
-          <div className="kicker">
-            <Drop size={16} weight="fill" aria-hidden="true" />
-            {t("About Vignan AI", "Vignan AI గురించి")}
+          <div id="credits">
+            <a href="https://www.geonames.org/">GeoNames</a>
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+            <span>
+              {t("Map adapted from", "పటం ఆధారం")}{" "}
+              <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen</a>{" "}
+              ·{" "}
+              <a href="https://www.geoboundaries.org/">
+                geoBoundaries / DataMeet
+              </a>{" "}
+              ·{" "}
+              <a href="https://creativecommons.org/licenses/by/2.5/in/">
+                CC BY 2.5 IN
+              </a>
+            </span>
+            <Link prefetch={false} href="/terms">
+              {t("Terms", "నిబంధనలు")}
+            </Link>
+            <Link prefetch={false} href="/privacy">
+              {t("Privacy", "గోప్యత")}
+            </Link>
           </div>
-          <h2>{t("One platform for weather, water & crop resilience", "వాతావరణం, నీరు, పంట భద్రతకు ఒకే వేదిక")}</h2>
-          <p>
-            {t(
-              "Vignan AI unites live meteorological feeds, GloFAS river discharge screening, cyclone tracking, and farm advisory tools in English and Telugu. Official warnings are always labelled separately from experimental estimates.",
-              "Vignan AI ప్రత్యక్ష వాతావరణ డేటా, GloFAS నదీ ప్రవాహ అంచనా, తుఫాను ట్రాకింగ్, వ్యవసాయ సూచనలను ఇంగ్లీష్, తెలుగులో అందిస్తుంది. అధికారిక హెచ్చరికలకు ప్రయోగాత్మక అంచనాల నుంచి ప్రత్యేక గుర్తింపు ఉంటుంది.",
-            )}
-          </p>
-          <Link prefetch={false} className="cta" href={dashboard || "/sign-up"}>
-            {dashboard
-              ? t("My dashboard", "నా ఖాతా")
-              : t("Create free account", "ఉచిత ఖాతా సృష్టించండి")}
-            <ArrowRight size={20} aria-hidden="true" />
-          </Link>
         </div>
-      </div>
-
-      <footer className="wrap">
-        <a href="#home">
-          <Brand />
-        </a>
-        <Link prefetch={false} href="/privacy">
-          {t("Privacy", "గోప్యత")}
-        </Link>
-        <Link prefetch={false} href="/terms">
-          {t("Terms", "నిబంధనలు")}
-        </Link>
       </footer>
-
-      <nav className="app-tabs" aria-label={t("App navigation", "యాప్ మెనూ")}>
-        {(
-          [
-            ["#home", House, t("Home", "హోమ్")],
-            ["#intelligence", Waves, t("Floods", "వరదలు")],
-            ["/weather", CloudSun, t("Weather", "వాతావరణం")],
-            ["/doctor", Camera, t("Doctor", "డాక్టర్")],
-            [account, UserCircle, t("Profile", "ఖాతా")],
-          ] as const
-        ).map(([url, Icon, name]) => (
-          <Link
-            key={url}
-            prefetch={false}
-            href={url}
-            aria-current={url === "#" + active ? "location" : undefined}
-          >
-            <Icon
-              weight={url === "#" + active ? "fill" : "regular"}
-              size={22}
-              aria-hidden="true"
-            />
-            {name}
-          </Link>
-        ))}
-      </nav>
+      <nav className="app-tabs">{navigate(true)}</nav>
     </main>
   );
 }

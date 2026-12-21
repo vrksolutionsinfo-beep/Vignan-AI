@@ -1,0 +1,61 @@
+{
+  "Apple": {
+    "tested": 154,
+    "qualityRejected": 0,
+    "uncertain": 10,
+    "accepted": 144,
+    "correct": 144,
+    "errors": {}
+  },
+  "Cherry": {
+    "tested": 107,
+    "qualityRejected": 0,
+    "uncertain": 5,
+    "accepted": 102,
+    "correct": 102,
+    "errors": {}
+  },
+  "Grape": {
+    "tested": 192,
+    "qualityRejected": 0,
+    "uncertain": 16,
+    "accepted": 176,
+    "correct": 173,
+    "errors": {
+      "black_rot -> esca_(black_measles)": 1,
+      "esca_(black_measles) -> black_rot": 2
+    }
+  },
+  "Peach": {
+    "tested": 125,
+    "qualityRejected": 0,
+    "uncertain": 4,
+    "accepted": 121,
+    "correct": 121,
+    "errors": {}
+  },
+  "Bell pepper": {
+    "tested": 117,
+    "qualityRejected": 0,
+    "uncertain": 7,
+    "accepted": 110,
+    "correct": 110,
+    "errors": {}
+  },
+  "Potato": {
+    "tested": 104,
+    "qualityRejected": 0,
+    "uncertain": 13,
+    "accepted": 91,
+    "correct": 91,
+    "errors": {}
+  },
+  "Strawberry": {
+    "tested": 79,
+    "qualityRejected": 0,
+    "uncertain": 1,
+    "accepted": 78,
+    "correct": 78,
+    "errors": {}
+  }
+}

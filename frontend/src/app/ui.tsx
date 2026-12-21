@@ -6,6 +6,8 @@ import Link from "next/link";
 import {
   createContext,
   useContext,
+  useCallback,
+  useRef,
   ReactNode,
   useSyncExternalStore,
   Children,
@@ -23,13 +25,14 @@ import {
   Camera,
   Storefront,
   DotsThree,
+  CaretDown,
   X,
 } from "@phosphor-icons/react";
 import { User, api, clear, save, read, sync } from "./lib";
 export const Language = createContext(false);
 export const useText = () => {
   const te = useContext(Language);
-  return (en: string, telugu: string) => (te ? telugu : en);
+  return useCallback((en: string, telugu: string) => (te ? telugu : en), [te]);
 };
 export function Card({
   title,
@@ -218,43 +221,6 @@ export function useData<T>(path: string, cache?: string) {
     ) : null,
   };
 }
-export function Splash() {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    try {
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      if (sessionStorage.getItem("vignan_splash_seen")) return;
-      sessionStorage.setItem("vignan_splash_seen", "1");
-    } catch {
-      return;
-    }
-    queueMicrotask(() => setShow(true));
-    const timer = setTimeout(() => setShow(false), 1350);
-    return () => clearTimeout(timer);
-  }, []);
-  if (!show) return null;
-  return (
-    <div className="v-splash" aria-hidden="true">
-      <div className="v-splash-inner">
-        <div className="v-splash-mark">
-          <div className="v-splash-ring" />
-          <div className="v-splash-ring v-splash-ring-2" />
-          <div className="v-splash-halo" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon.svg" alt="" width={92} height={92} />
-        </div>
-        <div className="v-splash-title">
-          Vignan <b>AI</b>
-        </div>
-        <div className="v-splash-sub">Weather · Flood · Climate Intelligence</div>
-        <div className="v-splash-track">
-          <span />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export function Shell({
   path,
   title,
@@ -269,7 +235,11 @@ export function Shell({
   const router = useRouter();
   function changeLanguage(value: boolean) {
     set(value);
-    try { localStorage.setItem("lang", value ? "te" : "en"); } catch { /* Session only */ }
+    try {
+      localStorage.setItem("lang", value ? "te" : "en");
+    } catch {
+      /* Session only */
+    }
     document.documentElement.setAttribute("lang", value ? "te" : "en");
   }
   const [te, set] = useState(false),
@@ -278,7 +248,11 @@ export function Shell({
     [done, finish] = useState(false);
   useEffect(() => {
     let lang = false;
-    try { lang = localStorage.getItem("lang") === "te"; } catch { /* Storage disabled */ }
+    try {
+      lang = localStorage.getItem("lang") === "te";
+    } catch {
+      /* Storage disabled */
+    }
     queueMicrotask(() => set(lang));
     document.documentElement.lang = lang ? "te" : "en";
     if ("serviceWorker" in navigator)
@@ -286,21 +260,30 @@ export function Shell({
     const online = () => void sync().catch(() => {});
     window.addEventListener("online", online);
     if (!secure && path === "/offline" && navigator.onLine) online();
-    if (path === "/") void api<User>("me").then(setUser).catch(() => {});
+    if (path === "/")
+      void api<User>("me")
+        .then(setUser)
+        .catch(() => {});
     if (secure)
       api<User>("me")
         .then(async (u) => {
           try {
-          const old = await read<User>("me");
-          if (old && old.key !== u.key) await clear();
-          await save("me", u);
-          online();
-          } catch { /* Offline storage is optional. */ }
+            const old = await read<User>("me");
+            if (old && old.key !== u.key) await clear();
+            await save("me", u);
+            online();
+          } catch {
+            /* Offline storage is optional. */
+          }
           setUser(u);
         })
         .catch((e) => {
           if (!navigator.onLine) location.replace("/offline");
-          else if (e instanceof Error && e.message === "Sign in" && path !== "/home") {
+          else if (
+            e instanceof Error &&
+            e.message === "Sign in" &&
+            path !== "/home"
+          ) {
             const next = requestedService("?next=" + path);
             router.replace(next ? "/sign-in?next=" + next : "/sign-in");
           } else fail(message(e, lang));
@@ -310,6 +293,7 @@ export function Shell({
   }, [secure, path, router]);
   const officer = user && user.role !== "farmer";
   const nav = (secure && path !== "/onboarding") || path === "/offline";
+  const menu = useRef<HTMLDialogElement>(null);
   const [more, setMore] = useState(false),
     [bell, setBell] = useState(0);
   useEffect(() => {
@@ -324,7 +308,8 @@ export function Shell({
         if (on)
           setBell(
             n.unread +
-              a.filter((x) => !x.opened && Date.parse(x.until) > Date.now()).length,
+              a.filter((x) => !x.opened && Date.parse(x.until) > Date.now())
+                .length,
           );
       } catch {
         /* Offline or signed out */
@@ -355,12 +340,21 @@ export function Shell({
     ["/settings", "Profile", "వివరాలు", UserCircle],
   ] as const;
   const mobileFarmer = [farmer[0], farmer[1], farmer[2], farmer[3]] as const;
-  const mobileStaff = [staff[0], staff[1], staff[2], staff[3]] as const;
+  const canReview =
+    user?.role === "admin" || user?.role === "agriculture_officer";
+  const mobileStaff = [
+    staff[0],
+    staff[1],
+    staff[2],
+    canReview ? staff[3] : staff[4],
+  ] as const;
   const current = (url: string) =>
-    path === url || (url !== "/home" && path.startsWith(url + "/"));
+    path === url ||
+    (["/market", "/doctor"].includes(url) && path.startsWith(url + "/"));
   const links = (mobile: boolean) =>
-    (mobile ? (officer ? mobileStaff : mobileFarmer) : officer ? staff : farmer).map(
-      ([url, en, t, Icon]) => (
+    (mobile ? (officer ? mobileStaff : mobileFarmer) : officer ? staff : farmer)
+      .filter(([url]) => url !== "/officer/photos" || canReview)
+      .map(([url, en, t, Icon]) => (
         <Link
           prefetch={false}
           key={url}
@@ -370,8 +364,7 @@ export function Shell({
           {mobile && <Icon size={22} />}
           {te ? t : en}
         </Link>
-      ),
-    );
+      ));
   const sheet: [string, string, string][] = officer
     ? [
         ["/officer/outbreaks", "Outbreak map", "వ్యాధి పటం"],
@@ -398,34 +391,83 @@ export function Shell({
         ["/alerts", "Alerts", "సూచనలు"],
         ["/settings", "Profile and settings", "వివరాలు, అమరికలు"],
       ];
+  const extras = sheet.filter(
+    ([url]) => url !== "/expert/knowledge-base" || canReview,
+  );
   if (path === "/" || (path === "/home" && done && !user))
     return (
-      <>
-        <Splash />
-        <Landing te={te} changeLanguage={changeLanguage}
-          dashboard={user ? user.role === "admin" ? "/admin" : officer ? "/officer" : "/home" : undefined} />
-      </>
+      <Landing
+        te={te}
+        changeLanguage={changeLanguage}
+        dashboard={
+          user
+            ? user.role === "admin"
+              ? "/admin"
+              : officer
+                ? "/officer"
+                : "/home"
+            : undefined
+        }
+      />
     );
   return (
     <Language.Provider value={te}>
-      <Splash />
-      <main className={path === "/sign-in" || path === "/sign-up" ? "entry" : "workspace"} onClickCapture={(event) => {
-        if (navigator.onLine || !(event.target instanceof Element)) return;
-        const link = event.target.closest("a");
-        if (link && link.origin === location.origin && !link.download && link.pathname !== location.pathname) {
-          event.preventDefault();
-          event.stopPropagation();
-          // A full navigation lets the service worker serve its cached HTML without an RSC request.
-          location.assign(new URL("/offline", location.origin));
+      <main
+        data-page={path}
+        className={
+          path === "/sign-in" || path === "/sign-up" ? "entry" : "workspace"
         }
-      }}>
+        onClickCapture={(event) => {
+          if (navigator.onLine || !(event.target instanceof Element)) return;
+          const link = event.target.closest("a");
+          if (
+            link &&
+            link.origin === location.origin &&
+            !link.download &&
+            link.pathname !== location.pathname
+          ) {
+            event.preventDefault();
+            event.stopPropagation();
+            // A full navigation lets the service worker serve its cached HTML without an RSC request.
+            location.assign(new URL("/offline", location.origin));
+          }
+        }}
+      >
         <header>
-          <Link prefetch={false} className="brand" href={nav ? "/home" : "/"}>
+          <Link prefetch={false} className="brand" href="/">
             <Brand />
           </Link>
           {nav && (
             <nav className="links">
               {links(false)}
+              <details
+                className="desktop-more"
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") e.currentTarget.open = false;
+                }}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget))
+                    e.currentTarget.open = false;
+                }}
+              >
+                <summary>
+                  {te ? "మరిన్ని" : "More"} <CaretDown size={14} />
+                </summary>
+                <div>
+                  {extras
+                    .filter(
+                      ([url]) =>
+                        !(officer ? staff : farmer).some(
+                          ([primary]) => primary === url,
+                        ) && url !== "/admin",
+                    )
+                    .map(([url, en, tel]) => (
+                      <Link prefetch={false} key={url} href={url}>
+                        {te ? tel : en}
+                      </Link>
+                    ))}
+                </div>
+              </details>
               {user?.role === "admin" && (
                 <Link prefetch={false} href="/admin">
                   {te ? "నిర్వహణ" : "Admin"}
@@ -460,7 +502,40 @@ export function Shell({
             ))}
           </div>
         </header>
-        <h1>{title[te ? 1 : 0]}</h1>
+        <div className="page-heading">
+          {nav && user && (
+            <Link
+              prefetch={false}
+              href={
+                user.role === "admin"
+                  ? "/admin"
+                  : officer
+                    ? "/officer"
+                    : "/home"
+              }
+            >
+              {officer
+                ? te
+                  ? "సిబ్బంది"
+                  : "Staff workspace"
+                : te
+                  ? "నా పొలం"
+                  : "My farm"}
+            </Link>
+          )}
+          <h1>
+            {path === "/home"
+              ? te
+                ? "పొలం సమాచారం"
+                : "Farm overview"
+              : title[te ? 1 : 0]}
+          </h1>
+          {path === "/home" && user?.farm && (
+            <p className="farm-detail">
+              {user.farm.village} · {user.farm.district} · {user.farm.crop}
+            </p>
+          )}
+        </div>
         {secure && !done ? (
           <div className="skeleton" />
         ) : secure && !user ? (
@@ -481,7 +556,10 @@ export function Shell({
                 className="plain"
                 aria-haspopup="dialog"
                 aria-expanded={more}
-                onClick={() => setMore(true)}
+                onClick={() => {
+                  menu.current?.showModal();
+                  setMore(true);
+                }}
               >
                 <DotsThree size={22} weight="bold" />
                 {te ? "మరిన్ని" : "More"}
@@ -489,40 +567,38 @@ export function Shell({
             )}
           </nav>
         )}
-        {more && (
-          <div className="scrim" onClick={() => setMore(false)}>
-            <div
-              className="sheet"
-              role="dialog"
-              aria-modal="true"
-              aria-label={te ? "మరిన్ని" : "More"}
-              onClick={(e) => e.stopPropagation()}
-              onKeyDown={(e) => e.key === "Escape" && setMore(false)}
-            >
+        {nav && user && (
+          <dialog
+            ref={menu}
+            className="scrim"
+            onClose={() => setMore(false)}
+            onClick={() => menu.current?.close()}
+            aria-label={te ? "మరిన్ని" : "More"}
+          >
+            <div className="sheet" onClick={(e) => e.stopPropagation()}>
               <div className="sheethead">
                 <strong>{te ? "మరిన్ని" : "More"}</strong>
                 <button
                   className="plain"
-                  autoFocus
                   aria-label={te ? "మూసివేయండి" : "Close"}
-                  onClick={() => setMore(false)}
+                  onClick={() => menu.current?.close()}
                 >
                   <X size={20} />
                 </button>
               </div>
-              {sheet.map(([url, en, t]) => (
+              {extras.map(([url, en, t]) => (
                 <Link
                   prefetch={false}
                   key={url}
                   href={url}
                   className="sheetlink"
-                  onClick={() => setMore(false)}
+                  onClick={() => menu.current?.close()}
                 >
                   {te ? t : en}
                 </Link>
               ))}
             </div>
-          </div>
+          </dialog>
         )}
       </main>
     </Language.Provider>

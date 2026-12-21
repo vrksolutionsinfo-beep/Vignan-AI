@@ -1,5 +1,5 @@
 from core import env, stamp, current
-from fastapi import APIRouter, Depends, HTTPException, Response, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from functools import lru_cache
 from datetime import datetime, timezone, timedelta
 from time import time
@@ -38,8 +38,10 @@ def fetch(name, url, params=None, mode="json", headers=None, body=None):
             r.raise_for_status()
             if mode == "png" and not r.content.startswith(b"\x89PNG"):
                 raise ValueError
+            if mode == "img" and not r.content.startswith((b"\x89PNG", b"\xff\xd8\xff")):
+                raise ValueError
             result = (
-                r.json() if mode == "json" else r.content if mode == "png" else r.text
+                r.json() if mode == "json" else r.content if mode in ("png", "img") else r.text
             )
             mark(name)
             return result
@@ -47,29 +49,6 @@ def fetch(name, url, params=None, mode="json", headers=None, body=None):
             if attempt:
                 mark(name, "Unavailable")
                 raise HTTPException(503, "Data unavailable")
-
-
-@lru_cache(512)
-def tile(z, x, y, period):
-    return fetch(
-        "MapTiler",
-        f"https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png",
-        {"key": env("MAPTILER_API_KEY")},
-        "png",
-        {"Origin": env("MAPTILER_APP_ORIGIN") or "http://localhost:3000"},
-    )
-
-
-@router.get("/tiles/{z}/{x}/{y}")
-def tiles(z: int, x: int, y: int):
-    if (
-        not env("MAPTILER_API_KEY")
-        or not 0 <= z <= 19
-        or not 0 <= x < 2**z
-        or not 0 <= y < 2**z
-    ):
-        raise HTTPException(404)
-    return Response(tile(z, x, y, int(time() / 3600)), media_type="image/png")
 
 
 @lru_cache(256)
@@ -81,9 +60,9 @@ def meteo(lat, lon, period):
             "latitude": lat,
             "longitude": lon,
             "timezone": "Asia/Kolkata",
-            "current": "temperature_2m,relative_humidity_2m,wind_speed_10m",
-            "hourly": "temperature_2m,precipitation",
-            "daily": "precipitation_sum,et0_fao_evapotranspiration",
+            "current": "temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,weather_code,cloud_cover,wind_speed_10m",
+            "hourly": "temperature_2m,precipitation,precipitation_probability,weather_code",
+            "daily": "precipitation_sum,et0_fao_evapotranspiration,precipitation_probability_max,weather_code,temperature_2m_max,temperature_2m_min",
             "past_days": 30,
             "forecast_days": 7,
         },
@@ -169,20 +148,35 @@ def conditions(lat, lon, period):
         return result
     today = met["current"]["time"][:10]
     h = met["hourly"]
+    h_prob = h.get("precipitation_probability") or [None] * len(h["time"])
+    h_code = h.get("weather_code") or [None] * len(h["time"])
     hourly = [
-        dict(time=t, temp=c, rain=r)
-        for t, c, r in zip(
-            h["time"], h["temperature_2m"], h["precipitation"], strict=True
+        dict(time=t, temp=c, rain=r, prob=p, weather_code=wc)
+        for t, c, r, p, wc in zip(
+            h["time"],
+            h["temperature_2m"],
+            h["precipitation"],
+            h_prob,
+            h_code,
+            strict=True,
         )
         if t >= met["current"]["time"]
     ][:24]
     d = met["daily"]
+    d_prob = d.get("precipitation_probability_max") or [None] * len(d["time"])
+    d_code = d.get("weather_code") or [None] * len(d["time"])
+    d_tmax = d.get("temperature_2m_max") or [None] * len(d["time"])
+    d_tmin = d.get("temperature_2m_min") or [None] * len(d["time"])
     days = [
-        dict(date=t, rain=r, et=e)
-        for t, r, e in zip(
+        dict(date=t, rain=r, et=e, prob=p, weather_code=wc, temp_max=tmax, temp_min=tmin)
+        for t, r, e, p, wc, tmax, tmin in zip(
             d["time"],
             d["precipitation_sum"],
             d["et0_fao_evapotranspiration"],
+            d_prob,
+            d_code,
+            d_tmax,
+            d_tmin,
             strict=True,
         )
     ]
@@ -246,6 +240,111 @@ def summary(lat, lon):
 @router.get("/weather")
 def weather(lat: float = Query(ge=-90, le=90), lon: float = Query(ge=-180, le=180), user=Depends(current)):
     return summary(lat, lon)
+
+
+@lru_cache(16)
+def radar_meta(period):
+    try:
+        data = fetch("RainViewer", "https://api.rainviewer.com/public/weather-maps.json")
+        host = data.get("host")
+        past_frames = (data.get("radar") or {}).get("past") or []
+        nowcast_frames = (data.get("radar") or {}).get("nowcast") or []
+        raw_frames = (past_frames[-10:] + nowcast_frames[:3])
+        if not host or not raw_frames:
+            return None
+        frames = [
+            {
+                "time": f.get("time"),
+                "path": f.get("path"),
+                "tile_url": f"{host}{f.get('path')}/256/{{z}}/{{x}}/{{y}}/2/1_1.png",
+            }
+            for f in raw_frames
+            if f.get("path") and f.get("time")
+        ]
+        if not frames:
+            return None
+        latest = past_frames[-1] if past_frames else raw_frames[-1]
+        path = latest.get("path")
+        return {
+            "host": host,
+            "path": path,
+            "time": latest.get("time"),
+            "tile_url": f"{host}{path}/256/{{z}}/{{x}}/{{y}}/2/1_1.png",
+            "frames": frames,
+        }
+    except HTTPException:
+        return None
+
+
+_GRID_OFFSETS = [
+    (0.0, 0.0, "Here"),
+    (0.22, 0.0, "N"),
+    (0.22, 0.22, "NE"),
+    (0.0, 0.22, "E"),
+    (-0.22, 0.22, "SE"),
+    (-0.22, 0.0, "S"),
+    (-0.22, -0.22, "SW"),
+    (0.0, -0.22, "W"),
+    (0.22, -0.22, "NW"),
+]
+
+
+@lru_cache(128)
+def weather_grid(lat, lon, period):
+    pts = []
+    for dlat, dlon, label in _GRID_OFFSETS:
+        plat = round(max(-85.0, min(85.0, lat + dlat)), 3)
+        plon = round(((lon + dlon + 180.0) % 360.0) - 180.0, 3)
+        pts.append((plat, plon, label, dlat == 0.0 and dlon == 0.0))
+    rows = fetch(
+        "Open-Meteo",
+        "https://api.open-meteo.com/v1/forecast",
+        {
+            "latitude": ",".join(str(p[0]) for p in pts),
+            "longitude": ",".join(str(p[1]) for p in pts),
+            "timezone": "Asia/Kolkata",
+            "current": "temperature_2m,relative_humidity_2m,precipitation,rain,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,surface_pressure",
+        },
+    )
+    if isinstance(rows, dict):
+        rows = [rows]
+    points = []
+    for (plat, plon, label, is_center), item in zip(pts, rows):
+        cur = item.get("current") or {}
+        points.append(
+            {
+                "lat": item.get("latitude", plat),
+                "lon": item.get("longitude", plon),
+                "label": label,
+                "is_center": is_center,
+                "temp": cur.get("temperature_2m"),
+                "humidity": cur.get("relative_humidity_2m"),
+                "precipitation": cur.get("precipitation", 0),
+                "rain": cur.get("rain", 0),
+                "weather_code": cur.get("weather_code"),
+                "cloud_cover": cur.get("cloud_cover"),
+                "wind_speed": cur.get("wind_speed_10m"),
+                "wind_dir": cur.get("wind_direction_10m"),
+                "pressure": cur.get("surface_pressure"),
+            }
+        )
+    return {"updated": stamp(), "source": "Open-Meteo", "points": points}
+
+
+@router.get("/weather-map")
+def weather_map(
+    lat: float = Query(ge=-90, le=90),
+    lon: float = Query(ge=-180, le=180),
+    user=Depends(current),
+):
+    grid = weather_grid(round(lat, 2), round(lon, 2), int(time() / 900))
+    radar = radar_meta(int(time() / 300))
+    return {
+        "updated": grid["updated"],
+        "source": grid["source"],
+        "radar": radar,
+        "points": grid["points"],
+    }
 
 
 @lru_cache(4)

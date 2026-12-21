@@ -1,0 +1,1109 @@
+{
+  "pilots": {
+    "Rice": {
+      "aliases": [
+        "paddy",
+        "వరి పంట",
+        "వరి",
+        "rice",
+        "paddy rice"
+      ],
+      "cards": {
+        "bacterial_leaf_blight": {
+          "name_en": "Bacterial leaf blight",
+          "name_te": "బాక్టీరియా ఆకుమాడు తెగులు",
+          "symptoms_en": "Look for long pale streaks spreading from the tips or edges.",
+          "symptoms_te": "ఆకు చివరలు లేదా అంచుల నుంచి పొడవుగా వ్యాపించే లేత చారలు చూడండి.",
+          "cultural_en": [
+            "Avoid extra nitrogen. Check drainage channels for blockages. Compare new streaks with yesterday’s leaf photo."
+          ],
+          "cultural_te": [
+            "అధిక నత్రజని వేయవద్దు. మురుగు కాలువల్లో అడ్డంకులు చూడండి. కొత్త చారలను నిన్నటి ఆకు ఫోటోతో పోల్చండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "TNAU",
+          "url": "https://agritech.tnau.ac.in/pdf/ifpri%20merfs/Final%20English%20Manual.pdf#page=45"
+        },
+        "brown_spot": {
+          "name_en": "Brown spot",
+          "name_te": "గోధుమ రంగు మచ్చ తెగులు",
+          "symptoms_en": "Check several leaves for round or oval brown spots, sometimes with pale centres.",
+          "symptoms_te": "అనేక ఆకులపై గుండ్రని లేదా అండాకార గోధుమ మచ్చలు, లేత మధ్యభాగం ఉన్నాయో చూడండి.",
+          "cultural_en": [
+            "Check the root zone for water stress and inspect the irrigation supply. Review soil-test results before changing nutrients. Use disease-free seed next season."
+          ],
+          "cultural_te": [
+            "వేర్ల దగ్గర నీటి కొరత, నీటి సరఫరా పరిశీలించండి. ఎరువులు మార్చే ముందు నేల పరీక్ష చూడండి. వచ్చే సీజన్‌లో ఆరోగ్యకరమైన విత్తనం వాడండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "TNAU",
+          "url": "https://www.agritech.tnau.ac.in/expert_system/paddy/cpdisbrownspot.html"
+        },
+        "healthy": {
+          "name_en": "No clear disease pattern",
+          "name_te": "స్పష్టమైన తెగులు లక్షణం లేదు",
+          "symptoms_en": "This leaf resembles healthy examples. The model can miss disease.",
+          "symptoms_te": "ఈ ఆకు ఆరోగ్యకరమైన నమూనాలను పోలి ఉంది. తెగులును గుర్తించలేకపోయే అవకాశం ఉంది.",
+          "cultural_en": [
+            "Inspect new and older leaves across the field. If you see damage, photograph that area closely and check again. Avoid preventive spraying based on this scan."
+          ],
+          "cultural_te": [
+            "పొలంలో కొత్త, పాత ఆకులను చూడండి. నష్టం కనిపిస్తే దగ్గరగా ఫోటో తీసి మళ్లీ పరీక్షించండి. ఈ ఫలితం ఆధారంగా మందు పిచికారీ చేయవద్దు."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "",
+          "url": ""
+        },
+        "leaf_blast": {
+          "name_en": "Leaf blast",
+          "name_te": "అగ్గి తెగులు",
+          "symptoms_en": "Look for pointed lesions with ash-grey centres and darker borders.",
+          "symptoms_te": "బూడిద రంగు మధ్యభాగం, ముదురు అంచులు, సన్నని చివరలు ఉన్న మచ్చలు చూడండి.",
+          "cultural_en": [
+            "Avoid extra nitrogen. Mark affected plants and check neighbouring leaves for new patches tomorrow. Consider a locally resistant variety next season."
+          ],
+          "cultural_te": [
+            "అధిక నత్రజని వేయవద్దు. మొక్కలను గుర్తించి రేపు పక్క ఆకులపై కొత్త మచ్చలు చూడండి. వచ్చే సీజన్‌లో స్థానికంగా తెగులును తట్టుకునే రకాన్ని ఎంచుకోండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "TNAU",
+          "url": "https://www.agritech.tnau.ac.in/expert_system/paddy/nurserymgmt.html"
+        },
+        "leaf_scald": {
+          "name_en": "Leaf scald",
+          "name_te": "ఆకు మాడే తెగులు",
+          "symptoms_en": "Look for alternating light and dark bands starting at the tips of older leaves.",
+          "symptoms_te": "పాత ఆకుల చివరల నుంచి లేత, ముదురు పట్టీలు మారుతూ కనిపిస్తున్నాయో చూడండి.",
+          "cultural_en": [
+            "Avoid extra nitrogen. Monitor affected leaves during wet weather. Plan recommended spacing and resistant seed for the next planting."
+          ],
+          "cultural_te": [
+            "అధిక నత్రజని వేయవద్దు. తడి వాతావరణంలో ఆకులు గమనించండి. వచ్చే పంటకు తగిన దూరం, తెగులు తట్టుకునే విత్తనం ఎంచుకోండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "Rice Knowledge Bank Odisha",
+          "url": "https://rkb-odisha.in/wp-content/uploads/2024/09/leaf-scald-english.pdf"
+        },
+        "narrow_brown_spot": {
+          "name_en": "Narrow brown spot",
+          "name_te": "సన్నని గోధుమ మచ్చ తెగులు",
+          "symptoms_en": "Check for thin brown lines parallel to leaf veins, especially near heading.",
+          "symptoms_te": "ముఖ్యంగా కంకులు వచ్చే దశలో ఈనెల వెంట సన్నని గోధుమ గీతలు చూడండి.",
+          "cultural_en": [
+            "Compare with white streaks on other leaves. Check soil-test potassium and your nutrient plan before adding fertiliser."
+          ],
+          "cultural_te": [
+            "ఇతర ఆకుల తెల్ల చారలతో పోల్చండి. ఎరువు వేసే ముందు నేల పరీక్షలో పొటాషియం స్థాయి, పోషక ప్రణాళిక చూడండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "Rice Knowledge Bank Odisha",
+          "url": "https://rkb-odisha.in/wp-content/uploads/2024/09/narrow-brown-spot-english.pdf"
+        },
+        "leaf_smut": {
+          "name_en": "Leaf smut",
+          "name_te": "ఆకుపై నల్ల మచ్చలు",
+          "symptoms_en": "Check both sides of the leaf for small, slightly raised black spots that stay separate.",
+          "symptoms_te": "ఆకు రెండు వైపులా విడివిడిగా కొద్దిగా ఉబ్బిన నల్ల మచ్చలు చూడండి.",
+          "cultural_en": [
+            "Mark affected leaves and track spread. Leaf smut is often minor. Avoid spraying solely because a few spots are present."
+          ],
+          "cultural_te": [
+            "ఆకులను గుర్తించి వ్యాప్తి గమనించండి. సాధారణంగా నష్టం తక్కువ. కొన్ని మచ్చల వల్ల మాత్రమే మందు పిచికారీ చేయవద్దు."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "LSU AgCenter",
+          "url": "https://www.lsuagcenter.com/~/media/system/2/4/f/4/24f45ba528119f20218233f1be1b608f/pub3115leafsmutlowres.pdf"
+        }
+      },
+      "file": "rice-head.npz",
+      "temp": 0.14499999999999996,
+      "mix": null,
+      "power": 2,
+      "mirror": false,
+      "cols": 7
+    },
+    "Chilli": {
+      "aliases": [
+        "పచ్చిమిర్చి",
+        "మిరప",
+        "మిర్చి",
+        "green chilli",
+        "chilies",
+        "chili",
+        "chili pepper",
+        "chillies",
+        "chilli pepper",
+        "red chilli"
+      ],
+      "cards": {
+        "cercospora": {
+          "name_en": "Cercospora leaf spot",
+          "name_te": "సెర్కోస్పోరా ఆకుమచ్చ",
+          "symptoms_en": "Check for round spots with pale centres and dark rims.",
+          "symptoms_te": "లేత మధ్యభాగం, ముదురు అంచులు ఉన్న గుండ్రని మచ్చలు చూడండి.",
+          "cultural_en": [
+            "Keep foliage dry when watering. Avoid handling wet plants. Check nearby plants and remove infected debris after harvest."
+          ],
+          "cultural_te": [
+            "నీరు పెట్టేటప్పుడు ఆకులు తడవకుండా చూడండి. తడి మొక్కలను తాకవద్దు. పక్క మొక్కలు పరిశీలించి కోత తర్వాత సోకిన అవశేషాలు తొలగించండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "TNAU",
+          "url": "https://www.agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_chilli.html"
+        },
+        "healthy": {
+          "name_en": "No clear disease pattern",
+          "name_te": "స్పష్టమైన తెగులు లక్షణం లేదు",
+          "symptoms_en": "This leaf resembles healthy examples. The model can miss disease.",
+          "symptoms_te": "ఈ ఆకు ఆరోగ్యకరమైన నమూనాలను పోలి ఉంది. తెగులును గుర్తించలేకపోయే అవకాశం ఉంది.",
+          "cultural_en": [
+            "Inspect new and older leaves across the field. If you see damage, photograph that area closely and check again. Avoid preventive spraying based on this scan."
+          ],
+          "cultural_te": [
+            "పొలంలో కొత్త, పాత ఆకులను చూడండి. నష్టం కనిపిస్తే దగ్గరగా ఫోటో తీసి మళ్లీ పరీక్షించండి. ఈ ఫలితం ఆధారంగా మందు పిచికారీ చేయవద్దు."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "",
+          "url": ""
+        },
+        "mites_thrips": {
+          "name_en": "Mite or thrips damage",
+          "name_te": "నల్లి లేదా తామర పురుగు నష్టం",
+          "symptoms_en": "Look for curling, bronze patches or silver streaks on new leaves.",
+          "symptoms_te": "కొత్త ఆకులు ముడుచుకోవడం, రాగి రంగు మచ్చలు లేదా వెండి చారలు చూడండి.",
+          "cultural_en": [
+            "Inspect leaf undersides and buds with a lens. Tap shoots over white paper. Identify the pest before acting and preserve beneficial insects."
+          ],
+          "cultural_te": [
+            "భూతద్దంతో ఆకుల అడుగు, మొగ్గలు చూడండి. తెల్ల కాగితంపై చిగుర్లను తట్టండి. పురుగును గుర్తించి మేలు చేసే కీటకాలను కాపాడండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "TNAU",
+          "url": "https://www.agritech.tnau.ac.in/crop_protection/chilli/chilli_1.html"
+        },
+        "nutrient_stress": {
+          "name_en": "Possible nutrient stress",
+          "name_te": "పోషక ఒత్తిడి అవకాశం",
+          "symptoms_en": "Compare yellowing on older and newer leaves. Root or water stress can look similar.",
+          "symptoms_te": "పాత, కొత్త ఆకుల పసుపు రంగు పోల్చండి. వేర్ల సమస్య లేదా నీటి ఒత్తిడి కూడా ఇలాగే ఉండవచ్చు.",
+          "cultural_en": [
+            "Check moisture and root condition. Compare soil and leaf tests from affected and unaffected areas before changing fertiliser."
+          ],
+          "cultural_te": [
+            "తేమ, వేర్లు చూడండి. ఎరువులు మార్చే ముందు సమస్య ఉన్న, లేని ప్రాంతాల నేల, ఆకు పరీక్షలు పోల్చండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "Penn State Extension",
+          "url": "https://extension.psu.edu/sulfur-fertility-management-for-grain-and-forage-crops"
+        },
+        "powdery_mildew": {
+          "name_en": "Powdery mildew",
+          "name_te": "బూడిద తెగులు",
+          "symptoms_en": "Look for yellow patches above and powder beneath the leaf.",
+          "symptoms_te": "ఆకు పైన పసుపు మచ్చలు, కింద తెల్ల పొడి చూడండి.",
+          "cultural_en": [
+            "Check lower leaves on neighbouring plants. Improve airflow around dense foliage and monitor leaf drop."
+          ],
+          "cultural_te": [
+            "పక్క మొక్కల కింది ఆకులు చూడండి. దట్టమైన మొక్కల మధ్య గాలి ప్రసరణ పెంచి ఆకులు రాలడం గమనించండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "TNAU",
+          "url": "https://www.agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_chilli.html"
+        }
+      },
+      "file": "chilli-v2.npz",
+      "temp": 0.13999999999999996,
+      "mix": [
+        0.7,
+        0.2,
+        0.1
+      ],
+      "power": 2,
+      "mirror": false,
+      "cols": 6
+    },
+    "Cotton": {
+      "aliases": [
+        "ప్రత్తి",
+        "పత్తి"
+      ],
+      "cards": {
+        "alternaria": {
+          "name_en": "Alternaria leaf blight",
+          "name_te": "ఆల్టర్నేరియా ఆకుమాడు",
+          "symptoms_en": "Look for brown spots with rings that merge into dry patches.",
+          "symptoms_te": "వలయాలున్న గోధుమ మచ్చలు కలిసి ఎండిన భాగాలుగా మారుతున్నాయో చూడండి.",
+          "cultural_en": [
+            "Track new lesions and leaf loss. Manage infected crop residue after harvest. Rotate with a non-host crop next season."
+          ],
+          "cultural_te": [
+            "కొత్త మచ్చలు, ఆకులు రాలడం గమనించండి. కోత తర్వాత సోకిన అవశేషాలు తొలగించండి. వచ్చే సీజన్‌లో ఈ తెగులు సోకని పంటతో మార్పిడి చేయండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "TNAU",
+          "url": "https://www.agritech.tnau.ac.in/crop_protection/cotton_diseases/cotton_d6.html"
+        },
+        "bacterial_blight": {
+          "name_en": "Bacterial blight",
+          "name_te": "బాక్టీరియా ఆకుమాడు",
+          "symptoms_en": "Check for angular wet-looking lesions bounded by veins.",
+          "symptoms_te": "ఈనెల మధ్య కోణాలుగా తడిగా కనిపించే మచ్చలు చూడండి.",
+          "cultural_en": [
+            "Keep foliage dry when watering. Avoid handling wet plants. Check nearby plants and remove infected debris after harvest."
+          ],
+          "cultural_te": [
+            "నీరు పెట్టేటప్పుడు ఆకులు తడవకుండా చూడండి. తడి మొక్కలను తాకవద్దు. పక్క మొక్కలు పరిశీలించి కోత తర్వాత సోకిన అవశేషాలు తొలగించండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "TNAU",
+          "url": "https://www.agritech.tnau.ac.in/crop_protection/cotton_diseases/cotton_d9.html"
+        },
+        "fusarium_wilt": {
+          "name_en": "Fusarium-like wilt",
+          "name_te": "ఫ్యూజేరియం వంటి వడలు",
+          "symptoms_en": "Look for wilt and uneven yellowing. A leaf photo cannot separate the causes of wilt.",
+          "symptoms_te": "వాడటం, అసమానంగా పసుపు రంగు రావడం చూడండి. ఒక్క ఆకు ఫోటోతో వాడటానికి కారణం తేలదు.",
+          "cultural_en": [
+            "Check roots and stem tissue. Keep soil from affected patches off equipment. Confirm the cause with a plant diagnostic test before treating."
+          ],
+          "cultural_te": [
+            "వేర్లు, కాండం పరిశీలించండి. పనిముట్లపై సమస్య ఉన్న నేల మట్టి తొలగించండి. చికిత్సకు ముందు నమూనా పరీక్ష చేయించండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "UC IPM",
+          "url": "https://ipm.ucanr.edu/agriculture/cotton/fusarium-wilt/"
+        },
+        "healthy": {
+          "name_en": "No clear disease pattern",
+          "name_te": "స్పష్టమైన తెగులు లక్షణం లేదు",
+          "symptoms_en": "This leaf resembles healthy examples. The model can miss disease.",
+          "symptoms_te": "ఈ ఆకు ఆరోగ్యకరమైన నమూనాలను పోలి ఉంది. తెగులును గుర్తించలేకపోయే అవకాశం ఉంది.",
+          "cultural_en": [
+            "Inspect new and older leaves across the field. If you see damage, photograph that area closely and check again. Avoid preventive spraying based on this scan."
+          ],
+          "cultural_te": [
+            "పొలంలో కొత్త, పాత ఆకులను చూడండి. నష్టం కనిపిస్తే దగ్గరగా ఫోటో తీసి మళ్లీ పరీక్షించండి. ఈ ఫలితం ఆధారంగా మందు పిచికారీ చేయవద్దు."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "",
+          "url": ""
+        },
+        "verticillium_wilt": {
+          "name_en": "Verticillium-like wilt",
+          "name_te": "వెర్టిసిలియం వంటి వడలు",
+          "symptoms_en": "Look for wilt and uneven yellowing. A leaf photo cannot separate the causes of wilt.",
+          "symptoms_te": "వాడటం, అసమానంగా పసుపు రంగు రావడం చూడండి. ఒక్క ఆకు ఫోటోతో వాడటానికి కారణం తేలదు.",
+          "cultural_en": [
+            "Check roots and stem tissue. Keep soil from affected patches off equipment. Confirm the cause with a plant diagnostic test before treating."
+          ],
+          "cultural_te": [
+            "వేర్లు, కాండం పరిశీలించండి. పనిముట్లపై సమస్య ఉన్న నేల మట్టి తొలగించండి. చికిత్సకు ముందు నమూనా పరీక్ష చేయించండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "UC IPM",
+          "url": "https://ipm.ucanr.edu/agriculture/cotton/verticillium-wilt/"
+        }
+      },
+      "file": "cotton-head.npz",
+      "temp": 0.11499999999999999,
+      "mix": null,
+      "power": 2,
+      "mirror": false,
+      "cols": 5
+    },
+    "Groundnut": {
+      "aliases": [
+        "ground nut",
+        "peanuts",
+        "groundnuts",
+        "పల్లీ",
+        "వేరుశనగ",
+        "peanut",
+        "వేరుశెనగ"
+      ],
+      "cards": {
+        "early_leaf_spot": {
+          "name_en": "Early leaf spot",
+          "name_te": "తొలి ఆకుమచ్చ",
+          "symptoms_en": "Check for brown spots with yellow halos on upper leaf surfaces.",
+          "symptoms_te": "ఆకుపై పసుపు అంచులతో గోధుమ మచ్చలు చూడండి.",
+          "cultural_en": [
+            "Track new lesions and leaf loss. Manage infected crop residue after harvest. Rotate with a non-host crop next season."
+          ],
+          "cultural_te": [
+            "కొత్త మచ్చలు, ఆకులు రాలడం గమనించండి. కోత తర్వాత సోకిన అవశేషాలు తొలగించండి. వచ్చే సీజన్‌లో ఈ తెగులు సోకని పంటతో మార్పిడి చేయండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "UF/IFAS",
+          "url": "https://ask.ifas.ufl.edu/publication/AG497"
+        },
+        "healthy": {
+          "name_en": "No clear disease pattern",
+          "name_te": "స్పష్టమైన తెగులు లక్షణం లేదు",
+          "symptoms_en": "This photo resembles healthy examples. The model has missed early leaf spot and nutrient stress in groundnut.",
+          "symptoms_te": "ఈ ఫోటో ఆరోగ్యకరమైన ఆకులను పోలి ఉంది. పరీక్షల్లో వేరుశెనగ తొలి ఆకుమచ్చ, పోషక లోప లక్షణాలను ఈ మోడల్ కొన్నిసార్లు గుర్తించలేదు.",
+          "cultural_en": [
+            "Check both sides of several leaves for brown spots with yellow edges or yellowing. If present, take a close-up of the affected area. Avoid spraying based on this scan."
+          ],
+          "cultural_te": [
+            "కొన్ని ఆకుల రెండు వైపులా పసుపు అంచులున్న గోధుమ మచ్చలు లేదా పసుపు రంగు ఉందేమో చూడండి. ఉంటే ఆ భాగాన్ని దగ్గరగా ఫోటో తీయండి. ఈ ఫలితం ఆధారంగా మందు పిచికారీ చేయవద్దు."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "UF/IFAS",
+          "url": "https://ask.ifas.ufl.edu/publication/AG497"
+        },
+        "late_leaf_spot": {
+          "name_en": "Late leaf spot",
+          "name_te": "మలి ఆకుమచ్చ",
+          "symptoms_en": "Look for dark circular spots, particularly on leaf undersides.",
+          "symptoms_te": "ముఖ్యంగా ఆకుల కింద నల్లని గుండ్రని మచ్చలు చూడండి.",
+          "cultural_en": [
+            "Track new lesions and leaf loss. Manage infected crop residue after harvest. Rotate with a non-host crop next season."
+          ],
+          "cultural_te": [
+            "కొత్త మచ్చలు, ఆకులు రాలడం గమనించండి. కోత తర్వాత సోకిన అవశేషాలు తొలగించండి. వచ్చే సీజన్‌లో ఈ తెగులు సోకని పంటతో మార్పిడి చేయండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "TNAU",
+          "url": "https://www.agritech.tnau.ac.in/agriculture/Crop-production-pathology-crp-5.html"
+        },
+        "nutrient_stress": {
+          "name_en": "Possible nutrient stress",
+          "name_te": "పోషక ఒత్తిడి అవకాశం",
+          "symptoms_en": "Compare yellowing on older and newer leaves. Root or water stress can look similar.",
+          "symptoms_te": "పాత, కొత్త ఆకుల పసుపు రంగు పోల్చండి. వేర్ల సమస్య లేదా నీటి ఒత్తిడి కూడా ఇలాగే ఉండవచ్చు.",
+          "cultural_en": [
+            "Check moisture and root condition. Compare soil and leaf tests from affected and unaffected areas before changing fertiliser."
+          ],
+          "cultural_te": [
+            "తేమ, వేర్లు చూడండి. ఎరువులు మార్చే ముందు సమస్య ఉన్న, లేని ప్రాంతాల నేల, ఆకు పరీక్షలు పోల్చండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "Penn State Extension",
+          "url": "https://extension.psu.edu/sulfur-fertility-management-for-grain-and-forage-crops"
+        },
+        "rust": {
+          "name_en": "Groundnut rust",
+          "name_te": "వేరుశెనగ తుప్పు తెగులు",
+          "symptoms_en": "Inspect lower leaf surfaces for orange raised pustules.",
+          "symptoms_te": "ఆకుల కింద నారింజ రంగు పొక్కులు చూడండి.",
+          "cultural_en": [
+            "Check nearby plants and note new pustules. Remove volunteer groundnut plants between seasons and plan a resistant variety."
+          ],
+          "cultural_te": [
+            "పక్క మొక్కలపై కొత్త పొక్కులు గమనించండి. పంటల మధ్య స్వయంగా మొలిచిన వేరుశెనగ మొక్కలు తొలగించి నిరోధక రకం ఎంచుకోండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "TNAU",
+          "url": "https://www.agritech.tnau.ac.in/crop_protection/groundnut_diseases/groundnut_d3.html"
+        }
+      },
+      "file": "groundnut-v2.npz",
+      "temp": 0.11499999999999996,
+      "mix": [
+        0.4,
+        0.4,
+        0.2
+      ],
+      "power": 2,
+      "mirror": false,
+      "cols": 6
+    },
+    "Maize": {
+      "aliases": [
+        "field corn",
+        "grain maize",
+        "మొక్కజొన్న",
+        "corn",
+        "ధాన్యపు మొక్కజొన్న",
+        "field maize",
+        "మొక్క జొన్న"
+      ],
+      "cards": {
+        "gray_leaf_spot": {
+          "name_en": "Gray leaf spot",
+          "name_te": "బూడిద రంగు ఆకుమచ్చ",
+          "symptoms_en": "Check the shape. Rectangular grey spots between veins suggest gray leaf spot. Long spots with tapering ends can be northern leaf blight.",
+          "symptoms_te": "మచ్చ ఆకారం చూడండి. ఈనెల మధ్య దీర్ఘచతురస్రాకార బూడిద మచ్చలు ఆకుమచ్చను సూచిస్తాయి. చివరలు సన్నగా ఉన్న పొడవాటి మచ్చలు ఉత్తర ఆకుమాడు కావచ్చు.",
+          "cultural_en": [
+            "Check leaves near the ear and above it across the field. Record spread and crop stage. Choose a locally resistant hybrid for the next sowing."
+          ],
+          "cultural_te": [
+            "పొలంలో కంకి దగ్గర, పైన ఆకులను చూడండి. వ్యాప్తి, పంట దశ నమోదు చేయండి. వచ్చే పంటకు స్థానికంగా నిరోధక హైబ్రిడ్ ఎంచుకోండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "UMN Extension",
+          "url": "https://extension.umn.edu/agriculture/crop-production/corn/gray-leaf-spot-on-corn"
+        },
+        "common_rust": {
+          "name_en": "Common rust",
+          "name_te": "తుప్పు తెగులు",
+          "symptoms_en": "Check both sides of leaves for raised reddish-brown pustules.",
+          "symptoms_te": "ఆకు రెండు వైపులా ఎర్ర గోధుమ రంగు పొక్కులు చూడండి.",
+          "cultural_en": [
+            "Check leaves near the ear and above it across the field. Record spread and crop stage. Choose a locally resistant hybrid for the next sowing."
+          ],
+          "cultural_te": [
+            "పొలంలో కంకి దగ్గర, పైన ఆకులను చూడండి. వ్యాప్తి, పంట దశ నమోదు చేయండి. వచ్చే పంటకు స్థానికంగా నిరోధక హైబ్రిడ్ ఎంచుకోండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "UMN Extension",
+          "url": "https://extension.umn.edu/agriculture/crop-production/corn/common-rust-on-corn"
+        },
+        "northern_leaf_blight": {
+          "name_en": "Northern leaf blight",
+          "name_te": "ఉత్తర ఆకుమాడు తెగులు",
+          "symptoms_en": "Check for long grey-green lesions with tapering ends. Rectangular spots between veins can be gray leaf spot instead.",
+          "symptoms_te": "చివరలు సన్నగా ఉన్న పొడవాటి బూడిద పచ్చ మచ్చలు చూడండి. ఈనెల మధ్య దీర్ఘచతురస్రాకార మచ్చలు బూడిద రంగు ఆకుమచ్చ కావచ్చు.",
+          "cultural_en": [
+            "Check leaves near the ear and above it across the field. Record spread and crop stage. Choose a locally resistant hybrid for the next sowing."
+          ],
+          "cultural_te": [
+            "పొలంలో కంకి దగ్గర, పైన ఆకులను చూడండి. వ్యాప్తి, పంట దశ నమోదు చేయండి. వచ్చే పంటకు స్థానికంగా నిరోధక హైబ్రిడ్ ఎంచుకోండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "UMN Extension",
+          "url": "https://extension.umn.edu/agriculture/crop-production/corn/northern-corn-leaf-blight"
+        },
+        "healthy": {
+          "name_en": "No clear disease pattern",
+          "name_te": "స్పష్టమైన తెగులు లక్షణం లేదు",
+          "symptoms_en": "This leaf resembles healthy examples. The model can miss disease.",
+          "symptoms_te": "ఈ ఆకు ఆరోగ్యకరమైన నమూనాలను పోలి ఉంది. తెగులును గుర్తించలేకపోయే అవకాశం ఉంది.",
+          "cultural_en": [
+            "Inspect new and older leaves across the field. If you see damage, photograph that area closely and check again. Avoid preventive spraying based on this scan."
+          ],
+          "cultural_te": [
+            "పొలంలో కొత్త, పాత ఆకులను చూడండి. నష్టం కనిపిస్తే దగ్గరగా ఫోటో తీసి మళ్లీ పరీక్షించండి. ఈ ఫలితం ఆధారంగా మందు పిచికారీ చేయవద్దు."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "",
+          "url": ""
+        }
+      },
+      "file": "maize-head.npz",
+      "temp": 0.11499999999999999,
+      "mix": null,
+      "power": 2,
+      "mirror": false,
+      "cols": 4
+    },
+    "Tomato": {
+      "aliases": [
+        "tomatoes",
+        "టమాటా",
+        "టమోటా",
+        "టమాట"
+      ],
+      "cards": {
+        "bacterial_spot": {
+          "name_en": "Bacterial spot",
+          "name_te": "బాక్టీరియా మచ్చ",
+          "symptoms_en": "Look for small dark spots on leaves and scabby marks on fruit.",
+          "symptoms_te": "ఆకులపై చిన్న నల్ల మచ్చలు, కాయలపై గరుకు మచ్చలు చూడండి.",
+          "cultural_en": [
+            "Keep foliage dry when watering. Avoid handling wet plants. Check nearby plants and remove infected debris after harvest."
+          ],
+          "cultural_te": [
+            "నీరు పెట్టేటప్పుడు ఆకులు తడవకుండా చూడండి. తడి మొక్కలను తాకవద్దు. పక్క మొక్కలు పరిశీలించి కోత తర్వాత సోకిన అవశేషాలు తొలగించండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "UC IPM",
+          "url": "https://ipm.ucanr.edu/agriculture/tomato/bacterial-spot/"
+        },
+        "early_blight": {
+          "name_en": "Early blight",
+          "name_te": "ముందస్తు ఆకుమాడు",
+          "symptoms_en": "Look for ringed brown spots on older lower leaves.",
+          "symptoms_te": "పాత కింది ఆకులపై గోధుమ వలయాలు చూడండి.",
+          "cultural_en": [
+            "Keep foliage dry when watering. Avoid handling wet plants. Check nearby plants and remove infected debris after harvest."
+          ],
+          "cultural_te": [
+            "నీరు పెట్టేటప్పుడు ఆకులు తడవకుండా చూడండి. తడి మొక్కలను తాకవద్దు. పక్క మొక్కలు పరిశీలించి కోత తర్వాత సోకిన అవశేషాలు తొలగించండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "UMN Extension",
+          "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/early-blight-in-tomato-and-potato"
+        },
+        "late_blight": {
+          "name_en": "Late blight",
+          "name_te": "ఆలస్యపు ఆకుమాడు",
+          "symptoms_en": "Check for rapidly expanding, water-soaked patches and white growth below.",
+          "symptoms_te": "వేగంగా పెరిగే తడి మచ్చలు, ఆకు కింద తెల్లని పెరుగుదల చూడండి.",
+          "cultural_en": [
+            "Avoid moving wet plant material. Inspect nearby tomato and potato immediately. Seek same-day confirmation if patches are spreading."
+          ],
+          "cultural_te": [
+            "తడి మొక్కల భాగాలను తరలించవద్దు. పక్క టమాటా, బంగాళాదుంప మొక్కలు వెంటనే చూడండి. వ్యాపిస్తే ఈ రోజే నిర్ధారణ పరీక్ష చేయించండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "UMN Extension",
+          "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/late-blight"
+        },
+        "leaf_mold": {
+          "name_en": "Leaf mold",
+          "name_te": "ఆకు బూజు",
+          "symptoms_en": "Look for yellow patches above and olive-coloured growth below.",
+          "symptoms_te": "పైన పసుపు మచ్చలు, కింద ముదురు ఆకుపచ్చ బూజు చూడండి.",
+          "cultural_en": [
+            "Increase ventilation in covered crops. Water at the base and keep leaves dry."
+          ],
+          "cultural_te": [
+            "రక్షిత సాగులో గాలి ప్రసరణ పెంచండి. మొదలు వద్ద నీరు పెట్టి ఆకులు పొడిగా ఉంచండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "UMN Extension",
+          "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-leaf-mold"
+        },
+        "septoria": {
+          "name_en": "Septoria leaf spot",
+          "name_te": "సెప్టోరియా ఆకుమచ్చ",
+          "symptoms_en": "Check lower leaves for many tiny dark-rimmed spots with light centres.",
+          "symptoms_te": "కింది ఆకుల్లో లేత మధ్యభాగం, నల్ల అంచులున్న చిన్న మచ్చలు చూడండి.",
+          "cultural_en": [
+            "Keep foliage dry when watering. Avoid handling wet plants. Check nearby plants and remove infected debris after harvest."
+          ],
+          "cultural_te": [
+            "నీరు పెట్టేటప్పుడు ఆకులు తడవకుండా చూడండి. తడి మొక్కలను తాకవద్దు. పక్క మొక్కలు పరిశీలించి కోత తర్వాత సోకిన అవశేషాలు తొలగించండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "UMN Extension",
+          "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/tomato-leaf-spot-diseases"
+        },
+        "spider_mites": {
+          "name_en": "Spider mites",
+          "name_te": "ఎర్ర నల్లి",
+          "symptoms_en": "Check for fine pale dots and webbing under leaves.",
+          "symptoms_te": "ఆకు కింద చిన్న లేత చుక్కలు, సాలెగూడు వంటి దారాలు చూడండి.",
+          "cultural_en": [
+            "Tap a leaf over white paper and inspect moving specks with a lens. Check water stress and protect predatory mites."
+          ],
+          "cultural_te": [
+            "తెల్ల కాగితంపై ఆకు తట్టి కదిలే చుక్కలు భూతద్దంతో చూడండి. నీటి కొరత పరిశీలించి మేలు చేసే నల్లులను కాపాడండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "UConn IPM",
+          "url": "https://ipm.cahnr.uconn.edu/tomato-spider-mites/"
+        },
+        "target_spot": {
+          "name_en": "Target spot",
+          "name_te": "టార్గెట్ స్పాట్",
+          "symptoms_en": "Check inner foliage for expanding brown lesions. Compare with early blight.",
+          "symptoms_te": "లోపలి ఆకులపై పెరుగుతున్న గోధుమ మచ్చలను ముందస్తు ఆకుమాడుతో పోల్చండి.",
+          "cultural_en": [
+            "Keep foliage dry when watering. Avoid handling wet plants. Check nearby plants and remove infected debris after harvest."
+          ],
+          "cultural_te": [
+            "నీరు పెట్టేటప్పుడు ఆకులు తడవకుండా చూడండి. తడి మొక్కలను తాకవద్దు. పక్క మొక్కలు పరిశీలించి కోత తర్వాత సోకిన అవశేషాలు తొలగించండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "UF/IFAS",
+          "url": "https://ask.ifas.ufl.edu/publication/pp351"
+        },
+        "yellow_leaf_curl": {
+          "name_en": "Yellow leaf curl pattern",
+          "name_te": "పసుపు ఆకు ముడత",
+          "symptoms_en": "Inspect yellow edges and curled new growth for whiteflies.",
+          "symptoms_te": "పసుపు అంచులు, ముడుచుకున్న చిగుళ్లపై తెల్లదోమ చూడండి.",
+          "cultural_en": [
+            "Keep suspect seedlings separate. Monitor whiteflies and use clean transplants. Spraying cannot cure an infected plant."
+          ],
+          "cultural_te": [
+            "అనుమానిత నారును విడిగా ఉంచండి. తెల్లదోమ గమనించి ఆరోగ్యమైన నారు వాడండి. సోకిన మొక్కను పిచికారీతో నయం చేయలేము."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "UC IPM",
+          "url": "https://ipm.ucanr.edu/agriculture/tomato/tomato-yellow-leaf-curl/"
+        },
+        "mosaic": {
+          "name_en": "Mosaic pattern",
+          "name_te": "మొజాయిక్ లక్షణం",
+          "symptoms_en": "Compare distorted leaves for alternating light and dark green patches.",
+          "symptoms_te": "వంకర ఆకులపై లేత, ముదురు పచ్చ మచ్చలు చూడండి.",
+          "cultural_en": [
+            "Handle healthy plants first. Clean hands and tools between plants. Confirm the virus before removing plants."
+          ],
+          "cultural_te": [
+            "ఆరోగ్యమైన మొక్కలను ముందుగా చూసుకోండి. మొక్కల మధ్య చేతులు, పనిముట్లు శుభ్రం చేయండి. మొక్కలు తీసేముందు వైరస్ నిర్ధారించండి."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "UMN Extension",
+          "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-viruses"
+        },
+        "healthy": {
+          "name_en": "No clear disease pattern",
+          "name_te": "స్పష్టమైన తెగులు లక్షణం లేదు",
+          "symptoms_en": "This leaf resembles healthy examples. The model can miss disease.",
+          "symptoms_te": "ఈ ఆకు ఆరోగ్యకరమైన నమూనాలను పోలి ఉంది. తెగులును గుర్తించలేకపోయే అవకాశం ఉంది.",
+          "cultural_en": [
+            "Inspect new and older leaves across the field. If you see damage, photograph that area closely and check again. Avoid preventive spraying based on this scan."
+          ],
+          "cultural_te": [
+            "పొలంలో కొత్త, పాత ఆకులను చూడండి. నష్టం కనిపిస్తే దగ్గరగా ఫోటో తీసి మళ్లీ పరీక్షించండి. ఈ ఫలితం ఆధారంగా మందు పిచికారీ చేయవద్దు."
+          ],
+          "chemical": [],
+          "prevention_en": [],
+          "organic_en": [],
+          "sources": [],
+          "pilot": true,
+          "publisher": "",
+          "url": ""
+        }
+      },
+      "file": "tomato-head.npz",
+      "temp": 0.09999999999999999,
+      "mix": null,
+      "power": 2,
+      "mirror": false,
+      "cols": 10
+    }
+  },
+  "profiles": [
+    {
+      "crop": "Rice",
+      "te": "వరి",
+      "market_key": "Paddy",
+      "seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "temp_min": 20,
+      "temp_max": 36,
+      "soils": [
+        "clay",
+        "loam",
+        "alluvial",
+        "black"
+      ],
+      "water_need": "High",
+      "kc": 1.2,
+      "en_note": "Thrives in warm weather with reliable canal or borewell water and moisture-retentive soils.",
+      "te_note": "వెచ్చని వాతావరణం, కాలువ లేదా బోరు నీరు, తేమ నిలిపే నేలల్లో బాగా పెరుగుతుంది.",
+      "risk_en": "High water demand; watch for blast and brown plant hopper in humid spells.",
+      "risk_te": "నీటి అవసరం ఎక్కువ; తేమ ఎక్కువగా ఉన్నప్పుడు అగ్గితెగులు, దోమపోటు గమనించండి."
+    },
+    {
+      "crop": "Groundnut",
+      "te": "వేరుశనగ",
+      "market_key": "Groundnut",
+      "seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "temp_min": 22,
+      "temp_max": 35,
+      "soils": [
+        "sandy",
+        "red",
+        "loam"
+      ],
+      "water_need": "Moderate",
+      "kc": 1.15,
+      "en_note": "Well-suited for light, well-drained sandy or red loam soils with moderate irrigation.",
+      "te_note": "నీరు నిలవని ఎర్ర నేలలు, ఇసుక నేలల్లో మితమైన నీటితో బాగా పండుతుంది.",
+      "risk_en": "Avoid waterlogging; monitor early leaf spot and rust.",
+      "risk_te": "నీరు నిలవకుండా చూడండి; ఆకుమచ్చ, తుప్పు తెగులు గమనించండి."
+    },
+    {
+      "crop": "Tomato",
+      "te": "టమాటా",
+      "market_key": "Tomato",
+      "seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "temp_min": 18,
+      "temp_max": 32,
+      "soils": [
+        "loam",
+        "red",
+        "sandy",
+        "black"
+      ],
+      "water_need": "Moderate",
+      "kc": 1.15,
+      "en_note": "Strong year-round vegetable option in mild-to-warm temperatures with drip or furrow irrigation.",
+      "te_note": "మితమైన ఉష్ణోగ్రతలో డ్రిప్ లేదా సాగునీటితో ఏడాది పొడవునా మంచి దిగుబడినిస్తుంది.",
+      "risk_en": "Sensitive to sudden heavy rain and heat stress; check for early blight and leaf curl.",
+      "risk_te": "అకాల వర్షం, అధిక వేడికి సున్నితంగా ఉంటుంది; ఆకుమాడు, ముడత తెగులు గమనించండి."
+    },
+    {
+      "crop": "Chilli",
+      "te": "మిరప",
+      "market_key": "Chilli",
+      "seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "temp_min": 20,
+      "temp_max": 35,
+      "soils": [
+        "black",
+        "loam",
+        "red"
+      ],
+      "water_need": "Moderate",
+      "kc": 1.05,
+      "en_note": "Performs well in black cotton and well-drained loamy soils during warm-to-mild seasons.",
+      "te_note": "నల్లరేగడి, నీరు పోయే ఎర్ర నేలల్లో మంచి దిగుబడి, ధర సామర్థ్యం కలిగి ఉంటుంది.",
+      "risk_en": "Watch for thrips, mites, and powdery mildew during dry-warm spells.",
+      "risk_te": "పొడి-వెచ్చని వాతావరణంలో తామరపురుగులు, బూడిద తెగులు గమనించండి."
+    },
+    {
+      "crop": "Maize",
+      "te": "మొక్కజొన్న",
+      "market_key": "Maize",
+      "seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "temp_min": 18,
+      "temp_max": 34,
+      "soils": [
+        "loam",
+        "red",
+        "black",
+        "alluvial"
+      ],
+      "water_need": "Moderate",
+      "kc": 1.2,
+      "en_note": "Adaptable across seasons with good drainage and moderate rainfall or supplemental irrigation.",
+      "te_note": "నీరు నిలవని నేలల్లో మితమైన వర్షం లేదా తక్కువ నీటి తడులతో అన్ని కాలాల్లో సాగు చేయవచ్చు.",
+      "risk_en": "Critical moisture needed at tasseling/silking; monitor fall armyworm and leaf blight.",
+      "risk_te": "పూత దశలో నీటి లోటు రాకుండా చూడండి; కత్తెర పురుగు గమనించండి."
+    },
+    {
+      "crop": "Cotton",
+      "te": "పత్తి",
+      "market_key": "Cotton",
+      "seasons": [
+        "Kharif"
+      ],
+      "temp_min": 22,
+      "temp_max": 38,
+      "soils": [
+        "black",
+        "clay",
+        "loam"
+      ],
+      "water_need": "Moderate",
+      "kc": 1.15,
+      "en_note": "Deep black and clay-loam soils retain moisture well for long-duration Kharif cotton.",
+      "te_note": "నల్లరేగడి నేలల్లో ఖరీఫ్ పత్తి తేమను బాగా నిలుపుకొని స్థిరమైన దిగుబడినిస్తుంది.",
+      "risk_en": "Avoid waterlogging; monitor bollworm and sucking pests.",
+      "risk_te": "నీరు నిలవకుండా చూడండి; కాయతొలుచు పురుగు, రసం పీల్చే పురుగులను గమనించండి."
+    },
+    {
+      "crop": "Bengal Gram",
+      "te": "శనగ",
+      "market_key": "Bengal Gram",
+      "seasons": [
+        "Rabi"
+      ],
+      "temp_min": 15,
+      "temp_max": 30,
+      "soils": [
+        "black",
+        "clay",
+        "loam"
+      ],
+      "water_need": "Low",
+      "kc": 1.0,
+      "en_note": "Ideal low-water Rabi pulse crop thriving on residual soil moisture in black and clay soils.",
+      "te_note": "రబీ కాలంలో నల్లరేగడి నేలల్లోని నిల్వ తేమతో తక్కువ నీటితో పండే అద్భుతమైన పంట.",
+      "risk_en": "Excess irrigation causes wilt; watch for pod borer.",
+      "risk_te": "అధిక నీరు వడలు తెగులుకు దారితీస్తుంది; కాయతొలుచు పురుగు గమనించండి."
+    },
+    {
+      "crop": "Onion",
+      "te": "ఉల్లి",
+      "market_key": "Onion",
+      "seasons": [
+        "Rabi",
+        "Kharif",
+        "Zaid"
+      ],
+      "temp_min": 15,
+      "temp_max": 32,
+      "soils": [
+        "loam",
+        "red",
+        "sandy"
+      ],
+      "water_need": "Moderate",
+      "kc": 1.05,
+      "en_note": "Cool-to-mild weather and friable loam soil support strong bulb formation.",
+      "te_note": "చల్లని నుండి మితమైన వాతావరణం, గుల్ల నేలల్లో మంచి గడ్డ దిగుబడి వస్తుంది.",
+      "risk_en": "Stop irrigation 10–15 days before harvest; watch for purple blotch.",
+      "risk_te": "కోతకు 10–15 రోజుల ముందు నీరు ఆపండి; ఊదా మచ్చ తెగులు గమనించండి."
+    }
+  ],
+  "telugu": {
+    "tomato": "టమాటా",
+    "onion": "ఉల్లిపాయ",
+    "potato": "బంగాళదుంప",
+    "chilli": "మిరప",
+    "chillies": "మిరప",
+    "paddy": "వరి",
+    "dhan": "వరి",
+    "rice": "బియ్యం",
+    "maize": "మొక్కజొన్న",
+    "cotton": "పత్తి",
+    "groundnut": "వేరుశనగ",
+    "black gram": "మినుములు",
+    "urd": "మినుములు",
+    "green gram": "పెసలు",
+    "moong": "పెసలు",
+    "banana": "అరటి",
+    "mango": "మామిడి",
+    "brinjal": "వంకాయ",
+    "bhindi": "బెండకాయ",
+    "ladies finger": "బెండకాయ",
+    "cabbage": "క్యాబేజీ",
+    "cauliflower": "కాలీఫ్లవర్",
+    "carrot": "క్యారెట్",
+    "coconut": "కొబ్బరి",
+    "turmeric": "పసుపు",
+    "bengal gram": "శనగలు",
+    "sugarcane": "చెరకు",
+    "sesamum": "నువ్వులు",
+    "jowar": "జొన్న",
+    "bajra": "సజ్జ"
+  },
+  "schemes": [
+    {
+      "name_en": "PM-KISAN income support",
+      "name_te": "పీఎం-కిసాన్ ఆదాయ మద్దతు",
+      "summary_en": "Income support for eligible farmer families. Check the rules and your status on the official site.",
+      "summary_te": "అర్హులైన రైతు కుటుంబాలకు ఆదాయ మద్దతు. నియమాలు, స్థితి అధికారిక సైట్‌లో చూడండి.",
+      "tag": "income",
+      "url": "https://pmkisan.gov.in",
+      "verified": ""
+    },
+    {
+      "name_en": "PM Fasal Bima Yojana (crop insurance)",
+      "name_te": "పీఎం ఫసల్ బీమా యోజన (పంట బీమా)",
+      "summary_en": "Insurance for crop loss from natural causes. Enrolment has cut-off dates each season.",
+      "summary_te": "ప్రకృతి కారణాల వల్ల పంట నష్టానికి బీమా. ప్రతి సీజన్‌కు చివరి తేదీలు ఉంటాయి.",
+      "tag": "insurance",
+      "url": "https://pmfby.gov.in",
+      "verified": ""
+    },
+    {
+      "name_en": "Soil Health Card",
+      "name_te": "భూసార కార్డు",
+      "summary_en": "A soil test report with crop-wise nutrient advice. Ask your agriculture officer.",
+      "summary_te": "పంటల వారీ పోషక సూచనలతో భూసార పరీక్ష నివేదిక. వ్యవసాయ అధికారిని అడగండి.",
+      "tag": "soil",
+      "url": "https://soilhealth.dac.gov.in",
+      "verified": ""
+    },
+    {
+      "name_en": "Kisan Credit Card",
+      "name_te": "కిసాన్ క్రెడిట్ కార్డు",
+      "summary_en": "Farm credit through banks. Ask your bank or agriculture officer about the current rules.",
+      "summary_te": "బ్యాంకుల ద్వారా వ్యవసాయ రుణం. ప్రస్తుత నియమాలను బ్యాంకు లేదా వ్యవసాయ అధికారిని అడగండి.",
+      "tag": "credit",
+      "url": "",
+      "verified": ""
+    }
+  ],
+  "promos": [
+    {
+      "title_en": "Scan your crop with Crop Doctor",
+      "title_te": "Crop Doctorతో మీ పంటను పరిశీలించండి",
+      "body_en": "Take a photo of a sick leaf and get sourced guidance.",
+      "body_te": "రోగం ఉన్న ఆకు ఫోటో తీసి మార్గదర్శకం పొందండి.",
+      "cta_en": "Open Crop Doctor",
+      "cta_te": "Crop Doctor తెరవండి",
+      "url": "/doctor",
+      "theme": "green",
+      "sponsor": "",
+      "starts": null,
+      "ends": null,
+      "active": true,
+      "crop": "",
+      "views": 0,
+      "clicks": 0
+    },
+    {
+      "title_en": "Today's mandi prices",
+      "title_te": "ఈ రోజు మండి ధరలు",
+      "body_en": "See crop and vegetable prices near you and set alerts.",
+      "body_te": "మీ దగ్గరి పంటలు, కూరగాయల ధరలు చూడండి, హెచ్చరికలు పెట్టండి.",
+      "cta_en": "See prices",
+      "cta_te": "ధరలు చూడండి",
+      "url": "/market",
+      "theme": "blue",
+      "sponsor": "",
+      "starts": null,
+      "ends": null,
+      "active": true,
+      "crop": "",
+      "views": 0,
+      "clicks": 0
+    },
+    {
+      "title_en": "Plan the season",
+      "title_te": "సీజన్‌ను ప్లాన్ చేయండి",
+      "body_en": "Keep tasks, spending and income for your farm in one place.",
+      "body_te": "మీ పొలం పనులు, ఖర్చులు, ఆదాయం ఒకే చోట ఉంచండి.",
+      "cta_en": "Open calendar",
+      "cta_te": "క్యాలెండర్ తెరవండి",
+      "url": "/calendar",
+      "theme": "aqua",
+      "sponsor": "",
+      "starts": null,
+      "ends": null,
+      "active": true,
+      "crop": "",
+      "views": 0,
+      "clicks": 0
+    }
+  ]
+}

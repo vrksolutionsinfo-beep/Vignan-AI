@@ -8,8 +8,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F6FBF7",
-  "theme_color": "#0F6B43",
+  "background_color": "#f4f8fd",
+  "theme_color": "#071e3c",
   "categories": ["agriculture", "weather", "productivity"],
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

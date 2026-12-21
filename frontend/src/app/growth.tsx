@@ -32,6 +32,7 @@ import {
 } from "@phosphor-icons/react";
 import { Card, Cards, Input, Row, Stat, Language, useAction, useData, useText } from "./ui";
 import { api, upload, User } from "./lib";
+import { CropLogo } from "./crop-logo";
 
 // ----------------------------------------------------------------- shared helpers
 const money = (v: number) => "Rs " + Math.round(v).toLocaleString("en-IN");
@@ -166,21 +167,9 @@ export function Hero({ user }: { user: User }) {
     }
     if (!seen) void api("promos/" + p.id + "/view", "POST").catch(() => {});
   }, [slides, index]);
-  const hour = new Date().getHours();
-  const hello =
-    hour < 12 ? t("Good morning", "శుభోదయం") : hour < 17 ? t("Good afternoon", "శుభ మధ్యాహ్నం") : t("Good evening", "శుభ సాయంత్రం");
+  if (!slides.length) return null;
   return (
     <div className="hero" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
-      <div className="greet">
-        <strong>
-          {hello}, {user.name.split(" ")[0]}
-        </strong>
-        {user.farm && (
-          <small>
-            {user.farm.village} · {user.farm.crop}
-          </small>
-        )}
-      </div>
       {slides.length > 0 && (
         <>
           <div
@@ -257,7 +246,7 @@ const tiles = [
 export function Explore() {
   const t = useText();
   return (
-    <section>
+    <section className="mobile-explore">
       <h2>{t("Explore", "అన్వేషించండి")}</h2>
       <div className="tiles">
         {tiles.map(([url, en, te, Icon]) => (
@@ -394,7 +383,7 @@ export function Doctor({ user }: { user: User }) {
     [error, setError] = useState(""),
     coverage = useData<{ pilots: string[]; active: string[] }>("doctor/coverage"),
     history = useData<Check[]>("doctor/checks", "doctor-history");
-  const cropNames: Record<string, string> = { Rice:"వరి", Tomato:"టమాటా", Chilli:"మిరప", Cotton:"పత్తి", Groundnut:"వేరుశెనగ", Maize:"మొక్కజొన్న" };
+  const cropNames: Record<string, string> = { Rice:"వరి", Tomato:"టమాటా", Chilli:"మిరప", Cotton:"పత్తి", Groundnut:"వేరుశెనగ", Maize:"మొక్కజొన్న", Apple:"ఆపిల్", Cherry:"చెర్రీ", Grape:"ద్రాక్ష", Peach:"పీచ్", Potato:"బంగాళాదుంప", "Bell pepper":"క్యాప్సికం", Strawberry:"స్ట్రాబెర్రీ" };
   const options = [...new Set([...(coverage.data?.pilots || []), ...(coverage.data?.active || [])])];
   const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files]);
   useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
@@ -404,20 +393,20 @@ export function Doctor({ user }: { user: User }) {
         <div>
           <span className="doctor-pill">
             <Camera size={14} weight="fill" aria-hidden="true" />
-            {t("AI Leaf Vision · Offline-Ready ONNX", "AI ఆకు పరీక్ష · ఆన్‌లైన్/ఆఫ్‌లైన్ ONNX")}
+            {t("Local image screening", "స్థానిక ఆకు పరీక్ష")}
           </span>
           <h2>{t("Crop Doctor · Instant Leaf Screening", "క్రాప్ డాక్టర్ · తక్షణ ఆకు పరీక్ష")}</h2>
           <p>
             {t(
-              "Upload 1 to 3 clear leaf photos to screen for common diseases, get non-chemical first steps in English & Telugu, and optionally request officer review.",
-              "సాధారణ తెగుళ్ల పరిశీలన కోసం 1 నుండి 3 స్పష్టమైన ఆకు ఫోటోలు అప్‌లోడ్ చేయండి. ఇంగ్లీష్, తెలుగులో ప్రాథమిక సూచనలు పొందండి.",
+              "Upload 1 to 3 photos of the same problem. Get a possible match and first steps in English or Telugu. No officer request is needed.",
+              "ఒకే సమస్యకు 1 నుండి 3 ఆకు ఫోటోలు పంపండి. సాధ్యమైన పోలిక, తొలి చర్యలు తెలుసుకోండి. అధికారికి పంపాల్సిన అవసరం లేదు.",
             )}
           </p>
         </div>
         {options.length > 0 && (
           <div className="doctor-model-badge">
-            <strong>{options.length} {t("AI Crop Models", "AI పంట మోడళ్లు")}</strong>
-            <small>{t("DINOv2 + MobileNetV3", "DINOv2 + MobileNetV3")}</small>
+            <strong>{options.length} {t("supported crops", "పంటలు")}</strong>
+            <small>{t("DINOv2 + MobileNetV2", "DINOv2 + MobileNetV2")}</small>
           </div>
         )}
       </div>
@@ -442,7 +431,19 @@ export function Doctor({ user }: { user: User }) {
               });
             }}
           >
-            <label className="drop doctor-drop">
+            <label
+              className="drop doctor-drop"
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                const chosen = Array.from(e.dataTransfer.files || []).filter((f) =>
+                  /^image\/(jpeg|png|webp)$/.test(f.type),
+                );
+                if (!chosen.length) return;
+                setFiles(chosen.length > 3 ? [] : chosen);
+                setError(chosen.length > 3 ? t("Choose up to three photos", "మూడు ఫోటోల వరకు ఎంచుకోండి") : "");
+              }}
+            >
               <span className="doctor-cam-ring">
                 <Camera size={32} weight="duotone" />
               </span>
@@ -474,7 +475,7 @@ export function Doctor({ user }: { user: User }) {
               <div className="doctor-crop-select">
                 <span className="doctor-label">
                   <Plant size={15} weight="duotone" aria-hidden="true" />
-                  {t("Select supported AI crop", "AI పంట ఎంచుకోండి")}
+                  {t("Select supported crop", "పంట ఎంచుకోండి")}
                 </span>
                 <div className="onboard-chips">
                   {options.map((c) => (
@@ -801,8 +802,8 @@ function NotConnected({
     <Card title={t("Live mandi feed not configured", "లైవ్ మండి ఫీడ్ సెటప్ కాలేదు")}>
       <p>
         {t(
-          "No mandi prices are loaded yet. Set DATA_GOV_IN_API_KEY in .env for automatic Agmarknet updates, or import an Agmarknet CSV in Administration.",
-          "ఇంకా మండి ధరలు లోడ్ కాలేదు. ఆటోమేటిక్ Agmarknet నవీకరణల కోసం .env లో DATA_GOV_IN_API_KEY జోడించండి లేదా నిర్వహణలో CSV అప్‌లోడ్ చేయండి.",
+          "No prices have been reported here yet. Check e-NAM or Agmarknet below.",
+          "ఇంకా ధరలు రాలేదు. ఈ-నామ్ లేదా అగ్‌మార్క్‌నెట్‌లో చూడండి.",
         )}
       </p>
       <a className="row" href="https://www.enam.gov.in/web/dashboard/live_price" target="_blank" rel="noreferrer">
@@ -880,17 +881,7 @@ export function MandiLogo({ name, nearby }: { name: string; nearby?: boolean }) 
 }
 
 function CropBadge({ name }: { name: string }) {
-  const tone = mandiTone(name);
-  const low = name.toLowerCase();
-  const Icon =
-    low.includes("paddy") || low.includes("rice") || low.includes("ragi") || low.includes("maize")
-      ? Plant
-      : Leaf;
-  return (
-    <span className={`crop-badge ${tone}`} aria-hidden="true">
-      <Icon size={22} weight="duotone" />
-    </span>
-  );
+  return <CropLogo name={name} size={46} />;
 }
 
 export function Market({ user }: { user: User }) {

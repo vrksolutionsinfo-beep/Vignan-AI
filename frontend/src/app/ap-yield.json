@@ -1,0 +1,766 @@
+{
+  "Srikakulam": {
+    "Rice": {
+      "2015": {
+        "estimate": 2338,
+        "actual": 2460
+      },
+      "2016": {
+        "estimate": 2380,
+        "actual": 2988
+      },
+      "2017": {
+        "estimate": 2665,
+        "actual": 2636
+      }
+    },
+    "Maize": {
+      "2015": {
+        "estimate": 4874,
+        "actual": 5012
+      },
+      "2016": {
+        "estimate": 4833,
+        "actual": 4963
+      },
+      "2017": {
+        "estimate": 4846,
+        "actual": 5384
+      }
+    },
+    "Groundnut": {
+      "2015": {
+        "estimate": 1436,
+        "actual": 1379
+      },
+      "2016": {
+        "estimate": 1435,
+        "actual": 1738
+      },
+      "2017": {
+        "estimate": 1541,
+        "actual": 1753
+      }
+    },
+    "Bengal Gram": {
+      "2015": {
+        "estimate": 1913,
+        "actual": 1917
+      },
+      "2016": {
+        "estimate": 1917,
+        "actual": 1508
+      },
+      "2017": {
+        "estimate": 1508,
+        "actual": 1429
+      }
+    },
+    "Cotton": {
+      "2015": {
+        "estimate": 513,
+        "actual": 482
+      },
+      "2016": {
+        "estimate": 449,
+        "actual": 494
+      },
+      "2017": {
+        "estimate": 459,
+        "actual": 556
+      }
+    }
+  },
+  "Visakhapatnam": {
+    "Rice": {
+      "2015": {
+        "estimate": 2041,
+        "actual": 2439
+      },
+      "2016": {
+        "estimate": 2238,
+        "actual": 2531
+      },
+      "2017": {
+        "estimate": 2349,
+        "actual": 2429
+      }
+    },
+    "Maize": {
+      "2015": {
+        "estimate": 3937,
+        "actual": 4796
+      },
+      "2016": {
+        "estimate": 4140,
+        "actual": 4820
+      },
+      "2017": {
+        "estimate": 4286,
+        "actual": 5624
+      }
+    },
+    "Groundnut": {
+      "2015": {
+        "estimate": 1398,
+        "actual": 1425
+      },
+      "2016": {
+        "estimate": 1444,
+        "actual": 1401
+      },
+      "2017": {
+        "estimate": 1464,
+        "actual": 1457
+      }
+    },
+    "Bengal Gram": {
+      "2015": {
+        "estimate": 1902,
+        "actual": 1906
+      },
+      "2016": {
+        "estimate": 1906,
+        "actual": 1504
+      },
+      "2017": {
+        "estimate": 1504,
+        "actual": 1427
+      }
+    },
+    "Cotton": {
+      "2015": {
+        "estimate": 443,
+        "actual": 366
+      },
+      "2016": {
+        "estimate": 371,
+        "actual": 352
+      },
+      "2017": {
+        "estimate": 365,
+        "actual": 408
+      }
+    }
+  },
+  "East Godavari": {
+    "Rice": {
+      "2015": {
+        "estimate": 3670,
+        "actual": 3787
+      },
+      "2016": {
+        "estimate": 3740,
+        "actual": 4238
+      },
+      "2017": {
+        "estimate": 4009,
+        "actual": 4328
+      }
+    },
+    "Maize": {
+      "2015": {
+        "estimate": 7390,
+        "actual": 9334
+      },
+      "2016": {
+        "estimate": 8140,
+        "actual": 8479
+      },
+      "2017": {
+        "estimate": 7925,
+        "actual": 9451
+      }
+    },
+    "Groundnut": {
+      "2015": {
+        "estimate": 2604,
+        "actual": 2778
+      },
+      "2016": {
+        "estimate": 2725,
+        "actual": 2965
+      },
+      "2017": {
+        "estimate": 2887,
+        "actual": 3122
+      }
+    },
+    "Bengal Gram": {
+      "2015": {
+        "estimate": 1900,
+        "actual": 1864
+      },
+      "2016": {
+        "estimate": 1864,
+        "actual": 1505
+      },
+      "2017": {
+        "estimate": 1505,
+        "actual": 1431
+      }
+    },
+    "Cotton": {
+      "2015": {
+        "estimate": 422,
+        "actual": 526
+      },
+      "2016": {
+        "estimate": 482,
+        "actual": 477
+      },
+      "2017": {
+        "estimate": 465,
+        "actual": 393
+      }
+    }
+  },
+  "West Godavari": {
+    "Rice": {
+      "2015": {
+        "estimate": 3719,
+        "actual": 3860
+      },
+      "2016": {
+        "estimate": 3789,
+        "actual": 4171
+      },
+      "2017": {
+        "estimate": 3989,
+        "actual": 4308
+      }
+    },
+    "Maize": {
+      "2015": {
+        "estimate": 6550,
+        "actual": 7037
+      },
+      "2016": {
+        "estimate": 6717,
+        "actual": 8625
+      },
+      "2017": {
+        "estimate": 7509,
+        "actual": 7191
+      }
+    },
+    "Groundnut": {
+      "2015": {
+        "estimate": 2659,
+        "actual": 3218
+      },
+      "2016": {
+        "estimate": 2849,
+        "actual": 3379
+      },
+      "2017": {
+        "estimate": 3055,
+        "actual": 3448
+      }
+    },
+    "Cotton": {
+      "2015": {
+        "estimate": 432,
+        "actual": 595
+      },
+      "2016": {
+        "estimate": 572,
+        "actual": 577
+      },
+      "2017": {
+        "estimate": 563,
+        "actual": 556
+      }
+    }
+  },
+  "Krishna": {
+    "Rice": {
+      "2015": {
+        "estimate": 3481,
+        "actual": 3456
+      },
+      "2016": {
+        "estimate": 3465,
+        "actual": 3879
+      },
+      "2017": {
+        "estimate": 3641,
+        "actual": 3989
+      }
+    },
+    "Maize": {
+      "2015": {
+        "estimate": 6577,
+        "actual": 5815
+      },
+      "2016": {
+        "estimate": 6193,
+        "actual": 6716
+      },
+      "2017": {
+        "estimate": 6395,
+        "actual": 6584
+      }
+    },
+    "Groundnut": {
+      "2015": {
+        "estimate": 2379,
+        "actual": 3385
+      },
+      "2016": {
+        "estimate": 2685,
+        "actual": 3802
+      },
+      "2017": {
+        "estimate": 3148,
+        "actual": 3049
+      }
+    },
+    "Bengal Gram": {
+      "2015": {
+        "estimate": 1935,
+        "actual": 2073
+      },
+      "2016": {
+        "estimate": 2073,
+        "actual": 1822
+      },
+      "2017": {
+        "estimate": 1822,
+        "actual": 1895
+      }
+    },
+    "Cotton": {
+      "2015": {
+        "estimate": 692,
+        "actual": 685
+      },
+      "2016": {
+        "estimate": 625,
+        "actual": 769
+      },
+      "2017": {
+        "estimate": 666,
+        "actual": 729
+      }
+    }
+  },
+  "Guntur": {
+    "Rice": {
+      "2015": {
+        "estimate": 3735,
+        "actual": 3033
+      },
+      "2016": {
+        "estimate": 3475,
+        "actual": 4125
+      },
+      "2017": {
+        "estimate": 3827,
+        "actual": 4175
+      }
+    },
+    "Maize": {
+      "2015": {
+        "estimate": 8762,
+        "actual": 8651
+      },
+      "2016": {
+        "estimate": 8250,
+        "actual": 8755
+      },
+      "2017": {
+        "estimate": 8390,
+        "actual": 10163
+      }
+    },
+    "Groundnut": {
+      "2015": {
+        "estimate": 3089,
+        "actual": 3169
+      },
+      "2016": {
+        "estimate": 3304,
+        "actual": 3075
+      },
+      "2017": {
+        "estimate": 3329,
+        "actual": 3622
+      }
+    },
+    "Bengal Gram": {
+      "2015": {
+        "estimate": 1973,
+        "actual": 1849
+      },
+      "2016": {
+        "estimate": 1849,
+        "actual": 1663
+      },
+      "2017": {
+        "estimate": 1663,
+        "actual": 1532
+      }
+    },
+    "Cotton": {
+      "2015": {
+        "estimate": 755,
+        "actual": 675
+      },
+      "2016": {
+        "estimate": 657,
+        "actual": 817
+      },
+      "2017": {
+        "estimate": 724,
+        "actual": 757
+      }
+    }
+  },
+  "SPSR Nellore": {
+    "Rice": {
+      "2015": {
+        "estimate": 3928,
+        "actual": 4449
+      },
+      "2016": {
+        "estimate": 4113,
+        "actual": 4184
+      },
+      "2017": {
+        "estimate": 4075,
+        "actual": 4559
+      }
+    },
+    "Maize": {
+      "2015": {
+        "estimate": 6840,
+        "actual": 5856
+      },
+      "2016": {
+        "estimate": 6410,
+        "actual": 6723
+      },
+      "2017": {
+        "estimate": 6493,
+        "actual": 6389
+      }
+    },
+    "Groundnut": {
+      "2015": {
+        "estimate": 3001,
+        "actual": 3258
+      },
+      "2016": {
+        "estimate": 3133,
+        "actual": 2857
+      },
+      "2017": {
+        "estimate": 3127,
+        "actual": 3389
+      }
+    },
+    "Bengal Gram": {
+      "2015": {
+        "estimate": 1893,
+        "actual": 1832
+      },
+      "2016": {
+        "estimate": 1832,
+        "actual": 1286
+      },
+      "2017": {
+        "estimate": 1286,
+        "actual": 1294
+      }
+    },
+    "Cotton": {
+      "2015": {
+        "estimate": 557,
+        "actual": 491
+      },
+      "2016": {
+        "estimate": 502,
+        "actual": 489
+      },
+      "2017": {
+        "estimate": 499,
+        "actual": 412
+      }
+    }
+  },
+  "Kurnool": {
+    "Rice": {
+      "2015": {
+        "estimate": 3728,
+        "actual": 3193
+      },
+      "2016": {
+        "estimate": 3512,
+        "actual": 3977
+      },
+      "2017": {
+        "estimate": 3753,
+        "actual": 3570
+      }
+    },
+    "Maize": {
+      "2015": {
+        "estimate": 5092,
+        "actual": 4187
+      },
+      "2016": {
+        "estimate": 4866,
+        "actual": 5516
+      },
+      "2017": {
+        "estimate": 5122,
+        "actual": 5489
+      }
+    },
+    "Groundnut": {
+      "2015": {
+        "estimate": 1023,
+        "actual": 1108
+      },
+      "2016": {
+        "estimate": 1073,
+        "actual": 1047
+      },
+      "2017": {
+        "estimate": 1089,
+        "actual": 1526
+      }
+    },
+    "Bengal Gram": {
+      "2015": {
+        "estimate": 1352,
+        "actual": 877
+      },
+      "2016": {
+        "estimate": 877,
+        "actual": 973
+      },
+      "2017": {
+        "estimate": 973,
+        "actual": 1280
+      }
+    },
+    "Cotton": {
+      "2015": {
+        "estimate": 397,
+        "actual": 337
+      },
+      "2016": {
+        "estimate": 343,
+        "actual": 543
+      },
+      "2017": {
+        "estimate": 427,
+        "actual": 508
+      }
+    }
+  },
+  "Anantapur": {
+    "Rice": {
+      "2015": {
+        "estimate": 2823,
+        "actual": 2905
+      },
+      "2016": {
+        "estimate": 2870,
+        "actual": 2509
+      },
+      "2017": {
+        "estimate": 2796,
+        "actual": 2794
+      }
+    },
+    "Maize": {
+      "2015": {
+        "estimate": 4304,
+        "actual": 3121
+      },
+      "2016": {
+        "estimate": 3577,
+        "actual": 2626
+      },
+      "2017": {
+        "estimate": 3441,
+        "actual": 3936
+      }
+    },
+    "Groundnut": {
+      "2015": {
+        "estimate": 465,
+        "actual": 752
+      },
+      "2016": {
+        "estimate": 543,
+        "actual": 264
+      },
+      "2017": {
+        "estimate": 503,
+        "actual": 1075
+      }
+    },
+    "Bengal Gram": {
+      "2015": {
+        "estimate": 568,
+        "actual": 451
+      },
+      "2016": {
+        "estimate": 451,
+        "actual": 259
+      },
+      "2017": {
+        "estimate": 259,
+        "actual": 680
+      }
+    },
+    "Cotton": {
+      "2015": {
+        "estimate": 247,
+        "actual": 299
+      },
+      "2016": {
+        "estimate": 269,
+        "actual": 148
+      },
+      "2017": {
+        "estimate": 192,
+        "actual": 510
+      }
+    }
+  },
+  "Kadapa": {
+    "Rice": {
+      "2015": {
+        "estimate": 3206,
+        "actual": 3058
+      },
+      "2016": {
+        "estimate": 3085,
+        "actual": 3291
+      },
+      "2017": {
+        "estimate": 3200,
+        "actual": 2542
+      }
+    },
+    "Maize": {
+      "2015": {
+        "estimate": 6289,
+        "actual": 1645
+      },
+      "2016": {
+        "estimate": 5447,
+        "actual": 5152
+      },
+      "2017": {
+        "estimate": 5922,
+        "actual": 11369
+      }
+    },
+    "Groundnut": {
+      "2015": {
+        "estimate": 999,
+        "actual": 1651
+      },
+      "2016": {
+        "estimate": 1245,
+        "actual": 1002
+      },
+      "2017": {
+        "estimate": 1175,
+        "actual": 1615
+      }
+    },
+    "Bengal Gram": {
+      "2015": {
+        "estimate": 632,
+        "actual": 1130
+      },
+      "2016": {
+        "estimate": 1130,
+        "actual": 403
+      },
+      "2017": {
+        "estimate": 403,
+        "actual": 710
+      }
+    },
+    "Cotton": {
+      "2015": {
+        "estimate": 287,
+        "actual": 256
+      },
+      "2016": {
+        "estimate": 276,
+        "actual": 167
+      },
+      "2017": {
+        "estimate": 231,
+        "actual": 130
+      }
+    }
+  },
+  "Chittoor": {
+    "Rice": {
+      "2015": {
+        "estimate": 3282,
+        "actual": 3795
+      },
+      "2016": {
+        "estimate": 3477,
+        "actual": 3645
+      },
+      "2017": {
+        "estimate": 3480,
+        "actual": 3798
+      }
+    },
+    "Maize": {
+      "2015": {
+        "estimate": 5117,
+        "actual": 3604
+      },
+      "2016": {
+        "estimate": 4741,
+        "actual": 4194
+      },
+      "2017": {
+        "estimate": 4653,
+        "actual": 5537
+      }
+    },
+    "Groundnut": {
+      "2015": {
+        "estimate": 1024,
+        "actual": 1296
+      },
+      "2016": {
+        "estimate": 1124,
+        "actual": 813
+      },
+      "2017": {
+        "estimate": 1057,
+        "actual": 2033
+      }
+    },
+    "Cotton": {
+      "2015": {
+        "estimate": 396,
+        "actual": 316
+      },
+      "2016": {
+        "estimate": 346,
+        "actual": 396
+      },
+      "2017": {
+        "estimate": 379,
+        "actual": 481
+      }
+    }
+  }
+}

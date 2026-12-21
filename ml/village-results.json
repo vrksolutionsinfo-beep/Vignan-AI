@@ -1,0 +1,272 @@
+{
+  "train": 50956,
+  "validation": 408,
+  "convergence": {
+    "best_epoch": 14,
+    "stopped_epoch": 22,
+    "patience": 8,
+    "min_delta": 0.001,
+    "validation_nll": [
+      0.2708037197589874,
+      0.19580915570259094,
+      0.1855660378932953,
+      0.15850509703159332,
+      0.16053470969200134,
+      0.14653365314006805,
+      0.12925779819488525,
+      0.1359688937664032,
+      0.15126566588878632,
+      0.15475954115390778,
+      0.12051010131835938,
+      0.12065082788467407,
+      0.13789084553718567,
+      0.10886198282241821,
+      0.12093592435121536,
+      0.13871018588542938,
+      0.12912112474441528,
+      0.1326696127653122,
+      0.11819414049386978,
+      0.11099878698587418,
+      0.13640613853931427,
+      0.13857166469097137
+    ]
+  },
+  "calibration": 372,
+  "test": 2547,
+  "duplicate_images": 21,
+  "ungrouped": 17778,
+  "correct": 2487,
+  "accepted": 2363,
+  "accepted_correct": 2357,
+  "temperature": 1.1,
+  "classes": {
+    "Apple___Apple_scab": {
+      "test": 31,
+      "correct": 31,
+      "accepted": 29,
+      "accepted_correct": 29
+    },
+    "Apple___Black_rot": {
+      "test": 28,
+      "correct": 28,
+      "accepted": 28,
+      "accepted_correct": 28
+    },
+    "Apple___Cedar_apple_rust": {
+      "test": 16,
+      "correct": 15,
+      "accepted": 11,
+      "accepted_correct": 11
+    },
+    "Apple___healthy": {
+      "test": 79,
+      "correct": 79,
+      "accepted": 77,
+      "accepted_correct": 77
+    },
+    "Blueberry___healthy": {
+      "test": 71,
+      "correct": 71,
+      "accepted": 71,
+      "accepted_correct": 71
+    },
+    "Cherry_(including_sour)___Powdery_mildew": {
+      "test": 68,
+      "correct": 67,
+      "accepted": 67,
+      "accepted_correct": 67
+    },
+    "Cherry_(including_sour)___healthy": {
+      "test": 39,
+      "correct": 37,
+      "accepted": 36,
+      "accepted_correct": 36
+    },
+    "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": {
+      "test": 24,
+      "correct": 20,
+      "accepted": 13,
+      "accepted_correct": 13
+    },
+    "Corn_(maize)___Common_rust_": {
+      "test": 54,
+      "correct": 54,
+      "accepted": 54,
+      "accepted_correct": 54
+    },
+    "Corn_(maize)___Northern_Leaf_Blight": {
+      "test": 45,
+      "correct": 44,
+      "accepted": 40,
+      "accepted_correct": 39
+    },
+    "Corn_(maize)___healthy": {
+      "test": 53,
+      "correct": 53,
+      "accepted": 51,
+      "accepted_correct": 51
+    },
+    "Grape___Black_rot": {
+      "test": 56,
+      "correct": 55,
+      "accepted": 51,
+      "accepted_correct": 49
+    },
+    "Grape___Esca_(Black_Measles)": {
+      "test": 64,
+      "correct": 62,
+      "accepted": 58,
+      "accepted_correct": 57
+    },
+    "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": {
+      "test": 52,
+      "correct": 51,
+      "accepted": 49,
+      "accepted_correct": 49
+    },
+    "Grape___healthy": {
+      "test": 20,
+      "correct": 20,
+      "accepted": 18,
+      "accepted_correct": 18
+    },
+    "Orange___Haunglongbing_(Citrus_greening)": {
+      "test": 248,
+      "correct": 248,
+      "accepted": 246,
+      "accepted_correct": 246
+    },
+    "Peach___Bacterial_spot": {
+      "test": 105,
+      "correct": 105,
+      "accepted": 102,
+      "accepted_correct": 102
+    },
+    "Peach___healthy": {
+      "test": 20,
+      "correct": 20,
+      "accepted": 18,
+      "accepted_correct": 18
+    },
+    "Pepper,_bell___Bacterial_spot": {
+      "test": 48,
+      "correct": 48,
+      "accepted": 44,
+      "accepted_correct": 44
+    },
+    "Pepper,_bell___healthy": {
+      "test": 69,
+      "correct": 69,
+      "accepted": 68,
+      "accepted_correct": 68
+    },
+    "Potato___Early_blight": {
+      "test": 48,
+      "correct": 46,
+      "accepted": 44,
+      "accepted_correct": 44
+    },
+    "Potato___Late_blight": {
+      "test": 48,
+      "correct": 47,
+      "accepted": 45,
+      "accepted_correct": 45
+    },
+    "Potato___healthy": {
+      "test": 8,
+      "correct": 6,
+      "accepted": 4,
+      "accepted_correct": 4
+    },
+    "Raspberry___healthy": {
+      "test": 24,
+      "correct": 24,
+      "accepted": 24,
+      "accepted_correct": 24
+    },
+    "Soybean___healthy": {
+      "test": 238,
+      "correct": 237,
+      "accepted": 235,
+      "accepted_correct": 235
+    },
+    "Squash___Powdery_mildew": {
+      "test": 83,
+      "correct": 83,
+      "accepted": 83,
+      "accepted_correct": 83
+    },
+    "Strawberry___Leaf_scorch": {
+      "test": 55,
+      "correct": 54,
+      "accepted": 54,
+      "accepted_correct": 54
+    },
+    "Strawberry___healthy": {
+      "test": 24,
+      "correct": 24,
+      "accepted": 24,
+      "accepted_correct": 24
+    },
+    "Tomato___Bacterial_spot": {
+      "test": 96,
+      "correct": 91,
+      "accepted": 82,
+      "accepted_correct": 82
+    },
+    "Tomato___Early_blight": {
+      "test": 48,
+      "correct": 39,
+      "accepted": 30,
+      "accepted_correct": 30
+    },
+    "Tomato___Late_blight": {
+      "test": 86,
+      "correct": 79,
+      "accepted": 70,
+      "accepted_correct": 70
+    },
+    "Tomato___Leaf_Mold": {
+      "test": 44,
+      "correct": 41,
+      "accepted": 32,
+      "accepted_correct": 32
+    },
+    "Tomato___Septoria_leaf_spot": {
+      "test": 80,
+      "correct": 78,
+      "accepted": 67,
+      "accepted_correct": 67
+    },
+    "Tomato___Spider_mites Two-spotted_spider_mite": {
+      "test": 76,
+      "correct": 75,
+      "accepted": 74,
+      "accepted_correct": 72
+    },
+    "Tomato___Target_Spot": {
+      "test": 64,
+      "correct": 53,
+      "accepted": 35,
+      "accepted_correct": 35
+    },
+    "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+      "test": 244,
+      "correct": 243,
+      "accepted": 241,
+      "accepted_correct": 241
+    },
+    "Tomato___Tomato_mosaic_virus": {
+      "test": 17,
+      "correct": 16,
+      "accepted": 16,
+      "accepted_correct": 16
+    },
+    "Tomato___healthy": {
+      "test": 74,
+      "correct": 74,
+      "accepted": 72,
+      "accepted_correct": 72
+    }
+  }
+}

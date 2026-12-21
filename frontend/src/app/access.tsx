@@ -19,7 +19,6 @@ import {
   Drop,
   MapPin,
   Plant,
-  Sparkle,
 } from "@phosphor-icons/react";
 type Google = {
   initialize: (data: {
@@ -57,11 +56,13 @@ export function GoogleButton() {
     } | null>(null),
     [loadError, setLoadError] = useState(""),
     [oauthError, setOauthError] = useState(""),
+    [next, setNext] = useState(""),
     node = useRef<HTMLDivElement>(null),
     t = useText(),
     te = useContext(Language),
     { run, notice } = useAction();
   const callback = useRef(run);
+  const refreshChallenge = useRef<() => void>(() => {});
   useEffect(() => {
     callback.current = run;
   }, [run]);
@@ -70,26 +71,32 @@ export function GoogleButton() {
     const params = new URLSearchParams(location.search);
     const err = params.get("oauth_error");
     if (err) queueMicrotask(() => setOauthError(err));
+    const requested = requestedService(location.search);
+    if (requested) queueMicrotask(() => setNext(requested));
   }, []);
   useEffect(() => {
     let active = true;
-    api<{ nonce: string; client_id: string; oauth?: boolean }>(
-      "challenge",
-      "POST",
-    )
-      .then((res) => {
-        if (active) {
-          setLoadError("");
-          setChallenge(res);
-        }
-      })
-      .catch((e: unknown) => {
-        if (active) {
-          setLoadError(
-            e instanceof Error ? e.message : "Google unavailable",
-          );
-        }
-      });
+    const load = () => {
+      api<{ nonce: string; client_id: string; oauth?: boolean }>(
+        "challenge",
+        "POST",
+      )
+        .then((res) => {
+          if (active) {
+            setLoadError("");
+            setChallenge(res);
+          }
+        })
+        .catch((e: unknown) => {
+          if (active) {
+            setLoadError(
+              e instanceof Error ? e.message : "Google unavailable",
+            );
+          }
+        });
+    };
+    refreshChallenge.current = load;
+    load();
     return () => {
       active = false;
     };
@@ -102,7 +109,14 @@ export function GoogleButton() {
       client_id: challenge.client_id,
       nonce: challenge.nonce,
       callback: ({ credential }) =>
-        void callback.current(() => login("google", { credential })),
+        void callback.current(async () => {
+          try {
+            await login("google", { credential });
+          } catch (e) {
+            refreshChallenge.current();
+            throw e;
+          }
+        }),
     });
     id.renderButton(div, {
       theme: "filled_blue",
@@ -115,7 +129,6 @@ export function GoogleButton() {
       div.replaceChildren();
     };
   }, [challenge, ready, te]);
-  const next = typeof location !== "undefined" ? requestedService(location.search) : "";
   const oauthUrl = challenge?.oauth
     ? "/api/google/login" + (next ? "?next=" + encodeURIComponent(next) : "")
     : "";
@@ -157,10 +170,7 @@ export function Access({ signup }: { signup: boolean }) {
   return (
     <>
       {service && <p className="next-service">{t("Continue to ", "తర్వాత ")}<strong>{t(service[2],service[3])}</strong></p>}
-    <Cards>
-      <Card
-        title={signup ? t("Your details", "మీ వివరాలు") : t("Sign in", "ప్రవేశించండి")}
-      >
+    <section className="auth-panel">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -182,12 +192,10 @@ export function Access({ signup }: { signup: boolean }) {
           </button>
           {notice}
         </form>
-      </Card>
-      <Card title={signup ? t("Or", "లేదా") : t("Other options", "ఇతర ఎంపికలు")}>
-        <GoogleButton />
-      </Card>
+      <div className="auth-google"><GoogleButton /></div>
+      <div className="auth-links">
       {signup ? (
-        <Card title={t("Privacy", "గోప్యత")}>
+        <>
           <p>
             {t("You agree to the", "మీరు అంగీకరిస్తున్నవి")}{" "}
             <Link prefetch={false} href="/terms">
@@ -201,9 +209,9 @@ export function Access({ signup }: { signup: boolean }) {
           <Link prefetch={false} href={"/sign-in" + suffix}>
             {t("Sign in", "ప్రవేశించండి")}
           </Link>
-        </Card>
+        </>
       ) : (
-        <Card title={t("Help", "సహాయం")}>
+        <>
           <p>
             <Link prefetch={false} href="/reset-password">
               {t(
@@ -217,9 +225,10 @@ export function Access({ signup }: { signup: boolean }) {
               {t("New here? Create an account.", "కొత్తవారా? ఖాతా సృష్టించండి.")}
             </Link>
           </p>
-        </Card>
+        </>
       )}
-    </Cards>
+      </div>
+    </section>
     </>
   );
 }
@@ -311,7 +320,7 @@ export function Onboarding({ user }: { user: User }) {
     <div className="onboard-shell">
       <div className="onboard-hero">
         <div className="onboard-badge">
-          <Sparkle size={16} weight="fill" aria-hidden="true" />
+          <Plant size={16} weight="fill" aria-hidden="true" />
           {t("Step 1 · Farm & Crop Setup", "దశ 1 · పొలం, పంట వివరాలు")}
         </div>
         <h2>
@@ -339,6 +348,7 @@ export function Onboarding({ user }: { user: User }) {
           </div>
           <div className="onboard-map-wrap">
             <Field
+              greenery
               point={pin || { lat: 16.506, lon: 80.648 }}
               pin={set}
               place={

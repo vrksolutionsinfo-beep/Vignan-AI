@@ -4,14 +4,16 @@ import { randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
 import titles from "../src/app/titles.json";
 
+const origin = "http://127.0.0.1:"+Number(process.env.PLAYWRIGHT_PORT || 3119);
+
 test("farmer, officer and admin journeys", async ({ browser, request }) => {
   test.setTimeout(600000);
   const password = randomUUID();
   const server = spawn(
-    process.env.TEST_PYTHON || "python",
-    ["../scripts/preview.py"],
+    process.execPath,
+    ["tests/preview.mjs"],
     {
-      env: { ...process.env, VIGNAN_TEST_PASS: password },
+      env: { ...process.env, DATABASE_URL: "", APP_ENV: "test", CORS_ORIGINS: origin, VIGNAN_TEST_PASS: password },
       windowsHide: true,
       stdio: "inherit",
     },
@@ -72,7 +74,7 @@ test("farmer, officer and admin journeys", async ({ browser, request }) => {
       staff = await open(),
       admin = await open();
     const visit = async (p: Page, route: string) => {
-      await p.goto("http://127.0.0.1:3000" + route, {
+      await p.goto(origin + route, {
         waitUntil: "domcontentloaded",
       });
       await p.waitForSelector("h1", { timeout: 30000 });
@@ -117,17 +119,39 @@ test("farmer, officer and admin journeys", async ({ browser, request }) => {
       timeout: 40000,
     });
     await farmer.setViewportSize({width: 390, height: 844});
+    await visit(farmer, "/assistant");
+    await farmer.getByRole("button", {name:"My farm", exact:true}).click();
+    await expect(farmer.getByText(/Krishna.*Vijayawada Rural.*Rice.*Clay.*Canal/)).toBeVisible();
+    await farmer.getByRole("button", {name:"What should I plant?"}).click();
+    await farmer.getByRole("link", {name:/Compare seasonal crops/}).click();
+    await farmer.getByLabel("Planning season").selectOption("Rabi");
+    await expect(farmer.locator(".crop-rec-btn").filter({hasText:"Bengal Gram"})).toBeVisible();
+    await farmer.getByLabel("Planning season").selectOption("Kharif");
+    await expect(farmer.locator(".crop-rec-btn").filter({hasText:"Cotton"})).toBeVisible();
+    await expect(farmer.locator(".crop-rec-btn").filter({hasText:"Bengal Gram"})).toHaveCount(0);
     await visit(farmer, "/water");
     await farmer.getByLabel("Field area in hectares").fill("0.5");
     await expect(farmer.getByText(/20,000 L net deficit/)).toBeVisible();
     await visit(farmer, "/doctor");
     await farmer.locator('input[name=crop]').fill("Mango");
-    await farmer.locator('input[type=file]').setInputFiles("public/crop.webp");
+    await farmer.locator('input[type=file]').setInputFiles("../docs/crop-examples/Chilli-cercospora.jpg");
     await farmer.getByRole("button", { name: "Check my crop" }).click();
     await expect(farmer.getByText("No confirmed diagnosis")).toBeVisible({timeout: 30000});
     await expect(farmer.getByText(/Other symptoms or crops/)).toBeVisible();
     await expect(farmer.getByText(/Check both sides of leaves/)).toBeVisible();
     await expect(farmer.getByText("Review requested")).toHaveCount(0);
+    if (process.env.VILLAGE_TEST_PHOTO) {
+      await visit(farmer, "/doctor");
+      await farmer.getByRole("button", { name: "Apple", exact: true }).click();
+      await farmer.locator('input[type=file]').setInputFiles(process.env.VILLAGE_TEST_PHOTO);
+      await farmer.getByRole("button", {name: "Check my crop"}).click();
+      await expect(farmer.getByText("Possible match · Apple", {exact:true})).toBeVisible({timeout:30000});
+      await expect(farmer.getByText(/Gather fallen leaves/)).toBeVisible();
+      await expect(farmer.getByText("Review requested")).toHaveCount(0);
+      await visit(farmer, "/assistant");
+      await farmer.getByRole("button", {name:"My last scan", exact:true}).click();
+      await expect(farmer.getByText(/Apple scab.*Gather fallen leaves/)).toBeVisible();
+    }
     if (process.env.RICE_TEST_PHOTO) {
       await visit(farmer, "/doctor");
       await farmer.locator('input[type=file]').setInputFiles(process.env.RICE_TEST_PHOTO);

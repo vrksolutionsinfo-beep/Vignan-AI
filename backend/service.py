@@ -377,10 +377,8 @@ def administration(user=Depends(admin), db=Depends(database)):
                 "Open-Meteo",
                 "GloFAS",
                 "NOAA IBTrACS",
-                "MapTiler",
                 "Copernicus",
                 "NASA FIRMS",
-                "watsonx",
                 "IMD",
             )
         ],

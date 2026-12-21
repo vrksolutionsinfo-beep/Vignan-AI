@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
-import growth, main, sources
+import growth, requests, sources
 from test_app import sessions, account, farm
 
 
@@ -33,8 +33,7 @@ def test_keyless_questions_and_week_plan(sessions,monkeypatch):
     b = account(sessions,"fieldsecond")
     for client in (a,b):
         assert client.put("/api/farm",json={**farm,"crop":"Chilli"}).status_code == 200
-    monkeypatch.setenv("ENABLE_WATSONX","0")
-    monkeypatch.setattr(main,"token",lambda *_: pytest.fail("unexpected cloud call"))
+    monkeypatch.setattr(requests.sessions.Session, "request", lambda *a, **kw: pytest.fail("unexpected network call"))
     monkeypatch.setattr(sources,"summary",lambda *_: {"days":[{"date":"2026-08-01","rain":1.2}],"updated":"test"})
     def ask(text,lang="en",client=a):
         r=client.post("/api/ask",json={"text":text,"lang":lang})

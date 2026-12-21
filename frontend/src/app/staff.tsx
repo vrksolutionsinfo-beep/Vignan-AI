@@ -274,41 +274,51 @@ function Compose({ data }: { data: Report }) {
             });
           }}
         >
-          <select name="kind" aria-label="Type">
-            {[
-              "heavy_rain",
-              "flood",
-              "cyclone",
-              "heat",
-              "dry_spell",
-              "irrigation",
-            ].map((v, i) => (
-              <option value={v} key={v}>
-                {t(
-                  v.replaceAll("_", " "),
-                  ["భారీ వర్షం", "వరద", "తుఫాను", "వేడి", "వర్షాభావం", "సాగునీరు"][i],
-                )}
-              </option>
-            ))}
-          </select>
-          <select name="severity" aria-label="Severity">
-            {["Advisory", "Warning", "Danger"].map((v, i) => (
-              <option key={v} value={v}>
-                {t(v, ["సూచన", "హెచ్చరిక", "ప్రమాదం"][i])}
-              </option>
-            ))}
-          </select>
-          <select
-            required
-            name="district"
-            aria-label="District"
-            value={district}
-            onChange={(e) => set(e.target.value)}
-          >
-            {Array.from(new Set(data.areas.map((r) => r.district))).map((v) => (
-              <option key={v}>{v}</option>
-            ))}
-          </select>
+          <label className="field">
+            <span>{t("Alert type", "సూచన రకం")}</span>
+            <select name="kind">
+              {[
+                "heavy_rain",
+                "flood",
+                "cyclone",
+                "heat",
+                "dry_spell",
+                "irrigation",
+              ].map((v, i) => (
+                <option value={v} key={v}>
+                  {t(
+                    v.replaceAll("_", " "),
+                    ["భారీ వర్షం", "వరద", "తుఫాను", "వేడి", "వర్షాభావం", "సాగునీరు"][i],
+                  )}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span>{t("Severity", "తీవ్రత")}</span>
+            <select name="severity">
+              {["Advisory", "Warning", "Danger"].map((v, i) => (
+                <option key={v} value={v}>
+                  {t(v, ["సూచన", "హెచ్చరిక", "ప్రమాదం"][i])}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span>{t("District", "జిల్లా")}</span>
+            <select
+              required
+              name="district"
+              value={district}
+              onChange={(e) => set(e.target.value)}
+            >
+              {Array.from(new Set(data.areas.map((r) => r.district))).map(
+                (v) => (
+                  <option key={v}>{v}</option>
+                ),
+              )}
+            </select>
+          </label>
           <label>
             {t("Target mandals", "మండలాలు")}
             <select required name="mandals" multiple>
@@ -326,14 +336,15 @@ function Compose({ data }: { data: Report }) {
           />
           {["Message in English", "What to do", "తెలుగు సందేశం", "ఏం చేయాలి"].map(
             (v, i) => (
-              <textarea
-                aria-label={v}
-                key={v}
-                name={["en", "action", "te", "actionTe"][i]}
-                placeholder={v}
-                required
-                maxLength={1200}
-              />
+              <label className="field" key={v}>
+                <span>{v}</span>
+                <textarea
+                  name={["en", "action", "te", "actionTe"][i]}
+                  placeholder={v}
+                  required
+                  maxLength={1200}
+                />
+              </label>
             ),
           )}
           {!district && t("No registered farms", "నమోదైన పొలాలు లేవు")}
@@ -344,9 +355,25 @@ function Compose({ data }: { data: Report }) {
         </form>
       </Card>
       <Card title={t("Preview", "ముందస్తు వీక్షణ")}>
-        {preview.map((v, i) => (
-          <p key={i}>{v}</p>
-        ))}
+        <div className="advisory-preview">
+          <strong>{district}</strong>
+          {!preview.some((v, i) => i > 0 && v) && (
+            <p className="entry-note">
+              {t(
+                "Your English and Telugu messages will appear here as you type.",
+                "మీరు రాస్తున్న ఇంగ్లీష్, తెలుగు సందేశాలు ఇక్కడ కనిపిస్తాయి.",
+              )}
+            </p>
+          )}
+          {preview.map(
+            (v, i) =>
+              v && (
+                <p key={i} lang={i >= 3 ? "te" : "en"}>
+                  {v}
+                </p>
+              ),
+          )}
+        </div>
       </Card>
     </Cards>
   );

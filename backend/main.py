@@ -25,8 +25,6 @@ from pydantic import Field
 from typing import Literal
 from datetime import datetime, timezone, timedelta
 from time import monotonic
-from functools import lru_cache
-import requests
 import re
 
 
@@ -220,20 +218,6 @@ class Question(Input):
     lang: Literal["en", "te"]
 
 
-@lru_cache(2)
-def token(period):
-    r = requests.post(
-        "https://iam.cloud.ibm.com/identity/token",
-        data={
-            "grant_type": "urn:ibm:params:oauth:grant-type:apikey",
-            "apikey": env("WATSONX_API_KEY"),
-        },
-        timeout=6,
-    )
-    r.raise_for_status()
-    return r.json()["access_token"]
-
-
 @app.post("/api/ask")
 def ask(q: Question, user=Depends(current), db=Depends(database)):
     te = q.lang == "te"
@@ -250,13 +234,8 @@ def ask(q: Question, user=Depends(current), db=Depends(database)):
     local = local_help.answer(q.text, q.lang, user, db)
     if local:
         return local
-    cloud = env("ENABLE_WATSONX", "0") == "1"
-    weather = re.search("rain|weather|forecast|వర్ష|వాతావరణ", q.text, re.I)
-    if not weather and not cloud:
+    if not re.search("rain|weather|forecast|వర్ష|వాతావరణ", q.text, re.I):
         return {"text": fallback}
-    passages = [
-        r[q.lang] + " · " + r["source"] + " · " + r["at"] for r in advice(user, db)[:10]
-    ]
     try:
         result = sources.summary(user.farm["lat"], user.farm["lon"])
         if result["days"]:
@@ -272,50 +251,7 @@ def ask(q: Question, user=Depends(current), db=Depends(database)):
                     + " · Open-Meteo · "
                     + result["updated"]
                 )
-                if re.search("rain|weather|forecast|వర్ష|వాతావరణ", q.text, re.I):
-                    return {"text": text}
-                passages.append(text)
+                return {"text": text}
     except HTTPException:
         pass
-    if cloud and passages and env("WATSONX_API_KEY") and env("WATSONX_URL"):
-        try:
-            output = sources.fetch(
-                "watsonx",
-                env("WATSONX_URL").rstrip("/") + "/ml/v1/text/chat",
-                {"version": "2024-05-31"},
-                headers={"Authorization": "Bearer " + token(int(monotonic() / 600))},
-                body={
-                    "project_id": env("WATSONX_PROJECT_ID"),
-                    "model_id": env("WATSONX_MODEL_ID")
-                    or "meta-llama/llama-3-3-70b-instruct",
-                    "messages": [
-                        {
-                            "role": "system",
-                            "content": "Return only the 1-based passage number answering the question, or 0 if unsupported.",
-                        },
-                        {
-                            "role": "user",
-                            "content": str(list(enumerate(passages, 1)))
-                            + " Question: "
-                            + q.text,
-                        },
-                    ],
-                    "max_tokens": 8,
-                },
-            )
-            selection = int(output["choices"][0]["message"]["content"])
-            if 0 < selection <= len(passages):
-                return {"text": passages[selection - 1]}
-        except (
-            HTTPException,
-            requests.RequestException,
-            KeyError,
-            IndexError,
-            ValueError,
-            TypeError,
-        ):
-            return {
-                "text": ("watsonx అందుబాటులో లేదు. " if te else "watsonx unavailable. ")
-                + fallback
-            }
     return {"text": fallback}

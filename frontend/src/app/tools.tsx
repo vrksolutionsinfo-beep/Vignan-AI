@@ -5,6 +5,7 @@ import { CalendarCheck, Wallet, Bank, Bug, Trash, Info, CheckCircle, Camera, Lea
 import { Card, Cards, Input, Row, Stat, Language, useAction, useData, useText } from "./ui";
 import { api, clear, upload, User } from "./lib";
 import { Field } from "./visuals";
+import { CropLogo } from "./crop-logo";
 
 const money = (v: number) => "Rs " + Math.round(v).toLocaleString("en-IN");
 const lines = (s: FormDataEntryValue | null) =>
@@ -15,7 +16,35 @@ const lines = (s: FormDataEntryValue | null) =>
 
 // ----------------------------------------------------------------- calendar
 type Task = { id: number; state: "open" | "done"; title: string; te?: string; due: string; sensitive: boolean; plan: boolean };
-type Cal = { tasks: Task[]; day: number | null; crop: string | null; stage: string | null; rain_soon: number | null; has_plan: boolean };
+type Stage = {
+  id: string;
+  name_en: string;
+  name_te: string;
+  start_day: number;
+  end_day: number;
+  start_date: string;
+  end_date: string;
+  focus_en: string;
+  focus_te: string;
+  status: "done" | "current" | "upcoming";
+};
+type Guide = {
+  supported: boolean;
+  crop: string;
+  crop_te: string | null;
+  sowing: string;
+  day: number | null;
+  adaptation_en: string;
+  adaptation_te: string;
+  duration_days: [number, number] | null;
+  current_stage: Stage | null;
+  stages: Stage[];
+  assumptions_en: string;
+  assumptions_te: string;
+  source_name: string | null;
+  source_url: string | null;
+};
+type Cal = { season?: [string, string]; tasks: Task[]; day: number | null; crop: string | null; stage: string | null; rain_soon: number | null; has_plan: boolean; guide?: Guide | null };
 export function Calendar() {
   const t = useText(),
     te = useContext(Language),
@@ -26,17 +55,56 @@ export function Calendar() {
     open = tasks.filter((x) => x.state === "open"),
     done = tasks.filter((x) => x.state === "done");
   const rain = cal.data?.rain_soon;
+  const guide = cal.data?.guide;
+  const activeOpen = open.filter((x) => !x.plan || x.due >= today);
+  const earlierPlan = open.filter((x) => x.plan && x.due < today);
+  const renderTask = (x: Task) => (
+    <div className="row" key={x.id}>
+      <CalendarCheck size={20} />
+      <div>
+        {te && x.te ? x.te : x.title}
+        <small className={!x.plan && x.due < today ? "Warning" : ""}>
+          {x.due < today
+            ? x.plan
+              ? t("Earlier in season (unconfirmed) · ", "సీజన్‌లో ముందుది (నిర్ధారించలేదు) · ")
+              : t("Overdue · ", "గడువు దాటింది · ")
+            : ""}
+          {x.due}
+          {x.sensitive && rain == null ? t(" · Forecast unavailable", " · వాతావరణ సూచన అందుబాటులో లేదు") : ""}
+          {x.sensitive && rain != null && rain >= 10 ? " · " + t("Rain expected: " + rain + " mm. Consider waiting.", "వర్షం: " + rain + " మి.మీ. వేచి ఉండటం మంచిది.") : ""}
+        </small>
+      </div>
+      <button className="plain" style={{ width: 44 }} aria-label={t("Mark done", "పూర్తయింది")} onClick={() => set(x, "done")}>
+        <CheckCircle size={22} />
+      </button>
+    </div>
+  );
   const set = (x: Task, state: "open" | "done") => void a.run(async () => { await api("calendar/" + x.id + "/" + state, "PUT"); cal.retry(); });
   return (
     <Cards>
-      <Card title={cal.data?.crop ? cal.data.crop + (cal.data.stage ? " · " + cal.data.stage : "") : t("Season", "సీజన్")}>
+      <Card title={cal.data?.crop ? (te && guide?.crop_te ? guide.crop_te : cal.data.crop) + (cal.data.stage ? " · " + cal.data.stage : "") : t("Season", "సీజన్")}>
         {cal.state || (
-          <div className="stats">
-            <Stat title={t("Days since sowing", "విత్తిన తర్వాత రోజులు")} value={cal.data?.day != null ? "Day " + cal.data.day : "?"} />
-            <Stat title={t("Open tasks", "పెండింగ్ పనులు")} value={open.length} />
+          <div className="cal-head">
+            {cal.data?.crop && <CropLogo name={cal.data.crop} size={46} />}
+            <div className="stats" style={{ flex: 1 }}>
+              <Stat title={t("Days since sowing", "విత్తిన తర్వాత రోజులు")} value={cal.data?.day != null ? t("Day ", "రోజు ") + cal.data.day : "?"} />
+              <Stat title={t("Open tasks", "పెండింగ్ పనులు")} value={open.length} />
+              {guide?.current_stage && (
+                <Stat
+                  title={t("Estimated stage", "అంచనా దశ")}
+                  value={te ? guide.current_stage.name_te : guide.current_stage.name_en}
+                />
+              )}
+            </div>
           </div>
         )}
-        {cal.data?.crop && !cal.data.has_plan && <small>{t("No seasonal template for this crop. Start with a field check.", "ఈ పంటకు సీజన్ ప్రణాళిక లేదు. పొలం తనిఖీతో ప్రారంభించండి.")}</small>}
+        {cal.data?.season && <Link className="row" href="/crops">{cal.data.season[te ? 1 : 0]} · {t("Compare crops for this season", "ఈ కాలానికి పంటలు పోల్చండి")} →</Link>}
+        {guide && (te ? guide.adaptation_te : guide.adaptation_en) && (
+          <p className="cal-note">{te ? guide.adaptation_te : guide.adaptation_en}</p>
+        )}
+        {cal.data?.crop && !guide?.supported && !cal.data.has_plan && (
+          <small>{t("No verified stage-by-stage calendar for this crop yet. Start with a field check and add local tasks below.", "ఈ పంటకు నిర్ధారిత దశలవారీ క్యాలెండర్ ఇంకా లేదు. పొలం తనిఖీతో ప్రారంభించి స్థానిక పనులు క్రింద నమోదు చేయండి.")}</small>
+        )}
         {cal.data?.crop && <>
           <p>{t("Inspect leaves today, review soil moisture in two days and compare photos in a week.", "ఈరోజు ఆకులు, రెండు రోజుల్లో నేల తేమ చూసి, వారం తర్వాత ఫోటోలు పోల్చండి.")}</p>
           <button className="secondary" disabled={a.busy} onClick={() => void a.run(async () => {
@@ -47,44 +115,86 @@ export function Calendar() {
           </button>
         </>}
       </Card>
-      <Card title={t("Tasks", "పనులు")}>
-        {open.length ? (
-          open.map((x) => (
-            <div className="row" key={x.id}>
-              <CalendarCheck size={20} />
-              <div>
-                {te && x.te ? x.te : x.title}
-                <small className={x.due < today ? "Warning" : ""}>
-                  {x.due < today ? t("Overdue · ", "గడువు దాటింది · ") : ""}
-                  {x.due}
-                  {x.sensitive && rain == null ? t(" · Forecast unavailable", " · వాతావరణ సూచన అందుబాటులో లేదు") : ""}
-                  {x.sensitive && rain != null && rain >= 10 ? " · " + t("Rain expected: " + rain + " mm. Consider waiting.", "వర్షం: " + rain + " మి.మీ. వేచి ఉండటం మంచిది.") : ""}
-                </small>
-              </div>
-              <button className="plain" style={{ width: 44 }} aria-label={t("Mark done", "పూర్తయింది")} onClick={() => set(x, "done")}>
-                <CheckCircle size={22} />
-              </button>
-            </div>
-          ))
-        ) : (
-          <p className="muted">{t("No open tasks.", "పెండింగ్ పనులు లేవు.")}</p>
-        )}
-        {done.length > 0 && (
-          <details>
-            <summary>{t("Done", "పూర్తయినవి")} ({done.length})</summary>
-            {done.slice(-20).map((x) => (
-              <div className="row" key={x.id}>
-                <CheckCircle size={20} weight="fill" />
-                <div>
-                  {te && x.te ? x.te : x.title}
-                  <small>{x.due}</small>
+      {guide?.supported && guide.stages.length > 0 && (
+        <Card title={t("Crop stage guide (sowing to harvest)", "పంట దశల మార్గదర్శి (విత్తనం నుండి కోత వరకు)")}>
+          {guide.duration_days && (
+            <small>
+              {t(
+                `Typical duration: ${guide.duration_days[0]}–${guide.duration_days[1]} days from ${guide.sowing}.`,
+                `సాధారణ కాలపరిమితి: ${guide.sowing} నుండి ${guide.duration_days[0]}–${guide.duration_days[1]} రోజులు.`,
+              )}
+            </small>
+          )}
+          <div className="cal-stages">
+            {guide.stages.map((s) => (
+              <div key={s.id} className={`cal-stage cal-stage-${s.status}`}>
+                <div className="cal-stage-top">
+                  <strong>{te ? s.name_te : s.name_en}</strong>{" "}
+                  <span className="cal-stage-pill">
+                    {s.status === "current"
+                      ? t("Current", "ప్రస్తుత దశ")
+                      : s.status === "done"
+                        ? t("Completed", "పూర్తయింది")
+                        : t("Upcoming", "రాబోయేది")}
+                  </span>
                 </div>
-                <button className="plain" style={{ width: 44 }} aria-label={t("Delete", "తొలగించు")} onClick={() => void a.run(async () => { await api("calendar/" + x.id, "DELETE"); cal.retry(); })}>
-                  <Trash size={20} />
-                </button>
+                <small className="cal-stage-dates">
+                  {s.start_date} – {s.end_date} · {t("Day", "రోజు")} {s.start_day}–{s.end_day}
+                </small>
+                <p>{te ? s.focus_te : s.focus_en}</p>
               </div>
             ))}
-          </details>
+          </div>
+          <small className="cal-assumptions">
+            <strong>{t("Assumptions & variability: ", "అంచనా పరిమితులు: ")}</strong>
+            {te ? guide.assumptions_te : guide.assumptions_en}
+          </small>
+          {guide.source_url && guide.source_name && (
+            <small>
+              {t("Source: ", "మూలం: ")}
+              <a href={guide.source_url} target="_blank" rel="noreferrer">
+                {guide.source_name}
+              </a>
+            </small>
+          )}
+        </Card>
+      )}
+      <Card title={t("Tasks", "పనులు")}>
+        {cal.state || (
+          <>
+            {activeOpen.length ? (
+              activeOpen.map(renderTask)
+            ) : (
+              <p className="muted">
+                {earlierPlan.length
+                  ? t("No upcoming tasks. Review earlier seasonal tasks below.", "రాబోయే పనులు లేవు. ముందు సీజన్ పనులను క్రింద చూడండి.")
+                  : t("No open tasks.", "పెండింగ్ పనులు లేవు.")}
+              </p>
+            )}
+            {earlierPlan.length > 0 && (
+              <details>
+                <summary>{t("Earlier seasonal tasks (unconfirmed)", "ముందు సీజన్ పనులు (నిర్ధారించనివి)")} ({earlierPlan.length})</summary>
+                {earlierPlan.map(renderTask)}
+              </details>
+            )}
+            {done.length > 0 && (
+              <details>
+                <summary>{t("Done", "పూర్తయినవి")} ({done.length})</summary>
+                {done.slice(-20).map((x) => (
+                  <div className="row" key={x.id}>
+                    <CheckCircle size={20} weight="fill" />
+                    <div>
+                      {te && x.te ? x.te : x.title}
+                      <small>{x.due}</small>
+                    </div>
+                    <button className="plain" style={{ width: 44 }} aria-label={t("Delete", "తొలగించు")} onClick={() => void a.run(async () => { await api("calendar/" + x.id, "DELETE"); cal.retry(); })}>
+                      <Trash size={20} />
+                    </button>
+                  </div>
+                ))}
+              </details>
+            )}
+          </>
         )}
       </Card>
       <Card title={t("Add a task", "పని జోడించండి")}>

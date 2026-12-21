@@ -78,8 +78,13 @@ export type Weather = {
   score: number | null;
   current: {
     temperature_2m?: number;
+    apparent_temperature?: number;
     relative_humidity_2m?: number;
     wind_speed_10m?: number;
+    precipitation?: number;
+    rain?: number;
+    weather_code?: number;
+    cloud_cover?: number;
     time?: string;
   };
   factors: {
@@ -90,8 +95,54 @@ export type Weather = {
     weight: number;
   }[];
 };
-export type Day = { date: string; rain: number | null; et: number | null };
-type Hour = { time: string; temp: number | null; rain: number | null };
+export type WeatherMapPoint = {
+  lat: number;
+  lon: number;
+  label: string;
+  is_center: boolean;
+  temp: number | null;
+  humidity: number | null;
+  precipitation: number | null;
+  rain: number | null;
+  weather_code: number | null;
+  cloud_cover: number | null;
+  wind_speed: number | null;
+  wind_dir?: number | null;
+  pressure?: number | null;
+};
+export type RadarFrame = {
+  time: number;
+  path: string;
+  tile_url: string;
+};
+export type WeatherMapData = {
+  updated: string;
+  source: string;
+  radar: {
+    host: string;
+    path: string;
+    time: number;
+    tile_url: string;
+    frames?: RadarFrame[];
+  } | null;
+  points: WeatherMapPoint[];
+};
+export type Day = {
+  date: string;
+  rain: number | null;
+  et: number | null;
+  prob?: number | null;
+  weather_code?: number | null;
+  temp_min?: number | null;
+  temp_max?: number | null;
+};
+type Hour = {
+  time: string;
+  temp: number | null;
+  rain: number | null;
+  prob?: number | null;
+  weather_code?: number | null;
+};
 export type Admin = {
   users: User[];
   logs: { id: number; at: string; event: string }[];

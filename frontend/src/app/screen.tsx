@@ -96,10 +96,10 @@ function Content({
                 t("Why: to show weather, flood and cyclone information for your farm, diagnose crop problems, show market prices, send alerts you asked for, and let agriculture officers help you.", "ఎందుకు: మీ పొలానికి వాతావరణం, వరద, తుఫాను సమాచారం చూపించడానికి, పంట సమస్యలను గుర్తించడానికి, మార్కెట్ ధరలు చూపించడానికి, మీరు కోరిన హెచ్చరికలు పంపడానికి, వ్యవసాయ అధికారులు సహాయం చేయడానికి."),
                 t("Location is used only with your consent. Photos are used to improve Crop Doctor only if you tick the permission box.", "మీ అనుమతితోనే స్థానం వాడతాము. అనుమతి పెట్టెను టిక్ చేస్తేనే ఫోటోలను Crop Doctor మెరుగుదలకు వాడతాము."),
                 t("Agriculture officers and administrators can see your photos and farm details when you ask for help or when they review alerts. Outbreak maps show only counts, never names.", "మీరు సహాయం కోరినప్పుడు లేదా హెచ్చరికలు సమీక్షించేటప్పుడు వ్యవసాయ అధికారులు, నిర్వాహకులు మీ ఫోటోలు, పొలం వివరాలు చూడగలరు. వ్యాధి పటాలు సంఖ్యలను మాత్రమే చూపిస్తాయి, పేర్లను కాదు."),
-                t("Services we use: Open-Meteo and OpenWeather (weather, your farm coordinates are sent), MapTiler or OpenFreeMap (map tiles), Copernicus and NASA FIRMS (satellite data), data.gov.in Agmarknet (prices), Google (sign-in), IBM watsonx (assistant questions you type). Crop photos are analysed on our own server.", "మేము వాడే సేవలు: Open-Meteo, OpenWeather (వాతావరణం, మీ పొలం కోఆర్డినేట్లు పంపబడతాయి), MapTiler లేదా OpenFreeMap (పటాలు), Copernicus, NASA FIRMS (ఉపగ్రహ డేటా), data.gov.in Agmarknet (ధరలు), Google (సైన్-ఇన్), IBM watsonx (మీరు టైప్ చేసే అసిస్టెంట్ ప్రశ్నలు). పంట ఫోటోలు మా సొంత సర్వర్‌లోనే విశ్లేషించబడతాయి."),
+                t("Services we use: Open-Meteo and OpenWeather (weather, your farm coordinates are sent), OpenFreeMap (map tiles), Copernicus and NASA FIRMS (satellite data), data.gov.in Agmarknet (prices), Google (sign-in). Our server handles your assistant questions and crop photos locally.", "మేము వాడే సేవలు: Open-Meteo, OpenWeather (వాతావరణం, మీ పొలం కోఆర్డినేట్లు పంపబడతాయి), OpenFreeMap (పటాలు), Copernicus, NASA FIRMS (ఉపగ్రహ డేటా), data.gov.in Agmarknet (ధరలు), Google (సైన్-ఇన్). మీ ప్రశ్నలు, పంట ఫోటోలు మా సర్వర్‌లోనే విశ్లేషించబడతాయి."),
                 t("We do not sell your data and do not show targeted advertising based on it. Announcements in the app are chosen by the app, not tracked per person.", "మేము మీ సమాచారాన్ని అమ్మము, దాని ఆధారంగా లక్ష్య ప్రకటనలు చూపించము. యాప్‌లోని ప్రకటనలను యాప్ ఎంచుతుంది, వ్యక్తి వారీగా ట్రాక్ చేయదు."),
                 t("You can download your data and delete your account in the app (Profile, then Delete account), or on the page /delete-account without the app. Deletion removes your account, farm details, photos, results, ledger, calendar, price alerts and notifications.", "మీరు యాప్‌లో (వివరాలు, ఖాతా తొలగించండి) లేదా యాప్ లేకుండా /delete-account పేజీలో మీ సమాచారం డౌన్‌లోడ్ చేసి, ఖాతా తొలగించవచ్చు. తొలగింపు మీ ఖాతా, పొలం వివరాలు, ఫోటోలు, ఫలితాలు, ఖాతా పుస్తకం, క్యాలెండర్, ధర హెచ్చరికలు, నోటిఫికేషన్లను తొలగిస్తుంది."),
-                t("Contact: " + (process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "set NEXT_PUBLIC_SUPPORT_EMAIL"), "సంప్రదింపు: " + (process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "NEXT_PUBLIC_SUPPORT_EMAIL సెట్ చేయండి")),
+                ...(process.env.NEXT_PUBLIC_SUPPORT_EMAIL ? [t("Contact · ", "సంప్రదింపు · ") + process.env.NEXT_PUBLIC_SUPPORT_EMAIL] : []),
               ]
           ).map((line) => (
             <p key={line}>{line}</p>
@@ -149,6 +149,8 @@ function Content({
         <Card title={t("Access denied", "అనుమతి లేదు")}>{t("Your role cannot open this page.", "మీ పాత్రకు ఈ పేజీ తెరిచే అనుమతి లేదు.")}</Card>
       </Cards>
     );
+  if ((path === "/admin" && user.role!=="admin") || (path.startsWith("/officer") && user.role==="farmer"))
+    return <Card title={t("Access denied","అనుమతి లేదు")}>{t("Your role cannot open this page.","మీ పాత్రకు ఈ పేజీ తెరిచే అనుమతి లేదు.")}</Card>;
   if (path === "/admin") return <Administration user={user} />;
   if (path.startsWith("/officer")) return <Officer user={user} path={path} />;
   if (path === "/alerts")

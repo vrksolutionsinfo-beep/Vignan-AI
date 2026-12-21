@@ -1,10 +1,19 @@
 # Vignan AI 2.0
 
-Run from the v2 directory with Node 22+ and Python 3.12+. This is an isolated installation. Existing accounts in the earlier version are separate. The default local database is data/platform.db. An explicitly configured DATABASE_URL overrides it. Use postgresql+psycopg for PostgreSQL. The current geometry calculations use coordinates, with no PostGIS dependency.
+The Next.js application serves the UI and the same-origin API. Supabase Postgres stores accounts, sessions, application records, market prices and private photos. The scheduled worker runs on Node.js. No Python service, SQLite database or local upload directory is needed at runtime.
 
-## Hackathon
+## Start
 
-[Open the updated results](docs/REFINED_RESULTS.md) and [rehearsal guide](docs/HACKATHON.md). Run `python scripts/hackathon_check.py` for a temporary local rehearsal.
+Use Node 22.13+ or Node 24. Create a root `.env` from `.env.example` for a new installation. Provide a server-only Supabase PostgreSQL connection in DATABASE_URL and set CORS_ORIGINS to the permitted site origins. Set APP_ENV=production for HTTPS deployments. See [Supabase setup](docs/SUPABASE.md) for permissions, data import and verification.
+
+```powershell
+npm --prefix frontend ci --ignore-scripts
+npm --prefix frontend run db:migrate
+npm --prefix frontend run build
+npm --prefix frontend start
+```
+
+Run `npm --prefix frontend run worker` in a separate terminal for scheduled tasks. After database setup, `docker compose up --build` runs both processes. For local development use `npm --prefix frontend run dev`. The default site is http://localhost:3000. Use HTTPS for public deployments and omit request bodies, cookies and query strings from logs.
 
 ## Crop Doctor photo screening
 
@@ -14,44 +23,21 @@ In the development app, sign in and go to /doctor. Choose tomato, chilli, cotton
 - [Service audit](docs/SERVICE_AUDIT.md), [credentials checklist](docs/SETUP_CHECKLIST.md) and [90-second demo](docs/FIELD_DEMO.md)
 
 Keep backend/rice_pilot with the app. The experimental classifiers are disabled in production. Review the [dataset credits and licence restrictions](backend/rice_pilot/NOTICE.md) before redistribution.
-
-## Start
-
-Use a virtual environment. The backend loads v2/.env then the workspace .env. Keep secrets outside source control. Supply the public map and Windy settings in v2/.env before the Next build. For a new installation copy .env.example to v2/.env, then fill applicable keys. Use HTTPS and APP_ENV=production for secure cookies. The first CORS_ORIGINS value sets the password reset link origin.
-
-```powershell
-python -m pip install -r backend/requirements.txt
-python -m alembic -c backend/alembic.ini upgrade head
-python scripts/create_admin.py
-python -m uvicorn main:app --app-dir backend --port 8000 --no-access-log
-```
-
-Create the administrator once with a new email. Use the Administration page to assign roles. New signups are farmers.
-
-In another terminal from v2 run the commands below. Open http://localhost:3000.
-
-```powershell
-npm --prefix frontend ci
-npm --prefix frontend run build
-npm --prefix frontend start
-```
-
-For containers use `docker compose --env-file ../.env up --build`. The API requires persistent storage. Run one API worker for the scheduled screening job. Put the frontend behind an HTTPS reverse proxy, protect the API port, and exclude request bodies and query strings from logs.
-
 ## Data and accounts
 
 - OpenWeather supplies three-hour intervals. Open-Meteo supplies hourly, daily, past and current forecasts and GloFAS simulated river discharge. Verify plan and commercial usage rights before deployment. The experimental flood index averages percentile ranks at weights 40%, 30%, 30% for daily predicted rain, preceding three-day rain and river flow. A score of 90 or above opens an officer draft only. This local screening rule needs validation. It does not measure flood probability.
 - The water screen uses [FAO 56 Table 12](https://www.fao.org/4/x0490e/x0490e0b.htm) for 16 mid-season crops. Only single-valued coefficients and explicit growth stages are accepted. The estimate assumes all forecast rain is usable and omits soil storage and field losses. The displayed balance subtracts forecast precipitation from reference ET multiplied by the coefficient. Actual water requirements depend on field conditions. All other recommendations require officer review.
-- MapTiler raster requests go through the API with MAPTILER_API_KEY and MAPTILER_APP_ORIGIN. OpenFreeMap is the fallback. NEXT_PUBLIC_MAP_STYLE_URL overrides the style. NEXT_PUBLIC_WINDY_API_KEY is a domain-restricted browser key.
+- Public weather uses a local relief map and Open-Meteo. Signed-in maps use key-free OpenFreeMap. See [Portal design and data](docs/PORTAL.md).
 - Copernicus public catalogue results identify recent Sentinel-1 acquisitions. Processed flood outlines, local terrain, water distance, groundwater and reservoir levels require separate verified data. NOAA IBTrACS provides archived tracks. IMD or APSDMA official warning ingestion requires approved access. The public South Asia NOAA-20 FIRMS feed supplies the regional layer without a key.
 - Register Google OAuth JavaScript origins for both local frontend addresses. Use GOOGLE_CLIENT_ID or NEXT_PUBLIC_GOOGLE_CLIENT_ID for the Google Identity Services button. Existing users link Google from settings after password authentication.
-- Obtain SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD from a STARTTLS mail service. For a new Web Push configuration, run `python scripts/setup_push.py CONTACT_EMAIL` from v2, substituting the responsible operator’s mailbox. This writes a new P-256 key pair and contact to the ignored v2/.env and refuses to replace existing credentials. Restart the API. Enable notifications in settings. Delivery statistics refer to in-app inboxes.
-- The assistant uses local replies by default. Only for optional cloud passage selection, set ENABLE_WATSONX=1. In IBM Cloud, link a watsonx.ai Runtime service to the project. Supply WATSONX_URL, WATSONX_PROJECT_ID, WATSONX_API_KEY and WATSONX_MODEL_ID from the project and model catalogue. The assistant selects approved passages. Direct rainfall queries use retrieved forecasts.
+- Configure a STARTTLS mail service using SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD. Web Push needs VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT on both server and worker.
+- Assistant questions are handled locally. Weather questions can retrieve forecast data. No external AI service or key is required.
 - Missing provider data appears as unavailable. Data source health is per API process. Keep credentials and exact farm locations out of logs.
 
 ## Testing
 
-Run `python -m pytest -q backend`, `npm --prefix frontend run lint`, `npm --prefix frontend run typecheck` and `npm --prefix frontend test`. With the frontend running, install Playwright Chromium from frontend and run `npm run e2e` there. Set PLAYWRIGHT_CHANNEL=msedge for installed Edge. The browser test starts a separate temporary API on port 8012. It writes desktop and mobile screenshots under docs/screens. The screenshots contain isolated test identities and test advisories. No real push notifications are sent by these tests.
+Run lint, typecheck, Vitest and the isolated PostgreSQL integration test with the npm commands in [Supabase setup](docs/SUPABASE.md). Build before Playwright. It starts a dedicated production frontend on port 3119 and an isolated Node API on port 8012. Set PLAYWRIGHT_CHANNEL=msedge to use Edge. The original Python tests remain available as a separate regression reference.
+
 
 ## Added in update 2: Crop Doctor, market prices and farmer tools
 

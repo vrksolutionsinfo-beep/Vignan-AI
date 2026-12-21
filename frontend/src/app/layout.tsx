@@ -1,6 +1,7 @@
 import local from "next/font/local";
 import "./style.css";
 import "./farm-theme.css";
+import "./portal.css";
 const inter = local({
   src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
   weight: "400 800",
@@ -20,7 +21,7 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#047857",
+  themeColor: "#071e3c",
 };
 export const metadata = {
   icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },

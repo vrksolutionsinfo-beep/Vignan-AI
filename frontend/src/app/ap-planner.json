@@ -1,0 +1,392 @@
+{
+  "Anantapur": {
+    "Kharif": [
+      [
+        "Groundnut",
+        90.8
+      ],
+      [
+        "Rice",
+        3.7
+      ],
+      [
+        "Cotton",
+        3.0
+      ]
+    ],
+    "Rabi": [
+      [
+        "Bengal Gram",
+        64.0
+      ],
+      [
+        "Groundnut",
+        17.3
+      ],
+      [
+        "Rice",
+        13.2
+      ]
+    ]
+  },
+  "Chittoor": {
+    "Kharif": [
+      [
+        "Groundnut",
+        86.2
+      ],
+      [
+        "Rice",
+        10.7
+      ],
+      [
+        "Tomato",
+        2.0
+      ]
+    ],
+    "Rabi": [
+      [
+        "Rice",
+        63.2
+      ],
+      [
+        "Groundnut",
+        27.6
+      ],
+      [
+        "Tomato",
+        3.6
+      ]
+    ]
+  },
+  "East Godavari": {
+    "Kharif": [
+      [
+        "Rice",
+        93.5
+      ],
+      [
+        "Cotton",
+        5.6
+      ],
+      [
+        "Maize",
+        0.4
+      ]
+    ],
+    "Rabi": [
+      [
+        "Rice",
+        94.2
+      ],
+      [
+        "Maize",
+        4.9
+      ],
+      [
+        "Chilli",
+        0.4
+      ]
+    ]
+  },
+  "Guntur": {
+    "Kharif": [
+      [
+        "Rice",
+        52.1
+      ],
+      [
+        "Cotton",
+        35.0
+      ],
+      [
+        "Chilli",
+        12.3
+      ]
+    ],
+    "Rabi": [
+      [
+        "Maize",
+        50.6
+      ],
+      [
+        "Rice",
+        31.0
+      ],
+      [
+        "Bengal Gram",
+        10.5
+      ]
+    ]
+  },
+  "Kadapa": {
+    "Kharif": [
+      [
+        "Groundnut",
+        48.2
+      ],
+      [
+        "Rice",
+        30.2
+      ],
+      [
+        "Cotton",
+        17.5
+      ]
+    ],
+    "Rabi": [
+      [
+        "Bengal Gram",
+        66.9
+      ],
+      [
+        "Groundnut",
+        19.2
+      ],
+      [
+        "Rice",
+        10.8
+      ]
+    ]
+  },
+  "Krishna": {
+    "Kharif": [
+      [
+        "Rice",
+        79.4
+      ],
+      [
+        "Cotton",
+        15.3
+      ],
+      [
+        "Chilli",
+        2.9
+      ]
+    ],
+    "Rabi": [
+      [
+        "Rice",
+        65.5
+      ],
+      [
+        "Maize",
+        24.3
+      ],
+      [
+        "Groundnut",
+        6.2
+      ]
+    ]
+  },
+  "Kurnool": {
+    "Kharif": [
+      [
+        "Groundnut",
+        40.1
+      ],
+      [
+        "Cotton",
+        26.6
+      ],
+      [
+        "Rice",
+        20.9
+      ]
+    ],
+    "Rabi": [
+      [
+        "Bengal Gram",
+        76.4
+      ],
+      [
+        "Groundnut",
+        10.3
+      ],
+      [
+        "Rice",
+        9.9
+      ]
+    ]
+  },
+  "Prakasam": {
+    "Kharif": [
+      [
+        "Cotton",
+        44.5
+      ],
+      [
+        "Rice",
+        35.8
+      ],
+      [
+        "Chilli",
+        14.6
+      ]
+    ],
+    "Rabi": [
+      [
+        "Bengal Gram",
+        43.4
+      ],
+      [
+        "Rice",
+        43.3
+      ],
+      [
+        "Maize",
+        5.9
+      ]
+    ]
+  },
+  "SPSR Nellore": {
+    "Kharif": [
+      [
+        "Rice",
+        77.1
+      ],
+      [
+        "Cotton",
+        11.5
+      ],
+      [
+        "Groundnut",
+        10.8
+      ]
+    ],
+    "Rabi": [
+      [
+        "Rice",
+        91.9
+      ],
+      [
+        "Bengal Gram",
+        3.5
+      ],
+      [
+        "Groundnut",
+        2.9
+      ]
+    ]
+  },
+  "Srikakulam": {
+    "Kharif": [
+      [
+        "Rice",
+        87.8
+      ],
+      [
+        "Groundnut",
+        8.0
+      ],
+      [
+        "Cotton",
+        2.3
+      ]
+    ],
+    "Rabi": [
+      [
+        "Groundnut",
+        40.7
+      ],
+      [
+        "Rice",
+        18.6
+      ],
+      [
+        "Maize",
+        18.2
+      ]
+    ]
+  },
+  "Visakhapatnam": {
+    "Kharif": [
+      [
+        "Rice",
+        87.8
+      ],
+      [
+        "Maize",
+        5.8
+      ],
+      [
+        "Groundnut",
+        4.0
+      ]
+    ],
+    "Rabi": [
+      [
+        "Rice",
+        50.8
+      ],
+      [
+        "Chilli",
+        16.5
+      ],
+      [
+        "Maize",
+        14.3
+      ]
+    ]
+  },
+  "Vizianagaram": {
+    "Kharif": [
+      [
+        "Rice",
+        71.7
+      ],
+      [
+        "Groundnut",
+        14.6
+      ],
+      [
+        "Cotton",
+        8.1
+      ]
+    ],
+    "Rabi": [
+      [
+        "Maize",
+        49.1
+      ],
+      [
+        "Rice",
+        20.8
+      ],
+      [
+        "Groundnut",
+        18.3
+      ]
+    ]
+  },
+  "West Godavari": {
+    "Kharif": [
+      [
+        "Rice",
+        96.2
+      ],
+      [
+        "Cotton",
+        2.2
+      ],
+      [
+        "Maize",
+        1.0
+      ]
+    ],
+    "Rabi": [
+      [
+        "Rice",
+        78.8
+      ],
+      [
+        "Maize",
+        18.2
+      ],
+      [
+        "Groundnut",
+        1.8
+      ]
+    ]
+  }
+}
