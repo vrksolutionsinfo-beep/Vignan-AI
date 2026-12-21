@@ -218,6 +218,43 @@ export function useData<T>(path: string, cache?: string) {
     ) : null,
   };
 }
+export function Splash() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    try {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (sessionStorage.getItem("vignan_splash_seen")) return;
+      sessionStorage.setItem("vignan_splash_seen", "1");
+    } catch {
+      return;
+    }
+    queueMicrotask(() => setShow(true));
+    const timer = setTimeout(() => setShow(false), 1350);
+    return () => clearTimeout(timer);
+  }, []);
+  if (!show) return null;
+  return (
+    <div className="v-splash" aria-hidden="true">
+      <div className="v-splash-inner">
+        <div className="v-splash-mark">
+          <div className="v-splash-ring" />
+          <div className="v-splash-ring v-splash-ring-2" />
+          <div className="v-splash-halo" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icon.svg" alt="" width={92} height={92} />
+        </div>
+        <div className="v-splash-title">
+          Vignan <b>AI</b>
+        </div>
+        <div className="v-splash-sub">Weather · Flood · Climate Intelligence</div>
+        <div className="v-splash-track">
+          <span />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Shell({
   path,
   title,
@@ -362,10 +399,16 @@ export function Shell({
         ["/settings", "Profile and settings", "వివరాలు, అమరికలు"],
       ];
   if (path === "/" || (path === "/home" && done && !user))
-    return <Landing te={te} changeLanguage={changeLanguage}
-      dashboard={user ? user.role === "admin" ? "/admin" : officer ? "/officer" : "/home" : undefined} />;
+    return (
+      <>
+        <Splash />
+        <Landing te={te} changeLanguage={changeLanguage}
+          dashboard={user ? user.role === "admin" ? "/admin" : officer ? "/officer" : "/home" : undefined} />
+      </>
+    );
   return (
     <Language.Provider value={te}>
+      <Splash />
       <main className={path === "/sign-in" || path === "/sign-up" ? "entry" : "workspace"} onClickCapture={(event) => {
         if (navigator.onLine || !(event.target instanceof Element)) return;
         const link = event.target.closest("a");
@@ -407,7 +450,6 @@ export function Shell({
           <div className="lang">
             {["EN", "తెలుగు"].map((l, i) => (
               <span key={l}>
-                {i === 1 ? " | " : ""}
                 <button
                   onClick={() => changeLanguage(!!i)}
                   aria-pressed={!!i === te}

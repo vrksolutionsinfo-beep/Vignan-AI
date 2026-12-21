@@ -1,4 +1,4 @@
-const shell = "vignan-shell-5";
+const shell = "vignan-shell-7";
 self.addEventListener("install", (event) =>
   event.waitUntil(
     (async () => {

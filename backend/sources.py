@@ -354,3 +354,57 @@ def layer(name: str, user=Depends(current)):
     return (imagery if name == "satellite" else detections)(
         round(user.farm["lat"], 2), round(user.farm["lon"], 2), int(time() / 1800)
     )
+
+
+PUBLIC_HUBS = [
+    {"id": "vijayawada", "en": "Vijayawada", "te": "విజయవాడ", "lat": 16.51, "lon": 80.65},
+    {"id": "visakhapatnam", "en": "Visakhapatnam", "te": "విశాఖపట్నం", "lat": 17.69, "lon": 83.22},
+    {"id": "guntur", "en": "Guntur", "te": "గుంటూరు", "lat": 16.31, "lon": 80.44},
+    {"id": "tirupati", "en": "Tirupati", "te": "తిరుపతి", "lat": 13.63, "lon": 79.42},
+    {"id": "rajahmundry", "en": "Rajahmundry", "te": "రాజమండ్రి", "lat": 17.00, "lon": 81.80},
+    {"id": "nellore", "en": "Nellore", "te": "నెల్లూరు", "lat": 14.44, "lon": 79.99},
+    {"id": "kurnool", "en": "Kurnool", "te": "కర్నూలు", "lat": 15.83, "lon": 78.04},
+    {"id": "amaravati", "en": "Amaravati", "te": "అమరావతి", "lat": 16.57, "lon": 80.36},
+]
+
+
+def risk_level(score):
+    if score is None:
+        return "unavailable"
+    if score >= 90:
+        return "high"
+    if score >= 70:
+        return "elevated"
+    if score >= 40:
+        return "watch"
+    return "low"
+
+
+@router.get("/public/intelligence")
+def public_intelligence(
+    hub: str = Query("vijayawada", max_length=32),
+    lat: float | None = Query(None, ge=6, le=38),
+    lon: float | None = Query(None, ge=67, le=98),
+):
+    """Public, cached weather & experimental flood screening feed for all users.
+    Contains zero user data or secrets. Never treats screening index as official warning.
+    """
+    selected = next((h for h in PUBLIC_HUBS if h["id"] == hub), PUBLIC_HUBS[0])
+    target_lat = lat if lat is not None and lon is not None else selected["lat"]
+    target_lon = lon if lat is not None and lon is not None else selected["lon"]
+    data = summary(target_lat, target_lon)
+    source_label = "Open-Meteo · GloFAS" if data["score"] is not None else ("Open-Meteo" if data["days"] else data["source"])
+    return {
+        "hub": selected if lat is None else {"id": "custom", "en": "Your location", "te": "మీ స్థానం", "lat": round(target_lat, 2), "lon": round(target_lon, 2)},
+        "hubs": PUBLIC_HUBS,
+        "updated": data["updated"],
+        "source": source_label,
+        "current": data["current"],
+        "score": data["score"],
+        "level": risk_level(data["score"]),
+        "anomaly": data["anomaly"],
+        "factors": data["factors"],
+        "days": data["days"][:7],
+        "hourly": data["hourly"][:12],
+        "note": "Experimental screening estimate; follow official IMD/APSDMA warnings.",
+    }

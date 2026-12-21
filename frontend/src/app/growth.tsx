@@ -26,6 +26,9 @@ import {
   FirstAidKit,
   MapPin,
   Download,
+  ArrowUpRight,
+  MagnifyingGlass,
+  ArrowsDownUp,
 } from "@phosphor-icons/react";
 import { Card, Cards, Input, Row, Stat, Language, useAction, useData, useText } from "./ui";
 import { api, upload, User } from "./lib";
@@ -193,7 +196,7 @@ export function Hero({ user }: { user: User }) {
             }}
           >
             {slides.map((p, i) => (
-              <article className="slide" data-theme={p.theme} style={{ "--banner": "url(/" + (p.url.startsWith("/doctor") ? "crop" : p.theme === "blue" ? "water" : "farm") + ".webp)" } as React.CSSProperties} key={p.id} aria-label={i + 1 + " / " + slides.length}>
+              <article className="slide" data-theme={p.theme} style={{ "--banner": "url(/" + (p.url.startsWith("/doctor") ? "hero-community" : p.theme === "blue" ? "hero-flood" : "hero-intelligence") + ".webp)" } as React.CSSProperties} key={p.id} aria-label={i + 1 + " / " + slides.length}>
                 <div className="slidetext">
                   <span className="tag">{p.sponsor ? t("Ad", "ప్రకటన") + " · " + p.sponsor : "Vignan AI"}</span>
                   <h2>{te ? p.title_te : p.title_en}</h2>
@@ -387,6 +390,7 @@ export function Doctor({ user }: { user: User }) {
     router = useRouter(),
     a = useAction(),
     [files, setFiles] = useState<File[]>([]),
+    [cropPick, setCropPick] = useState<string>(user.farm?.crop || ""),
     [error, setError] = useState(""),
     coverage = useData<{ pilots: string[]; active: string[] }>("doctor/coverage"),
     history = useData<Check[]>("doctor/checks", "doctor-history");
@@ -395,92 +399,168 @@ export function Doctor({ user }: { user: User }) {
   const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files]);
   useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
   return (
-    <Cards>
-      <Card title={t("Scan your crop", "మీ పంటను పరిశీలించండి")}>
-        {!!coverage.data?.pilots?.length && (
-          <p>{t("Experimental photo checks", "ప్రయోగాత్మక ఫోటో పరీక్షలు")} · {coverage.data.pilots.map(c => t(c, cropNames[c] || c)).join(", ")}</p>
+    <div className="doctor-shell">
+      <div className="doctor-hero">
+        <div>
+          <span className="doctor-pill">
+            <Camera size={14} weight="fill" aria-hidden="true" />
+            {t("AI Leaf Vision · Offline-Ready ONNX", "AI ఆకు పరీక్ష · ఆన్‌లైన్/ఆఫ్‌లైన్ ONNX")}
+          </span>
+          <h2>{t("Crop Doctor · Instant Leaf Screening", "క్రాప్ డాక్టర్ · తక్షణ ఆకు పరీక్ష")}</h2>
+          <p>
+            {t(
+              "Upload 1 to 3 clear leaf photos to screen for common diseases, get non-chemical first steps in English & Telugu, and optionally request officer review.",
+              "సాధారణ తెగుళ్ల పరిశీలన కోసం 1 నుండి 3 స్పష్టమైన ఆకు ఫోటోలు అప్‌లోడ్ చేయండి. ఇంగ్లీష్, తెలుగులో ప్రాథమిక సూచనలు పొందండి.",
+            )}
+          </p>
+        </div>
+        {options.length > 0 && (
+          <div className="doctor-model-badge">
+            <strong>{options.length} {t("AI Crop Models", "AI పంట మోడళ్లు")}</strong>
+            <small>{t("DINOv2 + MobileNetV3", "DINOv2 + MobileNetV3")}</small>
+          </div>
         )}
-        {!!coverage.data?.active.length && <p>{t("Active crop models", "అందుబాటులో ఉన్న పంట మోడళ్లు")} · {coverage.data.active.join(", ")}</p>}
-        {coverage.data && !options.length && <p>{t("Image analysis unavailable. Check symptoms below without uploading.", "ఫోటో విశ్లేషణ అందుబాటులో లేదు. అప్‌లోడ్ చేయకుండా కింద లక్షణాలు చూడండి.")}</p>}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const f = new FormData(e.currentTarget);
-            f.delete("images");
-            files.forEach((x) => f.append("images", x));
-            if (!files.length) return setError(t("Add at least one photo", "కనీసం ఒక ఫోటో జోడించండి"));
-            setError("");
-            void a.run(async () => {
-              const r = await upload<Check>("doctor/checks", f);
-              router.push("/doctor/result?id=" + r.id);
-            });
-          }}
-        >
-          <label className="drop">
-            <Camera size={40} />
-            <strong>{t("Take a photo or upload one", "ఫోటో తీయండి లేదా అప్‌లోడ్ చేయండి")}</strong>
-            <small>{t("Close view of one affected leaf. Up to 3 photos.", "ప్రభావిత ఆకు దగ్గరి ఫోటో. గరిష్ఠం 3 ఫోటోలు.")}</small>
-            <input
-              className="sr"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              multiple
-              aria-label={t("Choose photos", "ఫోటోలు ఎంచుకోండి")}
-              onChange={(e) => {
-                const chosen = Array.from(e.target.files || []);
-                setFiles(chosen.length > 3 ? [] : chosen);
-                setError(chosen.length > 3 ? t("Choose up to three photos", "మూడు ఫోటోల వరకు ఎంచుకోండి") : "");
-              }}
-            />
-          </label>
-          {previews.length > 0 && (
-            <div className="thumbs">
-              {previews.map((src, i) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={src} src={src} alt={t("Selected photo ", "ఎంచుకున్న ఫోటో ") + (i + 1)} />
-              ))}
-            </div>
+      </div>
+
+      <Cards>
+        <Card title={t("Scan your crop", "మీ పంటను పరిశీలించండి")}>
+          {coverage.data && !options.length && (
+            <p>{t("Image analysis unavailable. Check symptoms below without uploading.", "ఫోటో విశ్లేషణ అందుబాటులో లేదు. అప్‌లోడ్ చేయకుండా కింద లక్షణాలు చూడండి.")}</p>
           )}
-          <label className="field">
-            <span>{t("Crop", "పంట")}</span>
-            <input name="crop" required maxLength={40} list="crop-options" defaultValue={user.farm?.crop} />
-            <datalist id="crop-options">{options.map(c => <option key={c} value={c}>{t(c, cropNames[c] || c)}</option>)}</datalist>
-            <small>{t("Choose the crop in the photo. Use one leaf, even for multiple angles.", "ఫోటోలోని పంట ఎంచుకోండి. అన్ని ఫోటోల్లో ఒకే ఆకు ఉండాలి.")}</small>
-          </label>
-          <Input label={t("Notes (optional)", "గమనికలు (ఐచ్ఛికం)")} name="notes" optional />
-          <label className="check">
-            <input type="checkbox" name="consent" value="true" />
-            <span>{t("Allow photo use to improve Vignan AI", "Vignan AI మెరుగుదలకు ఫోటో వాడకానికి అనుమతి")}</span>
-          </label>
-          <small>{t("Photos are deleted when you delete your account. If you do not allow use, they are never used for training.", "మీరు ఖాతా తొలగిస్తే ఫోటోలు తొలగుతాయి. అనుమతి ఇవ్వకపోతే శిక్షణకు వాడరు.")}</small>
-          <button disabled={a.busy}>{a.busy ? t("Checking…", "పరిశీలిస్తోంది…") : t("Check my crop", "నా పంటను పరిశీలించండి")}</button>
-          {error && <p role="alert">{error}</p>}
-          {a.notice}
-        </form>
-      </Card>
-      <FieldGuide />
-      <Card title={t("Tips for a clear result", "స్పష్టమైన ఫలితానికి సూచనలు")}>
-        <p>{t("Use daylight. Avoid shadows.", "పగటి వెలుతురులో తీయండి. నీడ వద్దు.")}</p>
-        <p>{t("Fill the frame with the leaf.", "ఫోటోలో ఆకు నిండుగా ఉండాలి.")}</p>
-        <p>{t("For a second photo, use another angle of the same leaf.", "అదే ఆకును మరో కోణంలో తీయండి.")}</p>
-      </Card>
-      <Card title={t("Recent checks", "ఇటీవలి పరిశీలనలు")}>
-        {history.state ||
-          (history.data?.length ? (
-            history.data.slice(0, 8).map((c) => (
-              <Link prefetch={false} className="row" key={c.id} href={"/doctor/result?id=" + c.id}>
-                <Leaf size={20} />
-                <div>
-                  {c.crop} · {statusText(c, t)}
-                  <small>{new Date(c.at).toLocaleDateString()}</small>
+          <form
+            className="doctor-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              f.delete("images");
+              files.forEach((x) => f.append("images", x));
+              if (!files.length) return setError(t("Add at least one photo", "కనీసం ఒక ఫోటో జోడించండి"));
+              setError("");
+              void a.run(async () => {
+                const r = await upload<Check>("doctor/checks", f);
+                router.push("/doctor/result?id=" + r.id);
+              });
+            }}
+          >
+            <label className="drop doctor-drop">
+              <span className="doctor-cam-ring">
+                <Camera size={32} weight="duotone" />
+              </span>
+              <strong>{t("Take a photo or upload leaf image", "ఫోటో తీయండి లేదా ఆకు చిత్రం అప్‌లోడ్ చేయండి")}</strong>
+              <small>{t("Close view of one affected leaf · Up to 3 photos (JPG/PNG)", "ప్రభావిత ఆకు దగ్గరి ఫోటో · గరిష్ఠం 3 ఫోటోలు")}</small>
+              <input
+                className="sr"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                aria-label={t("Choose photos", "ఫోటోలు ఎంచుకోండి")}
+                onChange={(e) => {
+                  const chosen = Array.from(e.target.files || []);
+                  setFiles(chosen.length > 3 ? [] : chosen);
+                  setError(chosen.length > 3 ? t("Choose up to three photos", "మూడు ఫోటోల వరకు ఎంచుకోండి") : "");
+                }}
+              />
+            </label>
+            {previews.length > 0 && (
+              <div className="thumbs doctor-thumbs">
+                {previews.map((src, i) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={src} src={src} alt={t("Selected photo ", "ఎంచుకున్న ఫోటో ") + (i + 1)} />
+                ))}
+              </div>
+            )}
+
+            {options.length > 0 && (
+              <div className="doctor-crop-select">
+                <span className="doctor-label">
+                  <Plant size={15} weight="duotone" aria-hidden="true" />
+                  {t("Select supported AI crop", "AI పంట ఎంచుకోండి")}
+                </span>
+                <div className="onboard-chips">
+                  {options.map((c) => (
+                    <button
+                      type="button"
+                      key={c}
+                      className={
+                        cropPick.toLowerCase() === c.toLowerCase()
+                          ? "onboard-chip active"
+                          : "onboard-chip"
+                      }
+                      onClick={() => setCropPick(c)}
+                    >
+                      {t(c, cropNames[c] || c)}
+                    </button>
+                  ))}
                 </div>
-              </Link>
-            ))
-          ) : (
-            <Empty en="No checks yet." te="ఇంకా పరిశీలనలు లేవు." />
-          ))}
-      </Card>
-    </Cards>
+              </div>
+            )}
+
+            <label className="field">
+              <span>{t("Crop", "పంట")}</span>
+              <input
+                name="crop"
+                required
+                maxLength={40}
+                list="crop-options"
+                value={cropPick}
+                onChange={(e) => setCropPick(e.target.value)}
+                placeholder={t("e.g. Rice, Tomato, Chilli", "ఉదా: వరి, టమాటా, మిరప")}
+              />
+              <datalist id="crop-options">
+                {options.map((c) => (
+                  <option key={c} value={c}>{t(c, cropNames[c] || c)}</option>
+                ))}
+              </datalist>
+            </label>
+            <Input label={t("Notes (optional)", "గమనికలు (ఐచ్ఛికం)")} name="notes" optional />
+            <label className="check">
+              <input type="checkbox" name="consent" value="true" />
+              <span>{t("Allow photo use to improve Vignan AI", "Vignan AI మెరుగుదలకు ఫోటో వాడకానికి అనుమతి")}</span>
+            </label>
+            <small>{t("Photos are deleted when you delete your account. If you do not allow use, they are never used for training.", "మీరు ఖాతా తొలగిస్తే ఫోటోలు తొలగుతాయి. అనుమతి ఇవ్వకపోతే శిక్షణకు వాడరు.")}</small>
+            <button className="doctor-submit" disabled={a.busy}>
+              <Leaf size={18} weight="fill" aria-hidden="true" />
+              {a.busy ? t("Analyzing leaf…", "ఆకును పరిశీలిస్తోంది…") : t("Check my crop", "నా పంటను పరిశీలించండి")}
+            </button>
+            {error && <p role="alert">{error}</p>}
+            {a.notice}
+          </form>
+        </Card>
+        <FieldGuide />
+        <Card title={t("Tips for a clear result", "స్పష్టమైన ఫలితానికి సూచనలు")}>
+          <div className="doctor-tips">
+            <div className="doctor-tip">
+              <SealCheck size={18} weight="duotone" aria-hidden="true" />
+              <span>{t("Use bright daylight and avoid harsh shadows.", "పగటి వెలుతురులో తీయండి. నీడ వద్దు.")}</span>
+            </div>
+            <div className="doctor-tip">
+              <SealCheck size={18} weight="duotone" aria-hidden="true" />
+              <span>{t("Fill the frame with one affected leaf.", "ఫోటోలో ప్రభావిత ఆకు నిండుగా ఉండాలి.")}</span>
+            </div>
+            <div className="doctor-tip">
+              <SealCheck size={18} weight="duotone" aria-hidden="true" />
+              <span>{t("For a 2nd/3rd photo, capture another angle of the same leaf.", "అదే ఆకును మరో కోణంలో తీయండి.")}</span>
+            </div>
+          </div>
+        </Card>
+        <Card title={t("Recent checks", "ఇటీవలి పరిశీలనలు")}>
+          {history.state ||
+            (history.data?.length ? (
+              history.data.slice(0, 8).map((c) => (
+                <Link prefetch={false} className="row" key={c.id} href={"/doctor/result?id=" + c.id}>
+                  <Leaf size={20} />
+                  <div>
+                    {c.crop} · {statusText(c, t)}
+                    <small>{new Date(c.at).toLocaleDateString()}</small>
+                  </div>
+                </Link>
+              ))
+            ) : (
+              <Empty en="No checks yet." te="ఇంకా పరిశీలనలు లేవు." />
+            ))}
+        </Card>
+      </Cards>
+    </div>
   );
 }
 function statusText(c: Check, t: (en: string, te: string) => string) {
@@ -708,58 +788,256 @@ function Freshness({ m }: { m?: Meta }) {
     </small>
   );
 }
-function NotConnected() {
-  const t = useText();
+function NotConnected({
+  isAdmin,
+  onRefresh,
+}: {
+  isAdmin: boolean;
+  onRefresh: () => void;
+}) {
+  const t = useText(),
+    a = useAction();
   return (
-    <Card title={t("Price feed not connected", "ధరల ఫీడ్ అనుసంధానం కాలేదు")}>
-      <a className="row" href="https://www.enam.gov.in/web/dashboard/live_price">{t("Check prices on e-NAM", "ఈ-నామ్‌లో ధరలు చూడండి")}</a>
-      <p>{t("No prices have been loaded yet. The administrator needs to add the data.gov.in key. Prices appear after the next daily update.", "ఇంకా ధరలు లోడ్ కాలేదు. నిర్వాహకుడు data.gov.in కీ జోడించాలి. తదుపరి రోజువారీ నవీకరణ తర్వాత ధరలు కనిపిస్తాయి.")}</p>
+    <Card title={t("Live mandi feed not configured", "లైవ్ మండి ఫీడ్ సెటప్ కాలేదు")}>
+      <p>
+        {t(
+          "No mandi prices are loaded yet. Set DATA_GOV_IN_API_KEY in .env for automatic Agmarknet updates, or import an Agmarknet CSV in Administration.",
+          "ఇంకా మండి ధరలు లోడ్ కాలేదు. ఆటోమేటిక్ Agmarknet నవీకరణల కోసం .env లో DATA_GOV_IN_API_KEY జోడించండి లేదా నిర్వహణలో CSV అప్‌లోడ్ చేయండి.",
+        )}
+      </p>
+      <a className="row" href="https://www.enam.gov.in/web/dashboard/live_price" target="_blank" rel="noreferrer">
+        <Storefront size={20} />
+        {t("Check live prices on e-NAM", "ఈ-నామ్‌లో లైవ్ ధరలు చూడండి")}
+      </a>
+      <a className="row" href="https://agmarknet.gov.in/" target="_blank" rel="noreferrer">
+        <Storefront size={20} />
+        {t("Check prices on Agmarknet", "Agmarknet లో ధరలు చూడండి")}
+      </a>
+      {isAdmin && (
+        <div className="actions">
+          <button
+            disabled={a.busy}
+            onClick={() =>
+              void a.run(async () => {
+                await api("market/sync", "POST");
+                onRefresh();
+              }, t("Live prices synced", "లైవ్ ధరలు లోడ్ అయ్యాయి"))
+            }
+          >
+            {t("Sync live prices", "లైవ్ ధరలు సింక్ చేయండి")}
+          </button>
+          <button
+            className="secondary"
+            disabled={a.busy}
+            onClick={() =>
+              void a.run(async () => {
+                await api("market/sample", "POST");
+                onRefresh();
+              }, t("Sample prices loaded", "నమూనా ధరలు లోడ్ అయ్యాయి"))
+            }
+          >
+            {t("Load sample prices (Dev)", "నమూనా ధరలు లోడ్ చేయండి")}
+          </button>
+        </div>
+      )}
+      {a.notice}
     </Card>
   );
 }
+const MANDI_TONES = [
+  "mandi-jade",
+  "mandi-sky",
+  "mandi-gold",
+  "mandi-teal",
+  "mandi-indigo",
+  "mandi-emerald",
+] as const;
+
+function mandiTone(name: string) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return MANDI_TONES[h % MANDI_TONES.length];
+}
+
+function mandiInitials(name: string) {
+  const parts = name
+    .replace(/\b(APMC|Mandi|Market|Yard|Rythu|Bazaar)\b/gi, " ")
+    .trim()
+    .split(/[\s\-(),./]+/)
+    .filter(Boolean);
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  const single = parts[0] || name.trim() || "MN";
+  return single.slice(0, 2).toUpperCase();
+}
+
+export function MandiLogo({ name, nearby }: { name: string; nearby?: boolean }) {
+  return (
+    <span className={`mandi-logo ${mandiTone(name)}${nearby ? " nearby" : ""}`} aria-hidden="true">
+      <span className="mandi-mono">{mandiInitials(name)}</span>
+      <Storefront className="mandi-subicon" size={12} weight="fill" />
+    </span>
+  );
+}
+
+function CropBadge({ name }: { name: string }) {
+  const tone = mandiTone(name);
+  const low = name.toLowerCase();
+  const Icon =
+    low.includes("paddy") || low.includes("rice") || low.includes("ragi") || low.includes("maize")
+      ? Plant
+      : Leaf;
+  return (
+    <span className={`crop-badge ${tone}`} aria-hidden="true">
+      <Icon size={22} weight="duotone" />
+    </span>
+  );
+}
+
 export function Market({ user }: { user: User }) {
   const t = useText(),
     te = useContext(Language),
     [q, setQ] = useState(""),
+    [sort, setSort] = useState<"name" | "high" | "low" | "mandis">("name"),
     list = useData<{ items: Commodity[] } & Meta>("market/commodities?q=" + encodeURIComponent(q), "market-" + q),
     u = useUnit(),
+    a = useAction(),
     farmCrop = (user.farm?.crop || "").toLowerCase();
-  const items = list.data?.items || [];
-  const mine = items.filter((i) => farmCrop && (i.name.toLowerCase().includes(farmCrop.split(" ")[0]) || (u.prefs.data?.pinned || []).includes(i.name)));
-  const row = (i: Commodity) => (
-    <Link prefetch={false} className="row" key={i.name} href={"/market/item?c=" + encodeURIComponent(i.name)}>
-      <Plant size={20} />
-      <div>
+  const items = useMemo(() => {
+    const raw = [...(list.data?.items || [])];
+    if (sort === "high") raw.sort((x, y) => y.modal - x.modal);
+    else if (sort === "low") raw.sort((x, y) => x.modal - y.modal);
+    else if (sort === "mandis") raw.sort((x, y) => y.markets - x.markets);
+    else raw.sort((x, y) => x.name.localeCompare(y.name));
+    return raw;
+  }, [list.data?.items, sort]);
+  const mine = items.filter(
+    (i) =>
+      farmCrop &&
+      (i.name.toLowerCase().includes(farmCrop.split(" ")[0]) ||
+        (u.prefs.data?.pinned || []).includes(i.name)),
+  );
+  const card = (i: Commodity) => (
+    <Link
+      prefetch={false}
+      className="market-card"
+      key={i.name}
+      href={"/market/item?c=" + encodeURIComponent(i.name)}
+    >
+      <div className="market-card-top">
+        <CropBadge name={i.name} />
+        <ArrowUpRight className="market-card-arrow" size={18} aria-hidden="true" />
+      </div>
+      <strong className="market-card-name">
         {te && i.te ? i.te + " · " : ""}
         {i.name}
-        <small>
-          {u.fmt(i.modal)} · {i.markets} {t("mandis", "మండీలు")}
-        </small>
+      </strong>
+      <div className="market-card-meta">
+        <span className="market-price-pill">{u.fmt(i.modal)}</span>
+        <span className="market-mandi-count">
+          <Storefront size={14} weight="duotone" aria-hidden="true" />
+          {i.markets} {t("mandis", "మండీలు")}
+        </span>
       </div>
     </Link>
   );
   return (
-    <Cards>
-      <Card title={t("Find a crop", "పంట వెతకండి")}>
-        <form onSubmit={(e) => e.preventDefault()}>
-          <input aria-label={t("Search crop or vegetable", "పంట లేదా కూరగాయ వెతకండి")} placeholder={t("Search crop or vegetable", "పంట లేదా కూరగాయ వెతకండి")} value={q} maxLength={40} onChange={(e) => setQ(e.target.value)} />
-        </form>
-        <button className="secondary" onClick={u.toggle} disabled={u.busy}>
-          {t("Show prices per", "ధరలు చూపించు")} {u.unit === "kg" ? t("quintal", "క్వింటాల్") : t("kg", "కిలో")}
-        </button>
-        <Link prefetch={false} className="row" href="/market/alerts">
-          <Bell size={20} />
-          {t("Price alerts", "ధర హెచ్చరికలు")}
-        </Link>
+    <div className="market-shell">
+      <div className="market-hero">
+        <div className="market-hero-head">
+          <div>
+            <span className="market-feed-pill">
+              <Storefront size={14} weight="fill" aria-hidden="true" />
+              {list.data?.sample
+                ? t("Sample prices only", "నమూనా ధరలు మాత్రమే")
+                : t("Live Agmarknet Mandis", "లైవ్ Agmarknet మండీలు")}
+            </span>
+            <h2>{t("Wholesale Mandi Prices", "టోకు మండి ధరలు")}</h2>
+          </div>
+          <div className="market-hero-actions">
+            <button className="secondary" onClick={u.toggle} disabled={u.busy}>
+              <ArrowsDownUp size={16} aria-hidden="true" />
+              {u.unit === "kg" ? t("Rs / qtl", "రూ / క్వింటాల్") : t("Rs / kg", "రూ / కిలో")}
+            </button>
+            <Link prefetch={false} className="secondary market-alert-link" href="/market/alerts">
+              <Bell size={16} weight="duotone" aria-hidden="true" />
+              {t("Price alerts", "ధర హెచ్చరికలు")}
+            </Link>
+            {user.role === "admin" && list.data?.configured && (
+              <button
+                disabled={a.busy}
+                onClick={() =>
+                  void a.run(async () => {
+                    await api("market/sync", "POST");
+                    list.retry();
+                  }, t("Live prices synced", "లైవ్ ధరలు సింక్ అయ్యాయి"))
+                }
+              >
+                {t("Sync live prices", "లైవ్ ధరలు సింక్ చేయండి")}
+              </button>
+            )}
+          </div>
+        </div>
+        <div className="market-toolbar">
+          <label className="market-search">
+            <MagnifyingGlass size={18} aria-hidden="true" />
+            <input
+              aria-label={t("Search crop or vegetable", "పంట లేదా కూరగాయ వెతకండి")}
+              placeholder={t("Search crop or vegetable", "పంట లేదా కూరగాయ వెతకండి")}
+              value={q}
+              maxLength={40}
+              onChange={(e) => setQ(e.target.value)}
+            />
+          </label>
+          <select
+            aria-label={t("Sort crops", "పంటల క్రమం")}
+            value={sort}
+            onChange={(e) => setSort(e.target.value as "name" | "high" | "low" | "mandis")}
+          >
+            <option value="name">{t("Order: A to Z", "క్రమం: A నుండి Z")}</option>
+            <option value="high">{t("Price: High to Low", "ధర: ఎక్కువ నుండి తక్కువ")}</option>
+            <option value="low">{t("Price: Low to High", "ధర: తక్కువ నుండి ఎక్కువ")}</option>
+            <option value="mandis">{t("Most Mandis", "ఎక్కువ మండీలు")}</option>
+          </select>
+        </div>
+        {a.notice}
+      </div>
+
+      {list.data && !list.data.configured && (
+        <NotConnected isAdmin={user.role === "admin"} onRefresh={list.retry} />
+      )}
+      {list.data?.sample && (
+        <section>
+          <div className="warnbox">
+            {t(
+              "Showing labelled development sample prices. Add DATA_GOV_IN_API_KEY in .env or import an Agmarknet CSV in Administration for live mandi rates.",
+              "ప్రస్తుతం డెవలప్‌మెంట్ నమూనా ధరలు చూపుతున్నాము. లైవ్ మండి ధరల కోసం .env లో DATA_GOV_IN_API_KEY జోడించండి లేదా నిర్వహణలో Agmarknet CSV అప్‌లోడ్ చేయండి.",
+            )}
+          </div>
+        </section>
+      )}
+      {mine.length > 0 && (
+        <Card title={t("Your crops", "మీ పంటలు")}>
+          <div className="market-grid">{mine.map(card)}</div>
+        </Card>
+      )}
+      <Card title={t("All tracked commodities", "అన్ని పంటల మండి ధరలు") + (items.length ? ` (${items.length})` : "")}>
+        {list.state || (
+          items.length ? (
+            <div className="market-grid">{items.slice(0, 60).map(card)}</div>
+          ) : (
+            <Empty en="No prices found." te="ధరలు కనిపించలేదు." />
+          )
+        )}
+        <div className="market-foot">
+          <Freshness m={list.data} />
+          {list.data?.updated && (
+            <small>
+              {t("Last updated", "చివరి నవీకరణ")} {new Date(list.data.updated).toLocaleString()}
+            </small>
+          )}
+        </div>
       </Card>
-      {list.data && !list.data.configured && <NotConnected />}
-      {mine.length > 0 && <Card title={t("Your crops", "మీ పంటలు")}>{mine.map(row)}</Card>}
-      <Card title={t("Today near you", "ఈ రోజు మీ దగ్గర")}>
-        {list.state || (items.length ? items.slice(0, 40).map(row) : <Empty en="No prices found." te="ధరలు కనిపించలేదు." />)}
-        <Freshness m={list.data} />
-        {list.data?.updated && <small>{t("Last updated", "చివరి నవీకరణ")} {new Date(list.data.updated).toLocaleString()}</small>}
-      </Card>
-    </Cards>
+    </div>
   );
 }
 export function PriceDetail({ user }: { user: User }) {
@@ -813,9 +1091,31 @@ export function PriceDetail({ user }: { user: User }) {
         ))}
       </Card>
       <Card title={t("Mandis", "మండీలు")}>
-        {prices.data?.rows.slice(0, 15).map((r) => (
-          <Row key={r.market + r.variety} icon={<Storefront size={20} />} title={r.market + (r.nearby ? " · " + t("your district", "మీ జిల్లా") : "")} detail={r.district + " · " + u.fmt(r.modal) + (r.variety ? " · " + r.variety : "")} />
-        ))}
+        <div className="mandi-list">
+          {prices.data?.rows.slice(0, 30).map((r, idx) => (
+            <div className="mandi-item" key={r.market + r.variety + idx}>
+              <MandiLogo name={r.market} nearby={r.nearby} />
+              <div className="mandi-info">
+                <div className="mandi-title">
+                  <strong>{r.market}</strong>
+                  {r.nearby && (
+                    <span className="mandi-nearby">{t("Your district", "మీ జిల్లా")}</span>
+                  )}
+                </div>
+                <small>
+                  {r.district}
+                  {r.variety ? " · " + r.variety : ""}
+                </small>
+              </div>
+              <div className="mandi-rate">
+                <strong>{u.fmt(r.modal)}</strong>
+                <small>
+                  {u.fmt(r.min)} – {u.fmt(r.max)}
+                </small>
+              </div>
+            </div>
+          ))}
+        </div>
       </Card>
       <Card title={t("Price alert", "ధర హెచ్చరిక")}>
         <form

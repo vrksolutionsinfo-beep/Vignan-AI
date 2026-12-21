@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="crop_doctor"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_doctor"
+        android:shortcutLongLabel="@string/shortcut_doctor">
+        <intent
+            android:action="in.vignanai.app.OPEN_PATH"
+            android:targetPackage="in.vignanai.app"
+            android:targetClass="in.vignanai.app.MainActivity">
+            <extra android:name="target_path" android:value="/doctor" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="market_prices"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_market"
+        android:shortcutLongLabel="@string/shortcut_market">
+        <intent
+            android:action="in.vignanai.app.OPEN_PATH"
+            android:targetPackage="in.vignanai.app"
+            android:targetClass="in.vignanai.app.MainActivity">
+            <extra android:name="target_path" android:value="/market" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="alerts"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_alerts"
+        android:shortcutLongLabel="@string/shortcut_alerts">
+        <intent
+            android:action="in.vignanai.app.OPEN_PATH"
+            android:targetPackage="in.vignanai.app"
+            android:targetClass="in.vignanai.app.MainActivity">
+            <extra android:name="target_path" android:value="/alerts" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="server_settings"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_server"
+        android:shortcutLongLabel="@string/shortcut_server">
+        <intent
+            android:action="in.vignanai.app.SERVER_SETTINGS"
+            android:targetPackage="in.vignanai.app"
+            android:targetClass="in.vignanai.app.MainActivity" />
+    </shortcut>
+</shortcuts>

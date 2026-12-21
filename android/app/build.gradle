@@ -1,0 +1,71 @@
+plugins {
+    id("com.android.application")
+}
+
+def defaultServerUrl = project.hasProperty("SERVER_URL")
+    ? project.property("SERVER_URL").toString()
+    : "http://192.168.55.104:3000"
+
+android {
+    namespace = "in.vignanai.app"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "in.vignanai.app"
+        minSdk = 24
+        targetSdk = 36
+        versionCode = 3
+        versionName = "2.2.0"
+
+        buildConfigField "String", "DEFAULT_SERVER_URL", "\"${defaultServerUrl}\""
+        resourceConfigurations += ["en", "te"]
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled = false
+            debuggable = true
+            applicationIdSuffix = ""
+            resValue "string", "app_name", "Vignan AI"
+        }
+        release {
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            resValue "string", "app_name", "Vignan AI"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    packaging {
+        resources {
+            excludes += ["/META-INF/{AL2.0,LGPL2.1}"]
+        }
+    }
+
+    lint {
+        abortOnError = true
+        warningsAsErrors = false
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:1.7.0"
+    implementation "androidx.core:core:1.16.0"
+    implementation "androidx.activity:activity:1.10.1"
+    implementation "androidx.swiperefreshlayout:swiperefreshlayout:1.1.0"
+    implementation "androidx.webkit:webkit:1.13.0"
+    implementation "androidx.browser:browser:1.8.0"
+    implementation "com.google.android.material:material:1.12.0"
+}

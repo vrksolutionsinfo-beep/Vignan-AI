@@ -28,6 +28,7 @@ from fastapi import (
     APIRouter,
     Depends,
     HTTPException,
+    Query,
     Response,
     UploadFile,
     File,
@@ -369,9 +370,16 @@ def parse_records(records, source="Agmarknet via data.gov.in"):
     for rec in records:
         r = {str(k).casefold(): v for k, v in rec.items()}
         try:
-            day = (
-                datetime.strptime(str(r["arrival_date"]), "%d/%m/%Y").date().isoformat()
-            )
+            raw_day = str(r["arrival_date"]).strip()
+            day = None
+            for fmt in ("%d/%m/%Y", "%d-%m-%Y", "%Y-%m-%d"):
+                try:
+                    day = datetime.strptime(raw_day, fmt).date().isoformat()
+                    break
+                except ValueError:
+                    continue
+            if not day:
+                continue
             modal = float(r["modal_price"])
             low = float(r.get("min_price") or modal)
             high = float(r.get("max_price") or modal)
@@ -408,11 +416,12 @@ def store(db, items):
         key = (p["day"], p["market"], p["commodity"], p["variety"])
         if key in seen:
             continue
-        row = (
-            db.query(Price)
-            .filter_by(day=key[0], market=key[1], commodity=key[2], variety=key[3])
-            .first()
-        )
+        with db.no_autoflush:
+            row = (
+                db.query(Price)
+                .filter_by(day=key[0], market=key[1], commodity=key[2], variety=key[3])
+                .first()
+            )
         if row:
             row.min_price, row.max_price, row.modal_price = (
                 p["min_price"],
@@ -449,6 +458,7 @@ def ingest():
                         "offset": page * 500,
                         "filters[state.keyword]": state,
                     },
+                    headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"},
                 )
             except HTTPException:
                 return added
@@ -478,6 +488,20 @@ def meta(db):
         "unit": "Rs per quintal",
         "note": "Wholesale mandi prices. Your selling price can differ.",
     }
+
+
+@router.get("/crops/recommend")
+def crops_recommend(
+    lat: float | None = Query(None, ge=6, le=38),
+    lon: float | None = Query(None, ge=67, le=98),
+    soil: str | None = Query(None, max_length=40),
+    user=Depends(current),
+    db=Depends(database),
+):
+    import crop_engine
+    return crop_engine.recommend_crops(
+        user.farm, db, Price, lat_override=lat, lon_override=lon, soil_override=soil
+    )
 
 
 @router.get("/market/commodities")

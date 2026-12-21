@@ -11,6 +11,8 @@ import {
   Mountains,
   Waves,
   Info,
+  Crosshair,
+  MapPin,
 } from "@phosphor-icons/react";
 import { Field, Bars } from "./visuals";
 import {
@@ -25,6 +27,7 @@ import {
   useData,
 } from "./ui";
 import { Hero, Explore, TopPrice } from "./growth";
+import { FloodGauge } from "./intel";
 import { active, api, feedback, User, Weather, Entry, Farm, coefficient, need, netLitres } from "./lib";
 
 export function Rate({ user, id }: { user: User; id: number }) {
@@ -427,6 +430,48 @@ export function FarmPage({
     );
   return (
     <Cards>
+      <Card title={t("Flood Screening Index", "వరద అంచనా సూచిక")}>
+        {state || (
+          <div className="stack">
+            <div style={{ display: "flex", justifyContent: "center", paddingBlock: 8 }}>
+              <FloodGauge
+                score={w?.score ?? null}
+                level={
+                  w?.score == null
+                    ? "unavailable"
+                    : w.score >= 90
+                      ? "high"
+                      : w.score >= 70
+                        ? "elevated"
+                        : w.score >= 40
+                          ? "watch"
+                          : "low"
+                }
+                te={te}
+              />
+            </div>
+            <div className="intel-factors">
+              {w?.factors.map((r, i) => {
+                const pct = r.rank == null ? 0 : Math.max(0, Math.min(100, r.rank));
+                return (
+                  <div className="intel-factor" key={r.name}>
+                    <div className="intel-factor-row">
+                      <span>{t(r.name, ["వర్ష సూచన", "గత మూడు రోజులు", "నదీ ప్రవాహం"][i])}</span>
+                      <strong>
+                        {unit(r.value, r.unit)}
+                        <small> ({r.weight}%)</small>
+                      </strong>
+                    </div>
+                    <div className="intel-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                      <i style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </Card>
       <Card title={t("Risk map", "ప్రమాద పటం")}>
         <a className="row" href="https://mausam.imd.gov.in/responsive/districtWiseWarning.php">{t("Official IMD district warnings", "జిల్లా వాతావరణ హెచ్చరికలు")}</a>
         <Field point={f} place={t("Estimate", "అంచనా") + " · " + risk} farm />
@@ -484,68 +529,241 @@ export function FarmPage({
     </Cards>
   );
 }
+type LiveRec = {
+  crop: string;
+  te: string;
+  score: number;
+  fit: "High" | "Medium" | "Low";
+  water_need: string;
+  kc: number;
+  market_modal: number | null;
+  market_mandis: number;
+  reason_en: string;
+  reason_te: string;
+  risks_en: string;
+  risks_te: string;
+  source: string;
+};
+type LiveCrops = {
+  season: { en: string; te: string };
+  weather: { temp: number | null; rain_7d: number | null; et0_7d: number | null; source: string };
+  recommendations: LiveRec[];
+};
 export function Crops({ user }: { user: User }) {
   const t = useText(),
+    te = useContext(Language),
+    [gps, setGps] = useState<{ lat: number; lon: number } | null>(null),
+    [soilPick, setSoilPick] = useState<string>(user.farm?.soil || ""),
+    [gpsError, setGpsError] = useState(""),
+    qs = new URLSearchParams();
+  if (gps) {
+    qs.set("lat", gps.lat.toFixed(4));
+    qs.set("lon", gps.lon.toFixed(4));
+  }
+  if (soilPick) qs.set("soil", soilPick);
+  const query = qs.toString() ? "crops/recommend?" + qs.toString() : "crops/recommend";
+  const live = useData<LiveCrops>(query, "crops-live-" + (soilPick || "default")),
     { data = [], state } = useData<Entry[]>("advice", "advice"),
+    [pick, setPick] = useState(0),
     [index, set] = useState(0),
     a = useAction(),
+    recs = live.data?.recommendations || [],
+    selected = recs[pick] || recs[0],
     r = data[index];
+  const soils = [
+    ["Black", "నల్లరేగడి"],
+    ["Red", "ఎర్ర నేల"],
+    ["Clay", "బంకమన్ను"],
+    ["Loam", "లోమ్"],
+    ["Sandy", "ఇసుక"],
+    ["Alluvial", "ఒండ్రు"],
+  ] as const;
   return (
-    <Cards>
-      <Card title={t("Suggested for this season", "ఈ కాలానికి సూచనలు")}>
-        {state ||
-          (!data.length
-            ? t("No approved recommendations", "ఆమోదించిన సిఫార్సులు లేవు")
-            : data.map((v, i) => (
-                <button key={v.id} className="plain" onClick={() => set(i)}>
-                  <Plant size={20} />
-                  {v.crop} · {v.confidence}
+    <div className="crops-shell">
+      <div className="crops-hero">
+        <div className="crops-hero-top">
+          <div>
+            <span className="crops-pill">
+              <Plant size={14} weight="fill" aria-hidden="true" />
+              {live.data
+                ? t(live.data.season.en + " season · Live AI", live.data.season.te + " కాలం · లైవ్ సూచనలు")
+                : t("Live crop recommendations", "లైవ్ పంట సిఫార్సులు")}
+            </span>
+            <h2>{t("Best crops for your field right now", "మీ పొలానికి ఇప్పుడు అనువైన పంటలు")}</h2>
+          </div>
+          {live.data?.weather && (
+            <div className="crops-weather-strip">
+              {live.data.weather.temp !== null && (
+                <span>{live.data.weather.temp.toFixed(1)}°C</span>
+              )}
+              {live.data.weather.rain_7d !== null && (
+                <span>{live.data.weather.rain_7d} mm / 7d</span>
+              )}
+              <small>{live.data.weather.source}</small>
+            </div>
+          )}
+        </div>
+        <div className="crops-controls">
+          <button
+            type="button"
+            className="secondary crops-gps-btn"
+            onClick={() => {
+              setGpsError("");
+              if (!navigator.geolocation) {
+                setGpsError(t("GPS not supported on this device", "ఈ పరికరంలో GPS అందుబాటులో లేదు"));
+                return;
+              }
+              navigator.geolocation.getCurrentPosition(
+                (p) => setGps({ lat: p.coords.latitude, lon: p.coords.longitude }),
+                () => setGpsError(t("Allow location permission to use live GPS", "లైవ్ GPS కోసం స్థాన అనుమతి ఇవ్వండి")),
+                { timeout: 12000 },
+              );
+            }}
+          >
+            <Crosshair size={18} weight="bold" aria-hidden="true" />
+            {gps
+              ? t("Live GPS active", "లైవ్ GPS యాక్టివ్") + ` (${gps.lat.toFixed(2)}, ${gps.lon.toFixed(2)})`
+              : t("Use my live GPS location", "నా లైవ్ GPS స్థానం వాడండి")}
+          </button>
+          <div className="crops-soil-chips" role="group" aria-label={t("Select soil type", "నేల రకం ఎంచుకోండి")}>
+            <span className="crops-soil-label">
+              <MapPin size={15} weight="duotone" aria-hidden="true" />
+              {t("Soil", "నేల")}:
+            </span>
+            {soils.map(([en, teName]) => (
+              <button
+                type="button"
+                key={en}
+                className={
+                  soilPick.toLowerCase().includes(en.toLowerCase())
+                    ? "onboard-chip active"
+                    : "onboard-chip"
+                }
+                onClick={() => setSoilPick(en)}
+              >
+                {t(en, teName)}
+              </button>
+            ))}
+          </div>
+        </div>
+        {gpsError && <small role="alert">{gpsError}</small>}
+      </div>
+
+      <Cards>
+        <Card title={t("Live seasonal suggestions", "ప్రత్యక్ష పంట సూచనలు")}>
+          {live.state || (
+            <div className="crops-rec-list">
+              {recs.map((c, i) => (
+                <button
+                  type="button"
+                  key={c.crop}
+                  className={i === pick ? "crop-rec-btn active" : "crop-rec-btn"}
+                  onClick={() => setPick(i)}
+                >
+                  <div className="crop-rec-main">
+                    <Plant size={20} weight="duotone" aria-hidden="true" />
+                    <div>
+                      <strong>{te ? c.te : c.crop}</strong>
+                      <small>
+                        {t("Water", "నీరు")}: {c.water_need}
+                        {c.market_modal ? ` · ₹${Math.round(c.market_modal)}/qtl` : ""}
+                      </small>
+                    </div>
+                  </div>
+                  <span className={`crop-score fit-${c.fit.toLowerCase()}`}>
+                    {c.score}%
+                  </span>
                 </button>
-              )))}
-      </Card>
-      <Card title={t("Why", "కారణం") + " " + (r?.crop || "")}>
-        {r ? (
-          <>
-            <p>{t(r.en, r.te)}</p>
-            <p>{r.reason}</p>
-            <p>
-              {t("Risks", "ప్రమాదాలు")} · {r.risks}
-            </p>
-            <small>
-              {r.source} · {r.at}
-            </small>
-            <Rate id={r.id} user={user} />
-          </>
-        ) : (
-          t(
-            "Compare the expected rainfall with your water supply. Check field moisture and record your next inspection in the calendar.",
-            "అంచనా వర్షాన్ని మీ నీటి వనరుతో పోల్చండి. నేల తేమ పరిశీలించి తదుపరి తనిఖీని క్యాలెండర్‌లో నమోదు చేయండి.",
-          )
-        )}
-      </Card>
-      <Card title={t("Field plan", "పొలం ప్రణాళిక")}>
-        <p>{user.farm?.crop} · {user.farm?.stage} · {user.farm?.soil} · {user.farm?.water}</p>
-        <Link className="row" href="/water">{t("Check irrigation demand", "నీటి అవసరం చూడండి")}</Link>
-        <Link className="row" href="/doctor">{t("Compare crop symptoms", "పంట లక్షణాలు పోల్చండి")}</Link>
-        <Link className="row" href="/calendar">{t("Schedule field work", "పొలం పనులు నమోదు చేయండి")}</Link>
-      </Card>
-      <Card title={t("Optional officer review", "ఐచ్ఛిక అధికారి సమీక్ష")}>
-        <button
-          disabled={a.busy}
-          onClick={() =>
-            void a.run(
-              async () => {
-                await api("review", "POST");
-              },
-              t("Review requested", "సమీక్ష కోరారు"),
+              ))}
+            </div>
+          )}
+        </Card>
+
+        <Card title={selected ? (te ? selected.te : selected.crop) + " · " + t("Why this crop", "ఎందుకు ఈ పంట") : t("Why", "కారణం")}>
+          {selected ? (
+            <div className="crop-detail-box">
+              <p>{te ? selected.reason_te : selected.reason_en}</p>
+              <div className="warnbox">
+                <strong>{t("Risks to watch", "గమనించాల్సిన ప్రమాదాలు")}: </strong>
+                {te ? selected.risks_te : selected.risks_en}
+              </div>
+              <small>
+                {selected.source} · FAO 56 Kc {selected.kc.toFixed(2)}
+                {selected.market_mandis > 0 &&
+                  ` · ${selected.market_mandis} ${t("live mandis", "లైవ్ మండీలు")}`}
+              </small>
+              <div className="crop-quick-links">
+                <Link className="row" href="/water">
+                  {t("Check irrigation demand", "నీటి అవసరం చూడండి")}
+                </Link>
+                <Link className="row" href={"/market/item?c=" + encodeURIComponent(selected.crop)}>
+                  {t("View mandi prices", "మండి ధరలు చూడండి")}
+                </Link>
+                <Link className="row" href="/doctor">
+                  {t("Compare crop symptoms", "పంట లక్షణాలు పోల్చండి")}
+                </Link>
+              </div>
+            </div>
+          ) : (
+            t(
+              "Compare the expected rainfall with your water supply. Check field moisture and record your next inspection in the calendar.",
+              "అంచనా వర్షాన్ని మీ నీటి వనరుతో పోల్చండి. నేల తేమ పరిశీలించి తదుపరి తనిఖీని క్యాలెండర్‌లో నమోదు చేయండి.",
             )
-          }
-        >
-          {t("Plan my crop", "పంట ప్రణాళిక")}
-        </button>
-        {a.notice}
-      </Card>
-    </Cards>
+          )}
+        </Card>
+
+        <Card title={t("Field plan", "పొలం ప్రణాళిక")}>
+          <p>{user.farm?.crop} · {user.farm?.stage} · {user.farm?.soil} · {user.farm?.water}</p>
+          <Link className="row" href="/calendar">{t("Schedule field work", "పొలం పనులు నమోదు చేయండి")}</Link>
+          <Link className="row" href="/onboarding">{t("Update crop or soil details", "పంట లేదా నేల వివరాలు మార్చండి")}</Link>
+        </Card>
+
+        <Card title={t("Officer-approved advisories (optional)", "అధికారి ఆమోదించిన సూచనలు (ఐచ్ఛికం)")}>
+          {state ||
+            (!data.length ? (
+              <p className="muted">
+                {t(
+                  "No officer review requested yet. Live seasonal recommendations above work automatically.",
+                  "ఇంకా అధికారి సమీక్ష కోరలేదు. పై లైవ్ సిఫార్సులు స్వయంచాలకంగా పనిచేస్తాయి.",
+                )}
+              </p>
+            ) : (
+              <>
+                {data.map((v, i) => (
+                  <button key={v.id} className="plain" onClick={() => set(i)}>
+                    <Plant size={20} />
+                    {v.crop} · {v.confidence}
+                  </button>
+                ))}
+                {r && (
+                  <div style={{ marginTop: 10 }}>
+                    <p>{t(r.en, r.te)}</p>
+                    <p>{r.reason}</p>
+                    <small>{r.source} · {r.at}</small>
+                    <Rate id={r.id} user={user} />
+                  </div>
+                )}
+              </>
+            ))}
+          <button
+            className="secondary"
+            style={{ marginTop: 10 }}
+            disabled={a.busy}
+            onClick={() =>
+              void a.run(
+                async () => {
+                  await api("review", "POST");
+                },
+                t("Review requested", "సమీక్ష కోరారు"),
+              )
+            }
+          >
+            {t("Request optional officer review", "ఐచ్ఛిక అధికారి సమీక్ష కోరండి")}
+          </button>
+          {a.notice}
+        </Card>
+      </Cards>
+    </div>
   );
 }
 export function Assistant() {

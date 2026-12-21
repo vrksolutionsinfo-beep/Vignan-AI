@@ -20,7 +20,7 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#086b39",
+  themeColor: "#047857",
 };
 export const metadata = {
   icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },

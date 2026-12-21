@@ -79,6 +79,12 @@ async def lifespan(app):
     scheduler.add_job(growth.reminders, "cron", hour=7, minute=0, timezone="Asia/Kolkata", coalesce=True, max_instances=1)
     scheduler.add_job(growth.disease_risk, "cron", hour=6, minute=0, timezone="Asia/Kolkata", coalesce=True, max_instances=1)
     scheduler.start()
+    if env("DATA_GOV_IN_API_KEY"):
+        with Session() as db:
+            has_live = db.query(growth.Price.id).filter(growth.Price.source != "Sample data").first()
+        if not has_live:
+            import threading
+            threading.Thread(target=growth.ingest, daemon=True).start()
     yield
     scheduler.shutdown(wait=False)
 

@@ -30,8 +30,25 @@ origins = [
 if not prod:
     origins += ["http://localhost:3000", "http://127.0.0.1:3000"]
 url = env("DATABASE_URL") or "sqlite:///" + (root / "data" / "platform.db").as_posix()
+if url.startswith("postgres://"):
+    url = "postgresql+psycopg://" + url[len("postgres://") :]
+elif url.startswith("postgresql://"):
+    url = "postgresql+psycopg://" + url[len("postgresql://") :]
+is_pg = url.startswith("postgresql")
 engine = create_engine(
-    url.replace("postgresql://", "postgresql+psycopg://"), hide_parameters=True
+    url,
+    hide_parameters=True,
+    pool_pre_ping=True,
+    **(
+        {
+            "pool_size": 10,
+            "max_overflow": 20,
+            "pool_recycle": 300,
+            "connect_args": {"connect_timeout": 10},
+        }
+        if is_pg
+        else {}
+    ),
 )
 Session = sessionmaker(engine, expire_on_commit=False)
 Base = declarative_base()

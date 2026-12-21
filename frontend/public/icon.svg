@@ -1,5 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
-<path d="M10 9Q26 -3 42 9M16 15Q26 7 36 15M22 21Q26 18 30 21" stroke="#086481" fill="none" stroke-width="3.8" stroke-linecap="round"/>
-<path d="M25 50Q2 49 1 20Q27 23 25 50M27 50Q50 49 51 20Q25 23 27 50" fill="#0b883e"/>
-<path d="M26 49Q20 39 9 29Q21 36 26 43Q31 36 43 29Q31 42 26 49" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="crest" x1="8" y1="6" x2="120" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#064E3B"/>
+      <stop offset="48%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <radialGradient id="aura" cx="0.76" cy="0.2" r="0.68">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#10B981" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#064E3B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="16" y1="8" x2="96" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sproutL" x1="24" y1="40" x2="64" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ECFDF5"/>
+      <stop offset="100%" stop-color="#6EE7B7"/>
+    </linearGradient>
+    <linearGradient id="sproutR" x1="104" y1="40" x2="64" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F0F9FF"/>
+      <stop offset="100%" stop-color="#7DD3FC"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="64" y1="16" x2="64" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="55%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Luminous squircle badge -->
+  <rect x="4" y="4" width="120" height="120" rx="34" fill="url(#crest)"/>
+  <rect x="4" y="4" width="120" height="120" rx="34" fill="url(#aura)"/>
+  <path d="M38 4h52c18.8 0 34 15.2 34 34v12C94 64 54 68 4 54V38C4 19.2 19.2 4 38 4Z" fill="url(#sheen)"/>
+  <rect x="5" y="5" width="118" height="118" rx="33" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/>
+
+  <!-- Subtle AI orbital arc -->
+  <path d="M25 68A39 39 0 0 1 103 68" stroke="#A7F3D0" stroke-opacity="0.34" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round"/>
+
+  <!-- Sprouting twin leaves forming a subtle V -->
+  <path d="M62 103C36 95 22 71 25 43c23 2 38 18 39 42 0 7-1 13-2 18Z" fill="url(#sproutL)"/>
+  <path d="M66 103c26-8 40-32 37-60-23 2-38 18-39 42 0 7 1 13 2 18Z" fill="url(#sproutR)"/>
+
+  <!-- AI circuit traces & glowing neural nodes inside the leaves -->
+  <path d="M64 103V64" stroke="#064E3B" stroke-opacity="0.45" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M60 92L45 76V62" stroke="#047857" stroke-opacity="0.65" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M68 92L83 76V62" stroke="#0284C7" stroke-opacity="0.65" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="45" cy="60" r="3.6" fill="#047857" stroke="#ECFDF5" stroke-width="1.6"/>
+  <circle cx="83" cy="60" r="3.6" fill="#0284C7" stroke="#F0F9FF" stroke-width="1.6"/>
+  <circle cx="64" cy="62" r="4" fill="#FFFFFF" stroke="#047857" stroke-width="2"/>
+
+  <!-- 4-point Solar AI sparkle star at apex -->
+  <path d="M64 16l3.8 10.7L78.5 30.5 67.8 34.3 64 45l-3.8-10.7-10.7-3.8 10.7-3.8L64 16Z" fill="url(#spark)"/>
+  <circle cx="64" cy="30.5" r="2.4" fill="#FFFBEB"/>
 </svg>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_green">#0F6B43</color>
+    <color name="brand_green_dark">#09452B</color>
+    <color name="brand_teal">#0E7490</color>
+    <color name="brand_gold">#D97706</color>
+    <color name="bg_surface">#F6FBF7</color>
+    <color name="glass_card">#EBFFFFFF</color>
+    <color name="glass_border">#FFCDE2D7</color>
+    <color name="text_primary">#0C2319</color>
+    <color name="text_secondary">#4B675D</color>
+    <color name="error_bg">#FFF3F2</color>
+    <color name="error_accent">#B42318</color>
+</resources>

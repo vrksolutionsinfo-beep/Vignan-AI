@@ -10,7 +10,7 @@ test("public pages, bilingual banners and protected services", async ({page}) =>
   page.on("request", r => { if (r.url().includes("/api/weather")) requests.push(r.url()); });
   await page.goto(origin, {waitUntil:"domcontentloaded",timeout:120000});
   await expect(page.locator(".pitch h1")).toBeVisible({timeout:120000});
-  await expect(page.locator(".pitch h1")).toContainText("Smarter farming");
+  await expect(page.locator(".pitch h1")).toContainText("Weather & flood");
   await expect(page.locator(".map")).toHaveCount(0);
   for (const width of [1440,1024,768,390,320]) {
     await page.setViewportSize({width,height:900});
@@ -21,9 +21,9 @@ test("public pages, bilingual banners and protected services", async ({page}) =>
     if (process.env.PREVIEW && [1440,390].includes(width)) await page.screenshot({path:"../preview-"+width+".png",timeout:90000});
   }
   await page.getByRole("button",{name:"Next banner"}).click();
-  await expect(page.locator(".pitch h1")).toContainText("Spot trouble");
+  await expect(page.locator(".pitch h1")).toContainText("Track rivers");
   await page.locator(".language-switch").click();
-  await expect(page.locator(".pitch h1")).toContainText("పంట");
+  await expect(page.locator(".pitch h1")).toContainText("నదులు");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.locator(".language-switch").click();
   await page.getByRole("button",{name:"View all"}).click();

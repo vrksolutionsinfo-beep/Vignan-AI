@@ -5,6 +5,7 @@ loadEnvConfig(path.resolve(__dirname, ".."));
 module.exports = {
   poweredByHeader: false,
   devIndicators: false,
+  allowedDevOrigins: ["127.0.0.1", "localhost", "192.168.55.104"],
   async rewrites() {
     return [
       {

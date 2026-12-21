@@ -14,6 +14,13 @@ import {
 import { api, User, clear } from "./lib";
 import { Field } from "./visuals";
 import { requestedService, services } from "./services";
+import {
+  Crosshair,
+  Drop,
+  MapPin,
+  Plant,
+  Sparkle,
+} from "@phosphor-icons/react";
 type Google = {
   initialize: (data: {
     client_id: string;
@@ -290,92 +297,179 @@ export function Onboarding({ user }: { user: User }) {
   const t = useText(),
     f = user.farm,
     [pin, set] = useState<{ lat: number; lon: number } | null>(f),
+    [cropPick, setCropPick] = useState(f?.crop || ""),
     { run, busy, notice } = useAction();
+  const quickCrops = [
+    ["Rice", "వరి"],
+    ["Tomato", "టమోటా"],
+    ["Chilli", "మిర్చి"],
+    ["Cotton", "పత్తి"],
+    ["Groundnut", "వేరుశనగ"],
+    ["Maize", "మొక్కజొన్న"],
+  ] as const;
   return (
-    <Cards>
-      <Card title={t("Pin your farm", "పొలం గుర్తించండి")}>
-        <Field
-          point={pin || { lat: 16.506, lon: 80.648 }}
-          pin={set}
-          place={
-            pin
-              ? pin.lat.toFixed(4) + ", " + pin.lon.toFixed(4)
-              : t("Drag pin to your field", "పిన్‌ను పొలానికి లాగండి")
-          }
-        />
-        <button
-          className="plain"
-          onClick={() =>
-            void run(async () => {
-              const p = await new Promise<GeolocationPosition>(
-                (resolve, reject) =>
-                  navigator.geolocation.getCurrentPosition(resolve, reject, {
-                    timeout: 12000,
-                  }),
-              );
-              set({ lat: p.coords.latitude, lon: p.coords.longitude });
-            })
-          }
-        >
-          {t("Use GPS to locate my field", "నా పొలం కోసం GPS వాడండి")}
-        </button>
-        <div className="stats">
-          {(["lat", "lon"] as const).map((key) => (
-            <input
-              key={key}
-              aria-label={key}
-              placeholder={key}
-              type="number"
-              step="any"
-              value={pin?.[key] ?? ""}
-              onChange={(e) =>
-                set({
-                  ...(pin || { lat: 0, lon: 0 }),
-                  [key]: Number(e.target.value),
-                })
+    <div className="onboard-shell">
+      <div className="onboard-hero">
+        <div className="onboard-badge">
+          <Sparkle size={16} weight="fill" aria-hidden="true" />
+          {t("Step 1 · Farm & Crop Setup", "దశ 1 · పొలం, పంట వివరాలు")}
+        </div>
+        <h2>
+          {t("Personalize Vignan AI for your field", "మీ పొలానికి Vignan AI ని సిద్ధం చేయండి")}
+        </h2>
+        <p>
+          {t(
+            "Pin your field location and enter your crop details to unlock FAO 56 irrigation balance, local rainfall alerts, and nearby mandi prices.",
+            "FAO 56 నీటి అంచనా, స్థానిక వర్ష సూచనలు, దగ్గరి మండి ధరల కోసం మీ పొలం స్థానం, పంట వివరాలను నమోదు చేయండి.",
+          )}
+        </p>
+      </div>
+      <Cards>
+        <Card title={t("Pin your farm", "పొలం గుర్తించండి")}>
+          <div className="onboard-step-head">
+            <MapPin size={18} weight="duotone" aria-hidden="true" />
+            <span>
+              {pin
+                ? t("Pinned at ", "గుర్తించిన స్థానం: ") +
+                  pin.lat.toFixed(4) +
+                  ", " +
+                  pin.lon.toFixed(4)
+                : t("Drag pin or use GPS to mark your field", "పిన్‌ను లాగండి లేదా GPS వాడండి")}
+            </span>
+          </div>
+          <div className="onboard-map-wrap">
+            <Field
+              point={pin || { lat: 16.506, lon: 80.648 }}
+              pin={set}
+              place={
+                pin
+                  ? pin.lat.toFixed(4) + ", " + pin.lon.toFixed(4)
+                  : t("Drag pin to your field", "పిన్‌ను పొలానికి లాగండి")
               }
             />
-          ))}
-        </div>
-      </Card>
-      <Card title={t("Crop details", "పంట వివరాలు")}>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const d = Object.fromEntries(new FormData(e.currentTarget));
-            void run(async () => {
-              if (!pin) throw Error("Pin your farm");
-              await api("farm", "PUT", { ...d, lat: pin.lat, lon: pin.lon });
-              await clear();
-              router.push(requestedService(location.search) || "/home");
-            });
-          }}
-        >
-          {(
-            [
-              ["district", "District", "జిల్లా"],
-              ["mandal", "Mandal", "మండలం"],
-              ["village", "Village", "గ్రామం"],
-              ["crop", "Crop", "పంట"],
-              ["sowing", "Sowing date", "విత్తిన తేదీ"],
-              ["stage", "Growth stage", "దశ"],
-              ["soil", "Soil type", "నేల రకం"],
-              ["water", "Irrigation source", "నీటి వనరు"],
-            ] as const
-          ).map(([k, en, te]) => (
-            <Input
-              key={k}
-              name={k}
-              label={t(en, te)}
-              type={k === "sowing" ? "date" : "text"}
-              optional={k === "stage"}
-              value={f?.[k]}
-            />
-          ))}
-          <button disabled={busy}>{t("Save farm", "పొలం భద్రపరచండి")}</button>
-          {notice}
-        </form>
-      </Card>
-    </Cards>
+          </div>
+          <button
+            type="button"
+            className="secondary onboard-gps"
+            onClick={() =>
+              void run(async () => {
+                const p = await new Promise<GeolocationPosition>(
+                  (resolve, reject) =>
+                    navigator.geolocation.getCurrentPosition(resolve, reject, {
+                      timeout: 12000,
+                    }),
+                );
+                set({ lat: p.coords.latitude, lon: p.coords.longitude });
+              })
+            }
+          >
+            <Crosshair size={18} weight="bold" aria-hidden="true" />
+            {t("Use GPS to locate my field", "నా పొలం కోసం GPS వాడండి")}
+          </button>
+          <div className="stats onboard-coords">
+            {(["lat", "lon"] as const).map((key) => (
+              <label key={key} className="field">
+                <span>{key === "lat" ? t("Latitude", "అక్షాంశం") : t("Longitude", "రేఖాంశం")}</span>
+                <input
+                  aria-label={key}
+                  placeholder={key}
+                  type="number"
+                  step="any"
+                  value={pin?.[key] ?? ""}
+                  onChange={(e) =>
+                    set({
+                      ...(pin || { lat: 0, lon: 0 }),
+                      [key]: Number(e.target.value),
+                    })
+                  }
+                />
+              </label>
+            ))}
+          </div>
+        </Card>
+        <Card title={t("Crop details", "పంట వివరాలు")}>
+          <div className="onboard-quick-wrap">
+            <span className="onboard-quick-label">
+              <Plant size={16} weight="duotone" aria-hidden="true" />
+              {t("Quick select crop", "త్వరిత పంట ఎంపిక")}
+            </span>
+            <div className="onboard-chips">
+              {quickCrops.map(([en, te]) => (
+                <button
+                  type="button"
+                  key={en}
+                  className={
+                    cropPick.toLowerCase() === en.toLowerCase()
+                      ? "onboard-chip active"
+                      : "onboard-chip"
+                  }
+                  onClick={() => setCropPick(en)}
+                >
+                  {t(en, te)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <form
+            className="onboard-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const d = Object.fromEntries(new FormData(e.currentTarget));
+              void run(async () => {
+                if (!pin) throw Error("Pin your farm");
+                await api("farm", "PUT", { ...d, lat: pin.lat, lon: pin.lon });
+                await clear();
+                router.push(requestedService(location.search) || "/home");
+              });
+            }}
+          >
+            <div className="onboard-grid">
+              {(
+                [
+                  ["district", "District", "జిల్లా"],
+                  ["mandal", "Mandal", "మండలం"],
+                  ["village", "Village", "గ్రామం"],
+                  ["crop", "Crop", "పంట"],
+                  ["sowing", "Sowing date", "విత్తిన తేదీ"],
+                  ["stage", "Growth stage", "దశ"],
+                  ["soil", "Soil type", "నేల రకం"],
+                  ["water", "Irrigation source", "నీటి వనరు"],
+                ] as const
+              ).map(([k, en, te]) =>
+                k === "crop" ? (
+                  <label className="field" key={k}>
+                    <span>{t(en, te)}</span>
+                    <input
+                      aria-label={t(en, te)}
+                      placeholder={t(en, te)}
+                      name={k}
+                      value={cropPick}
+                      onChange={(e) => setCropPick(e.target.value)}
+                      required
+                      maxLength={160}
+                      minLength={1}
+                    />
+                  </label>
+                ) : (
+                  <Input
+                    key={k}
+                    name={k}
+                    label={t(en, te)}
+                    type={k === "sowing" ? "date" : "text"}
+                    optional={k === "stage"}
+                    value={f?.[k]}
+                  />
+                ),
+              )}
+            </div>
+            <button className="onboard-submit" disabled={busy}>
+              <Drop size={18} weight="fill" aria-hidden="true" />
+              {t("Save farm & continue", "పొలం భద్రపరచండి")}
+            </button>
+            {notice}
+          </form>
+        </Card>
+      </Cards>
+    </div>
   );
 }
