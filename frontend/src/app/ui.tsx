@@ -283,7 +283,8 @@ export function Shell({
   const [te, set] = useState(false),
     [user, setUser] = useState<User | null>(null),
     [error, fail] = useState(""),
-    [done, finish] = useState(false);
+    [done, finish] = useState(false),
+    [hour, setHour] = useState<number | null>(null);
   useEffect(() => {
     let lang = false;
     try {
@@ -291,7 +292,10 @@ export function Shell({
     } catch {
       /* Storage disabled */
     }
-    queueMicrotask(() => set(lang));
+    queueMicrotask(() => {
+      set(lang);
+      setHour(new Date().getHours());
+    });
     document.documentElement.lang = lang ? "te" : "en";
     if ("serviceWorker" in navigator)
       void navigator.serviceWorker.register("/sw.js").catch(() => {});
@@ -299,8 +303,8 @@ export function Shell({
     window.addEventListener("online", online);
     if (!secure && path === "/offline" && navigator.onLine) online();
     if (path === "/")
-      void api<User>("me")
-        .then(setUser)
+      void read<User>("me")
+        .then((cached) => (cached ? api<User>("me").then(setUser) : undefined))
         .catch(() => {});
     if (secure)
       api<User>("me")
@@ -585,19 +589,22 @@ export function Shell({
             <>
               <h1 className="jr-greeting">
                 {(() => {
-                  const h = new Date().getHours();
                   const greet =
-                    h < 12
+                    hour === null
                       ? te
-                        ? "శుభోదయం"
-                        : "Good morning"
-                      : h < 17
+                        ? "స్వాగతం"
+                        : "Welcome"
+                      : hour < 12
                         ? te
-                          ? "శుభ మధ్యాహ్నం"
-                          : "Good afternoon"
-                        : te
-                          ? "శుభ సాయంత్రం"
-                          : "Good evening";
+                          ? "శుభోదయం"
+                          : "Good morning"
+                        : hour < 17
+                          ? te
+                            ? "శుభ మధ్యాహ్నం"
+                            : "Good afternoon"
+                          : te
+                            ? "శుభ సాయంత్రం"
+                            : "Good evening";
                   const first = user.name.trim().split(/\s+/)[0] || (te ? "రైతు" : "Farmer");
                   return `${greet}, ${first}`;
                 })()}

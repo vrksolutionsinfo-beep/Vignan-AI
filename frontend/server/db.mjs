@@ -28,9 +28,12 @@ export const publicUser = ({ id, email, role, name, farm, key }) => ({
 let pool;
 export function database() {
   if (!pool) {
-    const url = new URL(
-      process.env.DATABASE_URL?.replace(/^postgresql\+psycopg:/, "postgresql:"),
+    const raw = process.env.DATABASE_URL?.replace(
+      /^postgresql\+psycopg:/,
+      "postgresql:",
     );
+    if (!raw) fail(503, "Database unavailable");
+    const url = new URL(raw);
     requireThat(
       /\.supabase\.(co|com)$/.test(url.hostname),
       503,

@@ -405,14 +405,18 @@ export function Landing({
     };
   }, []);
 
-  const greeting = (() => {
-    const h = new Date().getHours();
-    return h < 12
-      ? t("Good morning", "శుభోదయం")
-      : h < 17
-        ? t("Good afternoon", "శుభ మధ్యాహ్నం")
-        : t("Good evening", "శుభ సాయంత్రం");
-  })();
+  const [hour, setHour] = useState<number | null>(null);
+  useEffect(() => {
+    queueMicrotask(() => setHour(new Date().getHours()));
+  }, []);
+  const greeting =
+    hour === null
+      ? t("Welcome", "స్వాగతం")
+      : hour < 12
+        ? t("Good morning", "శుభోదయం")
+        : hour < 17
+          ? t("Good afternoon", "శుభ మధ్యాహ్నం")
+          : t("Good evening", "శుభ సాయంత్రం");
 
   return (
     <main className="portal jr-portal" id="overview">
