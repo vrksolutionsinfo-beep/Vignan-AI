@@ -119,6 +119,15 @@ export async function handle(request, db) {
     !origins.includes(requestOrigin)
   )
     origins.push(requestOrigin);
+  for (const hostName of [
+    process.env.VERCEL_URL,
+    process.env.VERCEL_BRANCH_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  ]) {
+    const vercelOrigin = hostName ? "https://" + hostName.replace(/^https?:\/\//, "") : "";
+    if (vercelOrigin && !origins.includes(vercelOrigin))
+      origins.push(vercelOrigin);
+  }
   const cookies = (request.headers.get("cookie") || "").split(/;\s*/);
   const cookie = (name) =>
     cookies.find((v) => v.startsWith(name + "="))?.slice(name.length + 1) || "";

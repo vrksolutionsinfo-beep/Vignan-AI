@@ -1,6 +1,6 @@
 import { Pool } from "pg";
 import { createHash, randomBytes } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { z } from "zod";
 export const now = () => new Date().toISOString(),
   today = () => new Date(Date.now() + 19800000).toISOString().slice(0, 10);
@@ -46,7 +46,12 @@ export function database() {
       user: decodeURIComponent(url.username),
       password: decodeURIComponent(url.password),
       ssl: {
-        ca: readFileSync("supabase-ca.crt", "utf8"),
+        ca: readFileSync(
+          existsSync("supabase-ca.crt")
+            ? "supabase-ca.crt"
+            : new URL("../supabase-ca.crt", import.meta.url),
+          "utf8",
+        ),
         rejectUnauthorized: true,
       },
       max: 6,
