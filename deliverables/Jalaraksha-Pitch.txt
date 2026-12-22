@@ -1,0 +1,68 @@
+﻿JALARAKSHA AI    /    AP INNOVISON 2026
+Two-minute prototype pitch
+
+00:00 – 00:09    Jalaraksha AI
+Brown spots appear on a farmer's chilli leaves. What should she check first? Jalaraksha AI helps in Telugu and English.
+
+00:09 – 00:15    What’s on this leaf?
+She opens Crop Doctor, selects chilli, and uploads a photo of the affected leaf.
+
+00:15 – 00:23    A possible match
+The model suggests Cercospora leaf spot. She can compare the symptoms on nearby plants before deciding what to do.
+
+00:23 – 00:30    Ask about the scan
+Watch the assistant pull up her last scan. She doesn't have to describe the problem again.
+
+00:30 – 00:35    Schedule field checks
+One tap adds three field checks to her crop calendar.
+
+00:35 – 00:39    What’s due next?
+Now the assistant can tell her which task comes first.
+
+00:39 – 00:45    Plan the season
+Switching the planting season changes the crop suggestions for this farm.
+
+00:45 – 00:51    Plan irrigation
+Entering half a hectare converts the estimated water deficit into litres for her field.
+
+00:51 – 00:56    Check rainfall
+She can check local weather and rainfall before scheduling irrigation.
+
+00:56 – 01:00    Flood risk
+Missing flood data is clearly marked as unavailable.
+
+01:00 – 01:04    Cyclone tracker
+The cyclone tracker flags gaps in storm reports, too.
+
+01:04 – 01:10    Compare prices
+Before selling, she can compare market prices and see how they changed over time.
+
+01:10 – 01:15    Track spending
+The farm ledger shows expenses, income, and the balance for the season.
+
+01:15 – 01:19    Farm schemes
+She can explore government schemes in the same app.
+
+01:19 – 01:23    District advisories
+An officer drafts a local advisory in both languages.
+
+01:23 – 01:26    Officer review
+It goes through approval.
+
+01:26 – 01:30    Farmer feedback
+Farmers can acknowledge it directly from their phones.
+
+01:30 – 01:33    District overview
+Officers can track responses.
+
+01:33 – 01:40    Model oversight
+Administrators monitor model coverage. We trained one classifier on over fifty thousand plant images.
+
+01:40 – 01:48    How it works
+React and Next.js power the app. Our Node.js server checks permissions and reads farm records from Supabase.
+
+01:48 – 01:54    Local inference
+We trained classifiers in Python. ONNX Runtime extracts features from leaf photos.
+
+01:54 – 02:00    Jalaraksha AI
+Two data keys cover weather and market prices. One app connects the decisions.
