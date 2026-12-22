@@ -34,18 +34,20 @@ declare global {
   }
 }
 async function login(path: string, body: object) {
-  const u = await api<User>(path, "POST", body);
+  const res = await api<User & { confirmEmail?: boolean }>(path, "POST", body);
+  if (res.confirmEmail) return false;
   await clear();
   const next = requestedService(location.search);
   location.replace(
-    u.role === "admin"
+    res.role === "admin"
       ? "/admin"
-      : u.role !== "farmer"
+      : res.role !== "farmer"
         ? "/officer"
-        : u.farm
+        : res.farm
           ? next || "/home"
           : next ? "/onboarding?next=" + next : "/onboarding",
   );
+  return true;
 }
 export function GoogleButton() {
   const [ready, set] = useState(false),
@@ -175,7 +177,18 @@ export function Access({ signup }: { signup: boolean }) {
           onSubmit={(e) => {
             e.preventDefault();
             const body = Object.fromEntries(new FormData(e.currentTarget));
-            void run(() => login(signup ? "signup" : "signin", body));
+            void run(
+              async () => {
+                const ok = await login(signup ? "signup" : "signin", body);
+                if (!ok) return;
+              },
+              signup
+                ? t(
+                    "Check your email to confirm your account, then sign in.",
+                    "మీ ఇమెయిల్‌ను నిర్ధారించి, ఆపై ప్రవేశించండి.",
+                  )
+                : undefined,
+            );
           }}
         >
           {signup && <Input label={t("Full name", "పూర్తి పేరు")} name="name" />}

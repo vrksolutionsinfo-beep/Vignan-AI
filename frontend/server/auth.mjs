@@ -1,4 +1,5 @@
 import * as argon2 from "@node-rs/argon2";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import nodemailer from "nodemailer";
 import { z } from "zod";
@@ -31,6 +32,19 @@ async function verify(secret, saved) {
   requireThat(valid, 401, "Check your email and password");
 }
 const attempts = new Map();
+function supabaseAuth() {
+  if (
+    env.APP_ENV === "test" ||
+    !env.NEXT_PUBLIC_SUPABASE_URL ||
+    !env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  )
+    return null;
+  return createSupabaseClient(
+    env.NEXT_PUBLIC_SUPABASE_URL,
+    env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
+}
 export async function auth(c) {
   const {
     path,
@@ -160,18 +174,67 @@ export async function auth(c) {
     op.startsWith("POST ")
   ) {
     const email = z.email().max(254).parse(b.email).toLowerCase();
-    if (path === "signup")
+    const sb = supabaseAuth();
+    if (path === "signup") {
+      const name = z.string().trim().min(1).max(100).parse(b.name);
+      const pwd = password.parse(b.password);
+      if (sb) {
+        if (await one("select 1 from accounts where email=$1", email))
+          fail(409, "Already exists");
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password: pwd,
+          options: { data: { name } },
+        });
+        if (error) {
+          if (/already registered/i.test(error.message))
+            fail(409, "Already exists");
+          fail(422, error.message);
+        }
+        const account = await one(
+          "insert into accounts(email,name,password,role,key) values($1,$2,$3,'farmer',$4) returning *",
+          email,
+          name,
+          await encode(pwd),
+          random(),
+        );
+        if (!data.session) return { confirmEmail: true, email };
+        return session(account);
+      }
       return session(
         await one(
           "insert into accounts(email,name,password,role,key) values($1,$2,$3,'farmer',$4) returning *",
           email,
-          z.string().trim().min(1).max(100).parse(b.name),
-          await encode(b.password),
+          name,
+          await encode(pwd),
           random(),
         ),
       );
+    }
     const account = await one("select * from accounts where email=$1", email);
     if (path === "signin") {
+      if (sb) {
+        const pwd = password.parse(b.password);
+        const { data, error } = await sb.auth.signInWithPassword({
+          email,
+          password: pwd,
+        });
+        if (!error && data.user?.email) {
+          const synced =
+            account ||
+            (await one(
+              "insert into accounts(email,name,password,role,key) values($1,$2,$3,'farmer',$4) returning *",
+              email,
+              String(data.user.user_metadata?.name || "").trim() ||
+                email.split("@")[0],
+              null,
+              random(),
+            ));
+          return session(synced);
+        }
+        if (error && /email not confirmed/i.test(error.message))
+          fail(401, "Confirm your email before signing in");
+      }
       await verify(b.password, account?.password);
       return session(account);
     }
